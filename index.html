@@ -129,7 +129,7 @@
         <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
           <div class="quick-header"><h2 id="quick-title">未来 3 天</h2><button class="forecast-toggle" id="forecast-toggle" type="button" aria-expanded="false" aria-controls="quick-more"><span>展开 7 天</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
           <ul id="quick-days" class="quick-days"></ul>
-          <ul id="quick-more" class="quick-days quick-more" hidden></ul>
+          <div id="quick-more" class="forecast-expansion" inert><div class="forecast-clip"><ul id="quick-extra-days" class="quick-days quick-more"></ul></div></div>
         </section>
       </div>
     </section>
@@ -188,7 +188,8 @@
     <div class="dialog-heading"><h2 id="settings-title">显示设置</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <label class="setting theme-setting" for="appearance">外观<select id="appearance"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
     <fieldset class="setting-group"><legend>屏保组件</legend>
-      <label class="setting">时钟和日期<input type="checkbox" role="switch" name="clock" data-setting checked></label>
+      <label class="setting">时间<input type="checkbox" role="switch" name="clock" data-setting checked></label>
+      <label class="setting">日期<input type="checkbox" role="switch" name="date" data-setting checked></label>
       <label class="setting">城市<input type="checkbox" role="switch" name="city" data-setting checked></label>
       <label class="setting">气温和天气<input type="checkbox" role="switch" name="temperature" data-setting checked></label>
       <label class="setting">未来预报<input type="checkbox" role="switch" name="forecast" data-setting></label>

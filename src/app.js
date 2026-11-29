@@ -8,7 +8,7 @@ const saverTools = byId('saver-tools');
 const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, city: true, temperature: true, forecast: false, motion: true, performance: false, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, motion: true, performance: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -29,6 +29,8 @@ function save(key, value) {
 
 const savedSettings = read('settings');
 const settings = { ...defaults };
+// 旧版用 clock 同时控制时间和日期。
+if (typeof savedSettings?.clock === 'boolean') settings.date = savedSettings.clock;
 for (const input of settingInputs) {
   if (typeof savedSettings?.[input.name] === 'boolean') settings[input.name] = savedSettings[input.name];
 }
@@ -88,7 +90,7 @@ async function loadWeather() {
 const longDate = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' });
 
 function updateClock() {
-  if (!saver || !settings.clock) return;
+  if (!saver || (!settings.clock && !settings.date)) return;
   const { date, clock } = cityTime(new Date(), data?.timezone || city.timezone);
   const node = byId('clock');
   const datetime = `${date}T${clock}`;
@@ -107,7 +109,9 @@ function applySettings() {
   byId('temperature-block').hidden = saver && !settings.temperature;
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   byId('quick-forecast').hidden = saver && !settings.forecast;
-  byId('saver-clock').hidden = !saver || !settings.clock;
+  byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
+  byId('clock').hidden = !settings.clock;
+  byId('clock-date').hidden = !settings.date;
   updateClock();
 }
 
@@ -225,19 +229,19 @@ async function handleSearch(event) {
 for (const dialog of [cityDialog, settingsDialog]) {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
 }
-byId('city-button').addEventListener('click', () => cityDialog.showModal());
+byId('city-button').addEventListener('click', () => {
+  byId('city-form').reset();
+  byId('search-message').textContent = '输入至少 2 个字符搜索城市';
+  showSearchResults([]);
+  cityDialog.showModal();
+});
 byId('city-form').addEventListener('submit', handleSearch);
 byId('city-query').addEventListener('input', () => {
   searchRequest?.abort();
   showSearchResults([]);
   byId('search-message').textContent = '输入至少 2 个字符搜索城市';
 });
-cityDialog.addEventListener('close', () => {
-  searchRequest?.abort();
-  byId('city-form').reset();
-  byId('search-message').textContent = '输入至少 2 个字符搜索城市';
-  showSearchResults([]);
-});
+cityDialog.addEventListener('close', () => searchRequest?.abort());
 
 document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());
@@ -263,10 +267,11 @@ byId('retry-weather').addEventListener('click', () => { void loadWeather(); });
 const forecastToggle = byId('forecast-toggle');
 forecastToggle.addEventListener('click', () => {
   const more = byId('quick-more');
-  more.hidden = !more.hidden;
-  forecastToggle.setAttribute('aria-expanded', String(!more.hidden));
-  forecastToggle.querySelector('span').textContent = more.hidden ? '展开 7 天' : '收起';
-  byId('quick-title').textContent = more.hidden ? '未来 3 天' : '未来 7 天';
+  const expanded = more.inert;
+  more.inert = !expanded;
+  forecastToggle.setAttribute('aria-expanded', String(expanded));
+  forecastToggle.querySelector('span').textContent = expanded ? '收起' : '展开 7 天';
+  byId('quick-title').textContent = expanded ? '未来 7 天' : '未来 3 天';
 });
 byId('enter-saver').addEventListener('click', enterSaver);
 byId('exit-saver').addEventListener('click', exitSaver);

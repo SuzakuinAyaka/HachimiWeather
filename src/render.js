@@ -47,7 +47,7 @@ function quickForecast(days) {
     return row;
   });
   byId('quick-days').replaceChildren(...rows.slice(0, 3));
-  byId('quick-more').replaceChildren(...rows.slice(3));
+  byId('quick-extra-days').replaceChildren(...rows.slice(3));
 }
 
 function dailyForecast(days, message) {
