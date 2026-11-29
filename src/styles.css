@@ -406,13 +406,13 @@ body[data-saver] #saver-city { display: inline-block; }
 .search-form button:hover { background: #1b4435; }
 .search-message { margin: 12px 0 3px; color: var(--muted); font-size: 13px; }
 .city-dialog { width: min(720px, calc(100% - 32px)); }
-.city-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); margin-top: 10px; max-height: min(430px, 52dvh); transition: grid-template-columns .26s ease; }
+.city-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); margin-top: 10px; transition: grid-template-columns .26s ease; }
 .city-columns.open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .saved-city-section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .search-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding-left: 20px; border-left: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .26s; }
 .city-columns.open .search-panel { opacity: 1; visibility: visible; }
 .search-panel-inner { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.saved-cities, .city-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.saved-cities, .city-results { flex: 1 1 auto; min-height: 0; max-height: min(430px, 52dvh); overflow-y: auto; }
 .city-results button, .city-choice { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 52px; padding: 8px 5px; border: 0; color: var(--ink); background: transparent; text-align: left; }
 .city-results li, .saved-cities li { border-bottom: 1px solid var(--line); }
 .search-empty { padding: 14px 5px; border-bottom: 0; color: var(--muted); font-size: 13px; }
@@ -499,7 +499,7 @@ body[data-saver] #saver-city { display: inline-block; }
   .hero-bottom { grid-template-columns: 1fr minmax(0, 1fr); padding-bottom: 20px; }
   .details-cue { order: 1; grid-column: 1 / -1; }
   .detail-grid { grid-template-columns: 1fr; }
-  .city-columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 0fr); max-height: none; transition: grid-template-rows .26s ease; }
+  .city-columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 0fr); transition: grid-template-rows .26s ease; }
   .city-columns.open { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .search-panel { padding-top: 12px; padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
   .saved-cities, .city-results { max-height: 38dvh; }
