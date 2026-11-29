@@ -25,13 +25,14 @@ export function createRainDrops(count = 120) {
     const drop = document.createElementNS(svgNamespace, 'line');
     const x = Math.random() * 1700 - 60;
     const len = 14 + Math.random() * 26;
+    const angle = (18.8 + (Math.random() - .5) * 5) * Math.PI / 180;
     drop.setAttribute('x1', x.toFixed(1));
     drop.setAttribute('y1', '0');
-    drop.setAttribute('x2', (x - len * .34).toFixed(1));
-    drop.setAttribute('y2', len.toFixed(1));
+    drop.setAttribute('x2', (x - Math.sin(angle) * len).toFixed(1));
+    drop.setAttribute('y2', (Math.cos(angle) * len).toFixed(1));
     drop.setAttribute('stroke', '#dcf2f1');
     drop.setAttribute('stroke-width', (1 + Math.random()).toFixed(2));
-    drop.setAttribute('stroke-opacity', (.3 + Math.random() * .32).toFixed(2));
+    drop.setAttribute('stroke-opacity', (.22 + Math.random() * .45).toFixed(2));
     drop.setAttribute('stroke-linecap', 'round');
     drop.style.setProperty('--d', `${(.55 + Math.random() * .5).toFixed(2)}s`);
     drop.style.setProperty('--dl', `-${Math.random().toFixed(2)}s`);
