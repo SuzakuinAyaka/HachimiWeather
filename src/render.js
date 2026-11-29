@@ -84,24 +84,38 @@ function dailyForecast(days, message) {
 
 function hourlyTable(hours) {
   const details = element('details', 'hourly-table');
+  const scroller = element('div', 'hourly-scroll');
+  scroller.tabIndex = 0;
+  scroller.setAttribute('role', 'region');
+  scroller.setAttribute('aria-label', '逐小时数值，可横向滚动');
   const table = element('table');
   const heading = table.createTHead().insertRow();
-  for (const title of ['当地时间', '气温', '降水概率']) {
-    const cell = element('th', null, title);
-    cell.scope = 'col';
-    heading.append(cell);
-  }
+  heading.append(element('th', null, '当地时间'));
   const body = table.createTBody();
+  const temperature = body.insertRow();
+  const rain = body.insertRow();
+  for (const [row, label] of [[temperature, '气温'], [rain, '降水概率']]) {
+    const cell = element('th', null, label);
+    cell.scope = 'row';
+    row.append(cell);
+  }
   let previousDate = '';
   for (const hour of hours) {
-    const row = body.insertRow();
     const date = hour.time.slice(0, 10);
-    row.insertCell().textContent = `${date === previousDate ? '' : `${date.slice(5).replace('-', '/')} `}${clock(hour.time)}`;
-    row.insertCell().textContent = degrees(hour.temperature);
-    row.insertCell().textContent = percent(hour.rain);
+    const cell = element('th');
+    cell.scope = 'col';
+    const time = element('time');
+    time.dateTime = hour.time;
+    const dayLabel = date.slice(5).replace('-', '/');
+    time.append(element('span', date === previousDate ? 'visually-hidden' : 'hourly-date', `${dayLabel} `), clock(hour.time));
+    cell.append(time);
+    heading.append(cell);
+    temperature.insertCell().textContent = degrees(hour.temperature);
+    rain.insertCell().textContent = percent(hour.rain);
     previousDate = date;
   }
-  details.append(element('summary', null, '逐小时数据'), table);
+  scroller.append(table);
+  details.append(element('summary', null, '逐小时数据'), scroller);
   return details;
 }
 

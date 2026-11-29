@@ -280,8 +280,15 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .plot-times { grid-column: 2; gap: 4px; }
 .hourly-table { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .hourly-table summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; }
-.hourly-table table { width: 100%; border-collapse: collapse; text-align: left; }
-.hourly-table :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.hourly-scroll { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.hourly-scroll:focus-visible { outline-offset: -2px; }
+.hourly-table table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.hourly-table :is(th, td) { min-width: 72px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.hourly-table tr > :first-child { position: sticky; z-index: 1; inset-inline-start: 0; color: var(--muted); background: var(--surface); text-align: start; white-space: nowrap; }
+.hourly-table tbody tr:last-child > * { border-bottom: 0; }
+.hourly-table time, .hourly-table td { color: var(--ink); }
+.hourly-table time { position: relative; display: grid; gap: 2px; min-height: 32px; align-content: end; }
+.hourly-date { color: var(--green); font-size: 11px; }
 
 @supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
   @media (prefers-reduced-motion: no-preference) {
