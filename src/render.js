@@ -3,6 +3,11 @@ import { condition, daylightProgress, degrees, temperatureExtremes } from './wea
 export const byId = (id) => document.getElementById(id);
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const shortWeekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'short', timeZone: 'UTC' });
+// 调试用：`?weather=clear|partly|cloudy|fog|rain|storm|snow` 与 `?period=day|night`
+// 强制首页天气场景，便于直接查看各种场景画面，不影响真实天气数据。
+const urlScenes = new URLSearchParams(location.search);
+const forcedWeather = ['clear', 'partly', 'cloudy', 'fog', 'rain', 'storm', 'snow'].includes(urlScenes.get('weather')) ? urlScenes.get('weather') : null;
+const forcedPeriod = ['day', 'night'].includes(urlScenes.get('period')) ? urlScenes.get('period') : null;
 
 export function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -277,8 +282,8 @@ export function renderForecast({ city, data, status }) {
   const current = data?.current;
   const today = data?.daily[0];
   const { label, scene } = condition(current?.code, current?.night);
-  byId('top').dataset.weather = scene;
-  byId('top').dataset.period = current?.night ? 'night' : 'day';
+  byId('top').dataset.weather = forcedWeather ?? scene;
+  byId('top').dataset.period = forcedPeriod ?? (current?.night ? 'night' : 'day');
   byId('current-temperature').textContent = Number.isFinite(current?.temperature) ? Math.round(current.temperature) : '—';
   byId('current-unit').hidden = !Number.isFinite(current?.temperature);
   byId('current-condition').textContent = current ? label : status === 'loading' ? '正在获取天气' : '暂时无法获取天气';
