@@ -68,8 +68,8 @@ function dailyForecast(days, message) {
     bar.setAttribute('aria-hidden', 'true');
     if (Number.isFinite(day.low) && Number.isFinite(day.high)) {
       const fill = element('span');
-      fill.style.setProperty('--lo', `${(day.low - start) / span * 100}%`);
-      fill.style.setProperty('--delta', `${(day.high - day.low) / span * 100}%`);
+      fill.style.setProperty('--range-start', `${(day.low - start) / span * 100}%`);
+      fill.style.setProperty('--range-end', `${(day.high - start) / span * 100}%`);
       bar.append(fill);
     }
     const chance = element('span', 'chance', percent(day.rain));
@@ -170,6 +170,8 @@ function hourlyPlot(hours, extremes) {
   right.append(...['100%', '50%', '0%'].map((value) => element('span', null, value)));
 
   const svg = svgNode('svg', { class: 'hourly-chart', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none' });
+  const canvas = element('div', 'plot-canvas');
+  canvas.append(svg);
   for (const y of [0, 60, 120]) svg.append(svgNode('path', { class: 'chart-grid', d: `M0 ${y}H${width}`, 'vector-effect': 'non-scaling-stroke' }));
   let line = '';
   let continues = false;
@@ -188,6 +190,11 @@ function hourlyPlot(hours, extremes) {
       if (extreme) {
         dot.dataset.extreme = extreme;
         dot.setAttribute('vector-effect', 'non-scaling-stroke');
+        const label = element('span', 'chart-point-label', `${degrees(hour.temperature)}C`);
+        label.dataset.extreme = extreme;
+        label.style.setProperty('--point-x', `${x / width * 100}%`);
+        label.style.setProperty('--point-y', `${y / height * 100}%`);
+        canvas.append(label);
       }
       dots.push(dot);
     }
@@ -201,15 +208,16 @@ function hourlyPlot(hours, extremes) {
 
   const plot = element('div', 'hourly-plot');
   plot.setAttribute('aria-hidden', 'true');
-  plot.append(left, svg, right, timeLabels);
+  plot.append(left, canvas, right, timeLabels);
   return plot;
 }
 
 function hourlyExtremeKey(hours, extremes) {
   const key = element('p', 'hourly-extreme-key');
   for (const [index, type] of extremes) {
-    const item = element('span', null, `${extremeLabels[type]} ${degrees(hours[index].temperature)}`);
+    const item = element('span', null, extremeLabels[type]);
     item.dataset.extreme = type;
+    item.append(element('span', 'visually-hidden', ` ${degrees(hours[index].temperature)}C`));
     key.append(item);
   }
   return key;

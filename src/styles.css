@@ -14,6 +14,7 @@
   --field-border: #9caea1;
   --green: #2d6755;
   --temper: #b45e35;
+  --temp-line: #3e544d;
   --cold: #356887;
   --rain: #558e89;
   --radius: 18px;
@@ -37,6 +38,7 @@
   --field-border: #708b7c;
   --green: #a6d9ba;
   --temper: #f0b188;
+  --temp-line: #e7e7cf;
   --cold: #a9d4ef;
   --rain: #91c6bd;
   --glass-panel: #1e322bc4;
@@ -269,18 +271,22 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .empty { padding-block: 27px; color: var(--muted); font-size: 14px; }
 .chart-key { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--muted); font-size: 12px; }
 .chart-key span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.chart-key span::before { content: ''; width: 10px; height: 6px; border-radius: 2px; background: var(--temper); }
+.chart-key span::before { content: ''; width: 10px; height: 6px; border-radius: 2px; background: var(--temp-line); }
 .chart-key .key-rain::before { background: var(--rain); }
-.hourly-plot { display: grid; grid-template-columns: 29px minmax(0, 1fr) 36px; gap: 8px 10px; align-items: stretch; padding-top: 8px; }
+.hourly-plot { display: grid; grid-template-columns: 29px minmax(0, 1fr) 36px; gap: 21px 10px; align-items: stretch; padding-top: 16px; }
+.plot-canvas { position: relative; }
 .hourly-chart { display: block; width: 100%; height: clamp(100px, 10.7vw, 156px); overflow: visible; }
 .chart-grid { stroke: var(--line); }
-.chart-temperature { fill: none; stroke: var(--temper); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.chart-dot { fill: var(--temper); }
+.chart-temperature { fill: none; stroke: var(--temp-line); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: var(--temp-line); }
 .hourly-panel [data-extreme='high'], .hourly-panel [data-extreme='both'] { --extreme-color: var(--temper); }
 .hourly-panel [data-extreme='low'] { --extreme-color: var(--cold); }
 .chart-dot[data-extreme] { fill: var(--extreme-color); stroke: var(--surface); stroke-width: 1.6; }
-.hourly-extreme-key { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 12px; font-size: 12px; }
-.hourly-extreme-key span { color: var(--extreme-color); font-weight: 650; }
+.chart-point-label { position: absolute; left: clamp(23px, var(--point-x), calc(100% - 23px)); top: var(--point-y); transform: translate(-50%, calc(-100% - 7px)); color: var(--extreme-color); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.chart-point-label[data-extreme='low'] { transform: translate(-50%, 7px); }
+.hourly-extreme-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 14px; margin-top: 12px; font-size: 12px; }
+.hourly-extreme-key > span { display: inline-flex; align-items: center; gap: 5px; color: var(--extreme-color); font-weight: 650; }
+.hourly-extreme-key > span::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chart-rain { fill: var(--rain); opacity: .67; }
 .plot-scale, .plot-times { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
 .plot-scale { flex-direction: column; text-align: right; margin-block: -5px; }
@@ -322,7 +328,13 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .daily-list .chance, .daily-list .low { color: var(--muted); }
 .daily-list :is(.low, .high, .chance) { text-align: right; font-variant-numeric: tabular-nums; }
 .daily-range { height: 5px; border-radius: 999px; background: var(--track); position: relative; overflow: hidden; }
-.daily-range span { position: absolute; inset-block: 0; left: var(--lo); width: var(--delta); min-width: 3px; border-radius: inherit; background: linear-gradient(90deg, #62938a, #cb905c); }
+.daily-range span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #4683ce, #fff 50%, #d25448);
+  /* 所有日期共用同一色带，只显示该日低温到高温的区间。 */
+  clip-path: inset(0 max(0px, min(100% - var(--range-end), 100% - var(--range-start) - 3px)) 0 min(var(--range-start), 100% - 3px) round 999px);
+}
 .daylight-arc { display: block; width: 100%; max-width: 340px; margin: 16px auto 0; fill: var(--rain); }
 .daylight-baseline, .daylight-path { fill: none; stroke: #91a59a; }
 .daylight-path { stroke-dasharray: 4 4; }
