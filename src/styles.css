@@ -272,7 +272,16 @@ body[data-saver] #saver-city { display: inline-block; }
 .saver-editor-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; min-width: 0; margin: 5px 0 0; padding: 0; border: 0; }
 .saver-editor-options .setting { font-size: 14px; }
 
-.details { padding: clamp(48px, 7vw, 100px) var(--page-gutter) 0; min-height: 100svh; }
+.details {
+  padding: clamp(48px, 7vw, 100px) var(--page-gutter) 0;
+  min-height: 100svh;
+  /* 所有档通用的静态光晕底：纯色面板档也有冷暖层次，不含任何模糊。 */
+  background:
+    linear-gradient(var(--ground), transparent 150px),
+    radial-gradient(118% 80% at 5% 7%, var(--glass-glow), transparent 47%),
+    radial-gradient(112% 76% at 97% 60%, var(--glass-warm), transparent 49%),
+    var(--ground);
+}
 .details-inner { max-width: 1360px; margin-inline: auto; }
 .details-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin-bottom: 29px; }
 .detail-location { margin-bottom: 7px; color: var(--green); font-size: 14px; font-weight: 600; }
@@ -280,7 +289,8 @@ body[data-saver] #saver-city { display: inline-block; }
 .detail-update { color: var(--muted); font-size: 14px; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 16px; }
 .detail-column { display: grid; min-width: 0; gap: 16px; }
-.panel { min-width: 0; padding: clamp(16px, 2.1vw, 30px); border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+/* 纯色面板档（性能模式 / 不支持磨砂的老设备）靠柔和投影浮起；磨砂档会覆盖此 box-shadow。 */
+.panel { min-width: 0; padding: clamp(16px, 2.1vw, 30px); border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: 0 10px 28px -18px var(--glass-shadow), 0 1px 2px -1px var(--glass-shadow); }
 .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
 .panel h3 { font-size: 18px; font-weight: 650; }
 .panel-header > .icon { color: var(--green); }
@@ -423,7 +433,16 @@ body[data-saver] #saver-city { display: inline-block; }
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }
   :root:not([data-performance]) .quick-forecast { background: #20473dd1; backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px #fff2d42b; }
-  :root:not([data-performance]) .details { background: linear-gradient(var(--ground), transparent 80px), radial-gradient(ellipse at 9% 17%, var(--glass-glow), transparent 55%), radial-gradient(ellipse at 92% 63%, var(--glass-warm), transparent 57%); }
+  :root:not([data-performance]) .details {
+    /* 磨砂档：多层冷暖光晕给面板提供有层次的可模糊内容。 */
+    background:
+      linear-gradient(var(--ground), transparent 120px),
+      radial-gradient(90% 58% at 8% 12%, var(--glass-glow), transparent 52%),
+      radial-gradient(96% 64% at 96% 58%, var(--glass-warm), transparent 54%),
+      radial-gradient(70% 50% at 62% 102%, var(--glass-glow), transparent 56%),
+      radial-gradient(60% 46% at 100% 4%, var(--glass-warm), transparent 60%),
+      var(--ground);
+  }
   :root:not([data-performance]) .panel { background: var(--glass-panel); backdrop-filter: blur(14px); box-shadow: inset 0 1px var(--glass-highlight); }
   :root:not([data-performance]) :is(.dialog, .saver-editor) { background: var(--glass-dialog); backdrop-filter: blur(18px) saturate(1.12); box-shadow: 0 18px 55px #10282440, inset 0 1px var(--glass-highlight); }
   :root:not([data-performance]) .dialog::backdrop { background: #12292366; }
