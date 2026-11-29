@@ -26,6 +26,7 @@
   --glass-shadow: #29483a62;
   --glass-edge-bright: #fff;
   --glass-edge-soft: #acd9c5ad;
+  --scroll-thumb: #6d8277;
 }
 
 :root[data-theme='dark'] {
@@ -51,12 +52,21 @@
   --glass-shadow: #07100dc9;
   --glass-edge-bright: #e0fff5d9;
   --glass-edge-soft: #9bcab48c;
+  --scroll-thumb: #8fa99a;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-:is(html, .dialog, .hourly-scroll) { scrollbar-width: none; }
-:is(html, .dialog, .hourly-scroll)::-webkit-scrollbar { display: none; }
+:is(html, .dialog, .hourly-scroll) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+@supports selector(::-webkit-scrollbar-thumb) {
+  @media (forced-colors: none) {
+    :is(html, .dialog, .hourly-scroll) { scrollbar-width: auto; scrollbar-color: auto; }
+    :is(html, .dialog, .hourly-scroll)::-webkit-scrollbar { width: 7px; height: 7px; background: transparent; }
+    :is(html, .dialog, .hourly-scroll)::-webkit-scrollbar-track { background: transparent; }
+    :is(html, .dialog, .hourly-scroll)::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--scroll-thumb); }
+    :is(html, .dialog, .hourly-scroll)::-webkit-scrollbar-button { display: none; }
+  }
+}
 body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
 :is(.hero, h1, h2, h3, .detail-location, .hourly-table summary) { -webkit-user-select: none; user-select: none; }
 ul { padding: 0; list-style: none; }
@@ -301,6 +311,11 @@ body[data-saver] #saver-city { display: inline-block; }
 .hourly-table { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .hourly-table summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; }
 .hourly-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.hourly-scroll[data-more-right] {
+  /* 底部保留滚动滑块，渐隐只覆盖数据区。 */
+  mask: linear-gradient(to right, #000 calc(100% - clamp(16px, 9%, 32px)), transparent) top / 100% calc(100% - 9px) no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% 9px no-repeat;
+}
 .hourly-scroll:focus-visible { outline-offset: -2px; }
 .hourly-table table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .hourly-table :is(th, td) { min-width: 72px; padding: 8px 10px; border-bottom: 1px solid var(--line); }

@@ -91,17 +91,22 @@ function hourlyExtremes(hours) {
   return new Map([[high, 'high'], [low, 'low']]);
 }
 
-function clipPartialHour(scroller, headings, rows) {
+let hourlyScrollResize;
+
+function bindHourlyScroll(scroller, headings, rows) {
   const hours = Array.from(headings.cells).slice(1);
   let clipped = -1;
   let pending = false;
-  scroller.addEventListener('scroll', () => {
+  const schedule = () => {
     if (pending) return;
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
-      const edge = scroller.scrollLeft + headings.cells[0].offsetWidth;
+      if (!scroller.isConnected) return;
+      const { scrollLeft, clientWidth, scrollWidth } = scroller;
+      const edge = scrollLeft + headings.cells[0].offsetWidth;
       const next = hours.findIndex((cell) => cell.offsetLeft < edge - .5 && cell.offsetLeft + cell.offsetWidth > edge + .5);
+      scroller.toggleAttribute('data-more-right', clientWidth > 0 && scrollLeft + clientWidth < scrollWidth - 1);
       if (next === clipped) return;
       for (const row of rows) {
         if (clipped !== -1) row.cells[clipped + 1].removeAttribute('data-hour-clipped');
@@ -109,7 +114,10 @@ function clipPartialHour(scroller, headings, rows) {
       }
       clipped = next;
     });
-  }, { passive: true });
+  };
+  scroller.addEventListener('scroll', schedule, { passive: true });
+  hourlyScrollResize = new ResizeObserver(schedule);
+  hourlyScrollResize.observe(scroller);
 }
 
 function hourlyTable(hours, extremes) {
@@ -151,7 +159,7 @@ function hourlyTable(hours, extremes) {
     previousDate = date;
   }
   scroller.append(table);
-  clipPartialHour(scroller, heading, [heading, temperature, rain]);
+  bindHourlyScroll(scroller, heading, [heading, temperature, rain]);
   details.append(element('summary', null, '逐小时数据'), scroller);
   return details;
 }
@@ -230,6 +238,7 @@ function hourlyForecast(hours, message) {
   empty.hidden = Boolean(hours.length);
   empty.textContent = message;
   const wasOpen = figure.querySelector('details')?.open;
+  hourlyScrollResize?.disconnect();
   if (!hours.length) {
     figure.replaceChildren();
     return;
