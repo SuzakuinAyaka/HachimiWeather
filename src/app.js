@@ -1,5 +1,5 @@
 import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, searchCities } from './weather.js';
-import { byId, element, icon, renderDaylight, renderForecast } from './render.js';
+import { byId, createRainDrops, element, icon, renderDaylight, renderForecast } from './render.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
@@ -474,4 +474,5 @@ setInterval(() => {
 }, 60_000);
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
+createRainDrops();
 void loadWeather();

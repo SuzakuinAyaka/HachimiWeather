@@ -16,6 +16,29 @@ export function element(tag, className, text) {
   return node;
 }
 
+// 近景雨滴：每滴随机位置、长度、透明度、粗细、下落时长与起始相位，
+// 由 CSS 动画按各自的 --d / --dl 循环，避免整块雨幕的规律感。
+export function createRainDrops(count = 120) {
+  const layer = byId('rain-drops');
+  if (!layer) return;
+  for (let i = 0; i < count; i += 1) {
+    const drop = document.createElementNS(svgNamespace, 'line');
+    const x = Math.random() * 1700 - 60;
+    const len = 14 + Math.random() * 26;
+    drop.setAttribute('x1', x.toFixed(1));
+    drop.setAttribute('y1', '0');
+    drop.setAttribute('x2', (x - len * .34).toFixed(1));
+    drop.setAttribute('y2', len.toFixed(1));
+    drop.setAttribute('stroke', '#dcf2f1');
+    drop.setAttribute('stroke-width', (1 + Math.random()).toFixed(2));
+    drop.setAttribute('stroke-opacity', (.3 + Math.random() * .32).toFixed(2));
+    drop.setAttribute('stroke-linecap', 'round');
+    drop.style.setProperty('--d', `${(.55 + Math.random() * .5).toFixed(2)}s`);
+    drop.style.setProperty('--dl', `-${Math.random().toFixed(2)}s`);
+    layer.append(drop);
+  }
+}
+
 function svgNode(tag, attributes) {
   const node = document.createElementNS(svgNamespace, tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
