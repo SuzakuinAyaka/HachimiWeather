@@ -1,5 +1,5 @@
 import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, searchCities } from './weather.js';
-import { byId, element, icon, renderForecast } from './render.js';
+import { byId, element, icon, renderDaylight, renderForecast } from './render.js';
 
 const hero = byId('top');
 const cityDialog = byId('city-dialog');
@@ -61,7 +61,14 @@ let heroVisible = true;
 
 function render() {
   renderForecast({ city, data, status });
+  updateDaylight();
   applySettings();
+}
+
+function updateDaylight() {
+  if (saver) return;
+  const local = data ? cityTime(new Date(), data.timezone || city.timezone) : null;
+  renderDaylight(data?.daily, local);
 }
 
 async function loadWeather() {
@@ -175,6 +182,7 @@ function setSaver(active) {
   delete saverTools.dataset.active;
   wakeLock?.release().catch(() => {});
   wakeLock = null;
+  updateDaylight();
   byId('enter-saver').focus({ preventScroll: true });
 }
 
@@ -389,6 +397,7 @@ document.addEventListener('visibilitychange', () => {
   updateMotion();
   if (document.hidden) return;
   updateClock();
+  updateDaylight();
   void keepScreenAwake();
   if (Date.now() - lastRequest >= interval) void loadWeather();
 });
@@ -398,7 +407,9 @@ new IntersectionObserver(([entry]) => {
   updateMotion();
 }).observe(hero);
 setInterval(() => {
-  if (!document.hidden && Date.now() - lastRequest >= interval) void loadWeather();
+  if (document.hidden) return;
+  updateDaylight();
+  if (Date.now() - lastRequest >= interval) void loadWeather();
 }, 60_000);
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);

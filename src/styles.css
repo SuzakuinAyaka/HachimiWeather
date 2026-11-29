@@ -14,6 +14,7 @@
   --field-border: #9caea1;
   --green: #2d6755;
   --temper: #b45e35;
+  --cold: #356887;
   --rain: #558e89;
   --radius: 18px;
   --glass-panel: #fcfcf5b3;
@@ -36,6 +37,7 @@
   --field-border: #708b7c;
   --green: #a6d9ba;
   --temper: #f0b188;
+  --cold: #a9d4ef;
   --rain: #91c6bd;
   --glass-panel: #1e322bc4;
   --glass-dialog: #1e322be6;
@@ -274,6 +276,11 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .chart-grid { stroke: var(--line); }
 .chart-temperature { fill: none; stroke: var(--temper); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .chart-dot { fill: var(--temper); }
+.hourly-panel [data-extreme='high'], .hourly-panel [data-extreme='both'] { --extreme-color: var(--temper); }
+.hourly-panel [data-extreme='low'] { --extreme-color: var(--cold); }
+.chart-dot[data-extreme] { fill: var(--extreme-color); stroke: var(--surface); stroke-width: 1.6; }
+.hourly-extreme-key { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 12px; font-size: 12px; }
+.hourly-extreme-key span { color: var(--extreme-color); font-weight: 650; }
 .chart-rain { fill: var(--rain); opacity: .67; }
 .plot-scale, .plot-times { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
 .plot-scale { flex-direction: column; text-align: right; margin-block: -5px; }
@@ -289,6 +296,9 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .hourly-table time, .hourly-table td { color: var(--ink); }
 .hourly-table time { position: relative; display: grid; gap: 2px; min-height: 32px; align-content: end; }
 .hourly-date { color: var(--green); font-size: 11px; }
+.hourly-value[data-extreme] { color: var(--extreme-color); font-weight: 700; }
+.hourly-value small { display: block; font-size: 10px; white-space: nowrap; }
+.hourly-table [data-hour-clipped] :is(time, .hourly-value) { opacity: 0; }
 
 @supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
   @media (prefers-reduced-motion: no-preference) {

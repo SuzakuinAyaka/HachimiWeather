@@ -1,4 +1,4 @@
-import { condition, degrees } from './weather.js';
+import { condition, daylightProgress, degrees, temperatureExtremes } from './weather.js';
 
 export const byId = (id) => document.getElementById(id);
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -82,7 +82,37 @@ function dailyForecast(days, message) {
   }));
 }
 
-function hourlyTable(hours) {
+const extremeLabels = { high: '最高', low: '最低', both: '最高／最低' };
+
+function hourlyExtremes(hours) {
+  const { low, high } = temperatureExtremes(hours);
+  if (low === -1) return new Map();
+  if (low === high) return new Map([[low, 'both']]);
+  return new Map([[high, 'high'], [low, 'low']]);
+}
+
+function clipPartialHour(scroller, headings, rows) {
+  const hours = Array.from(headings.cells).slice(1);
+  let clipped = -1;
+  let pending = false;
+  scroller.addEventListener('scroll', () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const edge = scroller.scrollLeft + headings.cells[0].offsetWidth;
+      const next = hours.findIndex((cell) => cell.offsetLeft < edge - .5 && cell.offsetLeft + cell.offsetWidth > edge + .5);
+      if (next === clipped) return;
+      for (const row of rows) {
+        if (clipped !== -1) row.cells[clipped + 1].removeAttribute('data-hour-clipped');
+        if (next !== -1) row.cells[next + 1].setAttribute('data-hour-clipped', '');
+      }
+      clipped = next;
+    });
+  }, { passive: true });
+}
+
+function hourlyTable(hours, extremes) {
   const details = element('details', 'hourly-table');
   const scroller = element('div', 'hourly-scroll');
   scroller.tabIndex = 0;
@@ -100,7 +130,7 @@ function hourlyTable(hours) {
     row.append(cell);
   }
   let previousDate = '';
-  for (const hour of hours) {
+  for (const [index, hour] of hours.entries()) {
     const date = hour.time.slice(0, 10);
     const cell = element('th');
     cell.scope = 'col';
@@ -110,16 +140,23 @@ function hourlyTable(hours) {
     time.append(element('span', date === previousDate ? 'visually-hidden' : 'hourly-date', `${dayLabel} `), clock(hour.time));
     cell.append(time);
     heading.append(cell);
-    temperature.insertCell().textContent = degrees(hour.temperature);
-    rain.insertCell().textContent = percent(hour.rain);
+    const value = element('span', 'hourly-value', degrees(hour.temperature));
+    const extreme = extremes.get(index);
+    if (extreme) {
+      value.dataset.extreme = extreme;
+      value.append(element('small', null, extremeLabels[extreme]));
+    }
+    temperature.insertCell().append(value);
+    rain.insertCell().append(element('span', 'hourly-value', percent(hour.rain)));
     previousDate = date;
   }
   scroller.append(table);
+  clipPartialHour(scroller, heading, [heading, temperature, rain]);
   details.append(element('summary', null, '逐小时数据'), scroller);
   return details;
 }
 
-function hourlyPlot(hours) {
+function hourlyPlot(hours, extremes) {
   const width = 576;
   const height = 120;
   const gap = width / hours.length;
@@ -146,7 +183,13 @@ function hourlyPlot(hours) {
     if (Number.isFinite(hour.temperature)) {
       const y = height * (high - hour.temperature) / (high - low);
       line += `${continues ? 'L' : 'M'}${x} ${y} `;
-      dots.push(svgNode('circle', { class: 'chart-dot', cx: x, cy: y, r: 2.2 }));
+      const extreme = extremes.get(index);
+      const dot = svgNode('circle', { class: 'chart-dot', cx: x, cy: y, r: extreme ? 6 : 2.2 });
+      if (extreme) {
+        dot.dataset.extreme = extreme;
+        dot.setAttribute('vector-effect', 'non-scaling-stroke');
+      }
+      dots.push(dot);
     }
     continues = Number.isFinite(hour.temperature);
   }
@@ -162,6 +205,16 @@ function hourlyPlot(hours) {
   return plot;
 }
 
+function hourlyExtremeKey(hours, extremes) {
+  const key = element('p', 'hourly-extreme-key');
+  for (const [index, type] of extremes) {
+    const item = element('span', null, `${extremeLabels[type]} ${degrees(hours[index].temperature)}`);
+    item.dataset.extreme = type;
+    key.append(item);
+  }
+  return key;
+}
+
 function hourlyForecast(hours, message) {
   const figure = byId('hourly-figure');
   const empty = byId('hourly-empty');
@@ -173,9 +226,27 @@ function hourlyForecast(hours, message) {
     figure.replaceChildren();
     return;
   }
-  const table = hourlyTable(hours);
+  const extremes = hourlyExtremes(hours);
+  const table = hourlyTable(hours, extremes);
   table.open = Boolean(wasOpen);
-  figure.replaceChildren(hourlyPlot(hours), table);
+  const items = [hourlyPlot(hours, extremes)];
+  if (extremes.size) items.push(hourlyExtremeKey(hours, extremes));
+  figure.replaceChildren(...items, table);
+}
+
+export function renderDaylight(days, local) {
+  const day = days?.find(({ date }) => date === local?.date);
+  const progress = daylightProgress(day, local?.clock);
+  byId('sunrise').textContent = day?.sunrise || '—';
+  byId('sunset').textContent = day?.sunset || '—';
+  const sun = byId('daylight-sun');
+  sun.toggleAttribute('hidden', progress === null);
+  byId('daylight-status').textContent = progress === null ? '' : `当地 ${local.clock}，白昼已过 ${Math.round(progress * 100)}%`;
+  if (progress === null) return;
+  const arc = byId('daylight-path');
+  const point = arc.getPointAtLength(arc.getTotalLength() * progress);
+  sun.setAttribute('cx', point.x);
+  sun.setAttribute('cy', point.y);
 }
 
 function windValue(current) {
@@ -209,8 +280,6 @@ export function renderForecast({ city, data, status }) {
   byId('feels-like').textContent = degrees(current?.feelsLike);
   byId('humidity').textContent = percent(current?.humidity);
   byId('wind').textContent = windValue(current);
-  byId('sunrise').textContent = today?.sunrise || '—';
-  byId('sunset').textContent = today?.sunset || '—';
   quickForecast(data?.daily ?? []);
   hourlyForecast(data?.hourly ?? [], status === 'loading' ? '正在获取逐小时预报' : '逐小时预报暂不可用');
   dailyForecast(data?.daily.slice(0, 7) ?? [], status === 'loading' ? '正在获取每日预报' : '每日预报暂不可用');

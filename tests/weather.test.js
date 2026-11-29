@@ -65,3 +65,24 @@ test('时钟和缓存日期使用城市时区，午夜不显示上一日缓存',
   assert.ok(cacheIsUsable(cached, savedAt, new Date('2026-11-29T15:55:00Z')));
   assert.equal(cacheIsUsable(cached, savedAt, midnight), false);
 });
+
+test('白昼进度以日出和日落为边界，夜间或缺少有效时间时不显示', async () => {
+  const { daylightProgress } = await import('../src/weather.js');
+  const day = { sunrise: '07:00', sunset: '17:00' };
+  assert.equal(daylightProgress(day, '07:00'), 0);
+  assert.equal(daylightProgress(day, '12:00'), .5);
+  assert.equal(daylightProgress(day, '17:00'), 1);
+  assert.equal(daylightProgress(day, '06:59'), null);
+  assert.equal(daylightProgress(day, '17:01'), null);
+  assert.equal(daylightProgress({ sunrise: null, sunset: '17:00' }, '12:00'), null);
+  assert.equal(daylightProgress({ sunrise: '17:00', sunset: '07:00' }, '12:00'), null);
+  assert.equal(daylightProgress(day, '12:60'), null);
+});
+
+test('温度极值跳过缺失值，并列取最早，恒温只标记一个点', async () => {
+  const { temperatureExtremes } = await import('../src/weather.js');
+  const hours = (values) => values.map((temperature) => ({ temperature }));
+  assert.deepEqual(temperatureExtremes(hours([null, -4, 6, -4, 6, 0])), { low: 1, high: 2 });
+  assert.deepEqual(temperatureExtremes(hours([0, 0])), { low: 0, high: 0 });
+  assert.deepEqual(temperatureExtremes(hours([null, null])), { low: -1, high: -1 });
+});

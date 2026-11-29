@@ -51,6 +51,30 @@ export function degrees(value) {
   return Number.isFinite(value) ? `${Math.round(value)}°` : '—';
 }
 
+function minutesSinceMidnight(time) {
+  const parts = /^(\d{2}):(\d{2})$/.exec(time ?? '');
+  if (!parts || Number(parts[1]) > 23 || Number(parts[2]) > 59) return NaN;
+  return Number(parts[1]) * 60 + Number(parts[2]);
+}
+
+export function daylightProgress(day, clock) {
+  const rise = minutesSinceMidnight(day?.sunrise);
+  const set = minutesSinceMidnight(day?.sunset);
+  const current = minutesSinceMidnight(clock);
+  return set > rise && current >= rise && current <= set ? (current - rise) / (set - rise) : null;
+}
+
+export function temperatureExtremes(hours) {
+  let low = -1;
+  let high = -1;
+  for (const [index, { temperature }] of hours.entries()) {
+    if (!Number.isFinite(temperature)) continue;
+    if (low === -1 || temperature < hours[low].temperature) low = index;
+    if (high === -1 || temperature > hours[high].temperature) high = index;
+  }
+  return { low, high };
+}
+
 export function cityTime(now, timezone) {
   let formatter;
   const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
