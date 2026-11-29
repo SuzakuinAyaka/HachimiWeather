@@ -2,12 +2,16 @@ import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, searchCiti
 import { byId, element, icon, renderDaylight, renderForecast } from './render.js';
 
 const hero = byId('top');
+const detailsSection = byId('details');
+const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
 const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
 const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, motion: true, performance: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
@@ -58,6 +62,8 @@ let hideToolsTimer;
 let wakeLock;
 let requestingWakeLock = false;
 let heroVisible = true;
+let glassFrame = 0;
+let glassPointer;
 
 function render() {
   renderForecast({ city, data, status });
@@ -126,7 +132,7 @@ function applySettings() {
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
-  byId('quick-forecast').hidden = saver && !settings.forecast;
+  quickForecast.hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
   byId('clock-date').hidden = !settings.date;
@@ -165,7 +171,7 @@ function setSaver(active) {
   saver = active;
   document.body.toggleAttribute('data-saver', active);
   saverTools.hidden = !active;
-  byId('details').hidden = active;
+  detailsSection.hidden = active;
   applySettings();
 
   if (active) {
@@ -220,6 +226,23 @@ function closeSaverEditor() {
 
 function updateMotion() {
   hero.toggleAttribute('data-paused', document.hidden || !heroVisible);
+}
+
+function trackGlassEdge(event) {
+  if (settings.performance || !glassMotion.matches || event.pointerType !== 'mouse') return;
+  const panel = event.target.closest('.panel, .quick-forecast');
+  if (!panel || (panel === quickForecast && !saver)) return;
+  glassPointer = { panel, x: event.clientX, y: event.clientY };
+  if (glassFrame) return;
+
+  glassFrame = requestAnimationFrame(() => {
+    glassFrame = 0;
+    if (settings.performance || !glassMotion.matches) return;
+    const { panel, x, y } = glassPointer;
+    const bounds = panel.getBoundingClientRect();
+    panel.style.setProperty('--glass-x', `${x - bounds.left}px`);
+    panel.style.setProperty('--glass-y', `${y - bounds.top}px`);
+  });
 }
 
 function saveCities() {
@@ -359,6 +382,10 @@ themeSelect.addEventListener('change', () => {
   applySettings();
 });
 systemTheme.addEventListener('change', applySettings);
+if (supportsGlassEdge) {
+  detailsSection.addEventListener('pointermove', trackGlassEdge, { passive: true });
+  quickForecast.addEventListener('pointermove', trackGlassEdge, { passive: true });
+}
 
 byId('retry-weather').addEventListener('click', () => { void loadWeather(); });
 const forecastToggle = byId('forecast-toggle');
