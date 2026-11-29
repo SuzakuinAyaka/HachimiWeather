@@ -5,6 +5,7 @@ const hero = byId('top');
 const cityDialog = byId('city-dialog');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
+const saverEditor = byId('saver-editor');
 const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
@@ -51,6 +52,7 @@ let forecastRequest;
 let searchRequest;
 let displayedSearchResults = [];
 let saver = false;
+let previewOnly = false;
 let usedFullscreen = false;
 let hideToolsTimer;
 let wakeLock;
@@ -132,7 +134,7 @@ function revealTools() {
 }
 
 async function keepScreenAwake() {
-  if (!saver || document.hidden || !navigator.wakeLock || wakeLock || requestingWakeLock) return;
+  if (!saver || previewOnly || document.hidden || !navigator.wakeLock || wakeLock || requestingWakeLock) return;
   requestingWakeLock = true;
   try {
     const lock = await navigator.wakeLock.request('screen');
@@ -167,6 +169,8 @@ function setSaver(active) {
   }
 
   if (settingsDialog.open) settingsDialog.close();
+  saverEditor.hidden = true;
+  previewOnly = false;
   clearTimeout(hideToolsTimer);
   delete saverTools.dataset.active;
   wakeLock?.release().catch(() => {});
@@ -183,6 +187,27 @@ function enterSaver() {
 function exitSaver() {
   setSaver(false);
   if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
+}
+
+function openSaverEditor() {
+  previewOnly = !saver;
+  settingsDialog.close();
+  if (previewOnly) setSaver(true);
+  saverTools.hidden = true;
+  saverEditor.hidden = false;
+  saverEditor.querySelector('input').focus({ preventScroll: true });
+}
+
+function closeSaverEditor() {
+  saverEditor.hidden = true;
+  if (previewOnly) {
+    setSaver(false);
+    document.querySelector('.hero-actions .settings-trigger').focus({ preventScroll: true });
+    return;
+  }
+  saverTools.hidden = false;
+  revealTools();
+  saverTools.querySelector('.settings-trigger').focus({ preventScroll: true });
 }
 
 function updateMotion() {
@@ -309,6 +334,8 @@ document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());
 });
 settingsDialog.addEventListener('close', revealTools);
+byId('saver-edit-trigger').addEventListener('click', openSaverEditor);
+byId('saver-edit-done').addEventListener('click', closeSaverEditor);
 for (const input of settingInputs) {
   input.checked = settings[input.name];
   input.addEventListener('change', () => {
@@ -341,7 +368,13 @@ hero.addEventListener('pointerdown', (event) => {
   if (event.pointerType !== 'mouse') revealTools();
 });
 document.addEventListener('keydown', (event) => {
-  if (saver && event.key === 'Escape' && !document.fullscreenElement && !settingsDialog.open) exitSaver();
+  if (!saver || event.key !== 'Escape' || settingsDialog.open) return;
+  if (!saverEditor.hidden) {
+    event.preventDefault();
+    closeSaverEditor();
+  } else if (!document.fullscreenElement) {
+    exitSaver();
+  }
 });
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement === document.documentElement) {
