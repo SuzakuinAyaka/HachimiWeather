@@ -9,7 +9,6 @@ const cityColumns = byId('city-columns');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
-const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
@@ -400,12 +399,16 @@ for (const input of settingInputs) {
     applySettings();
   });
 }
-themeSelect.value = settings.theme;
-themeSelect.addEventListener('change', () => {
-  settings.theme = themeSelect.value;
-  save('settings', settings);
-  applySettings();
-});
+const themeRadios = [...document.querySelectorAll('input[name="theme"]')];
+for (const radio of themeRadios) {
+  radio.checked = radio.value === settings.theme;
+  radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    settings.theme = radio.value;
+    save('settings', settings);
+    applySettings();
+  });
+}
 systemTheme.addEventListener('change', applySettings);
 if (supportsGlassEdge) {
   detailsSection.addEventListener('pointermove', trackGlassEdge, { passive: true });

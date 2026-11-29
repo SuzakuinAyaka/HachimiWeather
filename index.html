@@ -211,15 +211,34 @@
     </div>
   </dialog>
 
-  <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
+  <dialog class="dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
     <div class="dialog-heading"><h2 id="settings-title">显示设置</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <label class="setting theme-setting" for="appearance">外观<select id="appearance"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
-    <label class="setting range-setting">简化今日高低温<input type="checkbox" role="switch" name="compactRange" data-setting></label>
-    <label class="setting forecast-expand-setting">默认展开 7 天预报<input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
-    <button class="saver-edit-trigger" id="saver-edit-trigger" type="button" aria-controls="saver-editor">编辑屏保<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-    <label class="setting motion-setting">背景动效<input type="checkbox" role="switch" name="motion" data-setting checked></label>
-    <label class="setting performance-setting">性能兼容模式<input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
-    <p id="performance-hint" class="setting-hint">使用原有配色面板，关闭磨砂模糊。</p>
+    <div class="settings-group" role="group" aria-labelledby="settings-appearance-title">
+      <h3 id="settings-appearance-title">外观</h3>
+      <div class="setting theme-row">
+        <span id="theme-label">主题</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+          <label><input type="radio" name="theme" value="system"><span>跟随系统</span></label>
+          <label><input type="radio" name="theme" value="light"><span>浅色</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>深色</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-forecast-title">
+      <h3 id="settings-forecast-title">天气显示</h3>
+      <label class="setting">简化今日高低温<input type="checkbox" role="switch" name="compactRange" data-setting></label>
+      <label class="setting">默认展开 7 天预报<input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-motion-title">
+      <h3 id="settings-motion-title">动效与性能</h3>
+      <label class="setting">背景动效<input type="checkbox" role="switch" name="motion" data-setting checked></label>
+      <label class="setting">性能兼容模式<input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
+      <p id="performance-hint" class="setting-hint">使用原有配色面板，关闭磨砂模糊。</p>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
+      <h3 id="settings-saver-title">屏保</h3>
+      <button class="setting saver-edit-trigger" id="saver-edit-trigger" type="button" aria-controls="saver-editor">编辑屏保<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
   </dialog>
 </body>
 </html>
