@@ -454,8 +454,8 @@ body[data-saver] #saver-city { display: inline-block; }
     @supports (mask-composite: exclude) {
       :root[data-theme='light'] .details {
         --glass-edge-width: 2px;
-        --glass-edge-bright: #368a74;
-        --glass-edge-soft: #65a88fa8;
+        --glass-edge-bright: #fff;
+        --glass-edge-soft: #ffffffad;
       }
       :root:not([data-performance]) :is(.details .panel, .quick-forecast)::before {
         content: '';
