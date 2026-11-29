@@ -308,7 +308,7 @@ body[data-saver] #saver-city { display: inline-block; }
 .plot-scale { flex-direction: column; text-align: right; margin-block: -5px; }
 .plot-times { grid-column: 2; gap: 4px; }
 .hourly-table { margin-top: 10px; color: var(--muted); font-size: 13px; }
-.hourly-table summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; }
+.hourly-table summary { display: list-item; min-height: 44px; padding-block: 12px; cursor: pointer; }
 .hourly-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
 .hourly-scroll[data-more-right] {
   /* 底部保留滚动滑块，渐隐只覆盖数据区。 */
