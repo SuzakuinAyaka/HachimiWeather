@@ -14,7 +14,7 @@ const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, motion: true, performance: false, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -132,6 +132,7 @@ function applySettings() {
   byId('temperature-block').hidden = saver && !settings.temperature;
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
+  setForecastExpanded(settings.expandedForecast);
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   quickForecast.hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
@@ -413,13 +414,16 @@ if (supportsGlassEdge) {
 
 byId('retry-weather').addEventListener('click', () => { void loadWeather(); });
 const forecastToggle = byId('forecast-toggle');
-forecastToggle.addEventListener('click', () => {
-  const more = byId('quick-more');
-  const expanded = more.inert;
-  more.inert = !expanded;
+function setForecastExpanded(expanded) {
+  byId('quick-more').inert = !expanded;
   forecastToggle.setAttribute('aria-expanded', String(expanded));
   forecastToggle.querySelector('span').textContent = expanded ? '收起' : '展开 7 天';
   byId('quick-title').textContent = expanded ? '未来 7 天' : '未来 3 天';
+}
+forecastToggle.addEventListener('click', () => {
+  settings.expandedForecast = !settings.expandedForecast;
+  save('settings', settings);
+  applySettings();
 });
 byId('enter-saver').addEventListener('click', enterSaver);
 byId('exit-saver').addEventListener('click', exitSaver);
