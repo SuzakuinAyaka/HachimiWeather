@@ -453,9 +453,15 @@ body[data-saver] #saver-city { display: inline-block; }
 
     @supports (mask-composite: exclude) {
       :root[data-theme='light'] .details {
-        --glass-edge-width: 2px;
+        --glass-edge-width: 3px;
         --glass-edge-bright: #fff;
-        --glass-edge-soft: #ffffffad;
+        --glass-edge-soft: #ffffffe6;
+        --glass-edge-base: #ffffff73;
+      }
+      :root[data-theme='light'] .details .panel::before {
+        background:
+          radial-gradient(ellipse farthest-side at var(--glass-x, 50%) var(--glass-y, 50%), var(--glass-edge-bright), var(--glass-edge-soft) 55%, transparent 125%),
+          linear-gradient(var(--glass-edge-base), var(--glass-edge-base));
       }
       :root:not([data-performance]) :is(.details .panel, .quick-forecast)::before {
         content: '';
