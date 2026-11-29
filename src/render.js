@@ -23,7 +23,7 @@ export function createRainDrops(count = 170) {
   if (!layer) return;
   for (let i = 0; i < count; i += 1) {
     const drop = document.createElementNS(svgNamespace, 'line');
-    const x = Math.random() * 1700 - 60;
+    const x = Math.random() * 2100 - 450;
     const len = 14 + Math.random() * 26;
     const angle = (18.8 + (Math.random() - .5) * 5) * Math.PI / 180;
     drop.setAttribute('x1', x.toFixed(1));
@@ -36,6 +36,7 @@ export function createRainDrops(count = 170) {
     drop.setAttribute('stroke-linecap', 'round');
     drop.style.setProperty('--d', `${(.55 + Math.random() * .5).toFixed(2)}s`);
     drop.style.setProperty('--dl', `-${Math.random().toFixed(2)}s`);
+    drop.style.setProperty('--dx', `${(-1280 * Math.tan(angle)).toFixed(0)}px`);
     layer.append(drop);
   }
 }

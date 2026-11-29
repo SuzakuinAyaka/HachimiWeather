@@ -150,7 +150,7 @@ a { color: inherit; }
 .hero[data-motion='off'] .motion, .hero[data-paused] .motion { animation-play-state: paused; }
 @keyframes cloud-drift { from { transform: translateX(-35px); } to { transform: translateX(48px); } }
 @keyframes water-drift { from { transform: translateX(-13px); opacity: .66; } to { transform: translateX(18px); opacity: .92; } }
-@keyframes rain-drop { from { transform: translateY(-130px); } to { transform: translateY(1150px); } }
+@keyframes rain-drop { from { transform: translate(0, -130px); } to { transform: translate(var(--dx, 0px), 1150px); } }
 @keyframes snow-drift { to { transform: translate(0, 190px); } }
 
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 49%, #1028241c 65%, #102824ad); }
