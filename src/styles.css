@@ -222,8 +222,8 @@ a { color: inherit; }
 .quick-forecast h2 { color: #fff2d8; font-size: 13px; font-weight: 600; }
 .forecast-toggle { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 3px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 12px; }
 .forecast-toggle:hover span { text-decoration: underline; text-underline-offset: 3px; }
-.forecast-toggle .icon { width: 13px; height: 13px; transform: rotate(90deg); transition: transform .22s ease; }
-.forecast-toggle[aria-expanded='true'] .icon { transform: rotate(-90deg); }
+.forecast-toggle .icon { width: 13px; height: 13px; transform: rotate(-90deg); transition: transform .22s ease; }
+.forecast-toggle[aria-expanded='true'] .icon { transform: rotate(90deg); }
 .quick-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .forecast-expansion { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .25s ease, opacity .2s ease; }
 .forecast-expansion[inert] { grid-template-rows: 0fr; opacity: 0; }
