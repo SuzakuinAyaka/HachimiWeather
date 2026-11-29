@@ -282,6 +282,19 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 .hourly-table summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; }
 .hourly-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .hourly-table :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+
+@supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-performance]) .hourly-table::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size .2s ease, content-visibility .2s allow-discrete;
+    }
+    :root:not([data-performance]) .hourly-table[open]::details-content { block-size: auto; }
+  }
+}
+
 .conditions-list > div, .daylight-times { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conditions-list > div { min-height: 52px; border-top: 1px solid var(--line); }
 .conditions-list dt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
