@@ -5,6 +5,7 @@ const hero = byId('top');
 const detailsSection = byId('details');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
+const cityColumns = byId('city-columns');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -304,6 +305,16 @@ function showSavedCities() {
   }));
 }
 
+function setPanelOpen(open) {
+  cityColumns.classList.toggle('open', open);
+}
+
+function showSearchEmpty(text) {
+  const empty = element('li', 'search-empty', text);
+  empty.setAttribute('aria-hidden', 'true');
+  byId('city-results').replaceChildren(empty);
+}
+
 function showSearchResults(results) {
   displayedSearchResults = results;
   const rows = results.map((result) => {
@@ -322,23 +333,30 @@ function showSearchResults(results) {
 async function handleSearch(event) {
   event.preventDefault();
   searchRequest?.abort();
-  showSearchResults([]);
   const query = byId('city-query').value.trim();
   const message = byId('search-message');
   if (Array.from(query).length < 2) {
+    setPanelOpen(false);
+    showSearchResults([]);
     message.textContent = '输入至少 2 个字符搜索城市';
     return;
   }
   const request = new AbortController();
   searchRequest = request;
+  setPanelOpen(true);
+  showSearchResults([]);
   message.textContent = '正在搜索…';
   try {
     const results = await searchCities(query, { signal: request.signal });
     if (request.signal.aborted) return;
-    message.textContent = results.length ? `找到 ${results.length} 个地点` : '没有找到城市，试试其他写法';
-    showSearchResults(results);
+    if (results.length) showSearchResults(results);
+    else showSearchEmpty('试试英文城市名');
+    message.textContent = results.length ? `找到 ${results.length} 个地点` : '没有找到城市，试试英文城市名';
   } catch {
-    if (!request.signal.aborted) message.textContent = '暂时无法搜索城市，请重试';
+    if (!request.signal.aborted) {
+      showSearchEmpty('搜索失败');
+      message.textContent = '暂时无法搜索城市，请重试';
+    }
   }
 }
 
@@ -347,6 +365,7 @@ for (const dialog of [cityDialog, settingsDialog]) {
 }
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
+  setPanelOpen(false);
   byId('search-message').textContent = '输入至少 2 个字符搜索城市';
   byId('city-list-status').textContent = '';
   showSearchResults([]);
@@ -356,6 +375,7 @@ byId('city-button').addEventListener('click', () => {
 byId('city-form').addEventListener('submit', handleSearch);
 byId('city-query').addEventListener('input', () => {
   searchRequest?.abort();
+  setPanelOpen(false);
   showSearchResults([]);
   byId('search-message').textContent = '输入至少 2 个字符搜索城市';
 });

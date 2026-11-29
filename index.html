@@ -189,19 +189,26 @@
     </section>
   </main>
 
-  <dialog class="dialog" id="city-dialog" aria-labelledby="city-dialog-title">
+  <dialog class="dialog city-dialog" id="city-dialog" aria-labelledby="city-dialog-title">
     <div class="dialog-heading"><h2 id="city-dialog-title">城市管理</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <form class="search-form" id="city-form" role="search" aria-label="搜索城市">
       <label class="visually-hidden" for="city-query">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="city-query" type="search" placeholder="输入城市名称" autocomplete="off" maxlength="100" autofocus><button type="submit">搜索</button>
     </form>
     <p class="search-message" id="search-message" role="status">输入至少 2 个字符搜索城市</p>
-    <ul class="city-results" id="city-results"></ul>
-    <section class="saved-city-section" aria-labelledby="saved-cities-title">
-      <h3 id="saved-cities-title">常用城市</h3>
-      <ul class="saved-cities" id="saved-cities"></ul>
-      <p class="visually-hidden" id="city-list-status" role="status"></p>
-    </section>
+    <div class="city-columns" id="city-columns">
+      <section class="saved-city-section" aria-labelledby="saved-cities-title">
+        <h3 id="saved-cities-title">常用城市</h3>
+        <ul class="saved-cities" id="saved-cities"></ul>
+        <p class="visually-hidden" id="city-list-status" role="status"></p>
+      </section>
+      <div class="search-panel" id="search-panel">
+        <section class="search-panel-inner" aria-labelledby="search-results-title">
+          <h3 id="search-results-title">搜索结果</h3>
+          <ul class="city-results" id="city-results"></ul>
+        </section>
+      </div>
+    </div>
   </dialog>
 
   <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
