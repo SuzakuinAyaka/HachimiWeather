@@ -362,6 +362,10 @@ async function handleSearch(event) {
 
 for (const dialog of [cityDialog, settingsDialog]) {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
 }
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
