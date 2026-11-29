@@ -8,7 +8,7 @@ const saverTools = byId('saver-tools');
 const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, motion: true, performance: false, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, motion: true, performance: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -36,13 +36,20 @@ for (const input of settingInputs) {
 }
 if (['light', 'dark'].includes(savedSettings?.theme)) settings.theme = savedSettings.theme;
 
-const savedCity = read('city');
-let city = isCity(savedCity) ? savedCity : defaultCity;
+const savedCityList = read('city-list');
+const legacyCity = read('city');
+const cities = Array.isArray(savedCityList?.cities)
+  ? [...new Map(savedCityList.cities.filter(isCity).map((place) => [place.id, place])).values()]
+  : [];
+let city = cities.find((place) => place.id === savedCityList?.activeId) ?? cities[0] ??
+  (isCity(legacyCity) ? legacyCity : defaultCity);
+if (!cities.length) cities.push(city);
 let data = null;
 let status = 'loading';
 let lastRequest = 0;
 let forecastRequest;
 let searchRequest;
+let displayedSearchResults = [];
 let saver = false;
 let usedFullscreen = false;
 let hideToolsTimer;
@@ -107,6 +114,8 @@ function applySettings() {
   byId('city-button').hidden = saver;
   byId('saver-city').hidden = !saver || !settings.city;
   byId('temperature-block').hidden = saver && !settings.temperature;
+  byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
+  byId('today-range-compact').hidden = !settings.compactRange;
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   byId('quick-forecast').hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
@@ -180,22 +189,73 @@ function updateMotion() {
   hero.toggleAttribute('data-paused', document.hidden || !heroVisible);
 }
 
-function selectCity(nextCity) {
+function saveCities() {
+  save('city-list', { cities, activeId: city.id });
+}
+
+function changeCity(nextCity) {
+  const changed = city.id !== nextCity.id;
   city = nextCity;
+  saveCities();
+  if (!changed) return;
   data = null;
-  save('city', city);
-  cityDialog.close();
   void loadWeather();
 }
 
+function selectCity(nextCity) {
+  const saved = cities.find(({ id }) => id === nextCity.id);
+  if (!saved) cities.push(nextCity);
+  changeCity(saved ?? nextCity);
+  cityDialog.close();
+}
+
+function cityLocation(place) {
+  const location = element('span', 'city-location', place.name);
+  if (place.region) location.append(element('small', null, place.region));
+  return location;
+}
+
+function showSavedCities() {
+  const list = byId('saved-cities');
+  list.replaceChildren(...cities.map((place, index) => {
+    const row = element('li');
+    const choice = element('button', 'city-choice');
+    choice.type = 'button';
+    choice.append(cityLocation(place));
+    if (place.id === city.id) {
+      choice.setAttribute('aria-current', 'true');
+      choice.append(element('span', 'city-action-label', '当前'));
+    } else {
+      choice.append(icon('chevron'));
+    }
+    choice.addEventListener('click', () => selectCity(place));
+    const remove = element('button', 'city-remove');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `移除${[place.name, place.region].filter(Boolean).join('，')}`);
+    remove.title = '移除城市';
+    remove.disabled = cities.length === 1;
+    remove.append(icon('close'));
+    remove.addEventListener('click', () => {
+      cities.splice(index, 1);
+      changeCity(place.id === city.id ? cities[0] : city);
+      showSavedCities();
+      showSearchResults(displayedSearchResults);
+      list.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
+      byId('city-list-status').textContent = `已移除${place.name}`;
+    });
+    row.append(choice, remove);
+    return row;
+  }));
+}
+
 function showSearchResults(results) {
+  displayedSearchResults = results;
   const rows = results.map((result) => {
     const row = element('li');
     const button = element('button');
     button.type = 'button';
-    const location = element('span', null, result.name);
-    if (result.region) location.append(element('small', null, result.region));
-    button.append(location, icon('chevron'));
+    const action = cities.some(({ id }) => id === result.id) ? '切换' : '添加并切换';
+    button.append(cityLocation(result), element('span', 'city-action-label', action));
     button.addEventListener('click', () => selectCity(result));
     row.append(button);
     return row;
@@ -232,7 +292,9 @@ for (const dialog of [cityDialog, settingsDialog]) {
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
   byId('search-message').textContent = '输入至少 2 个字符搜索城市';
+  byId('city-list-status').textContent = '';
   showSearchResults([]);
+  showSavedCities();
   cityDialog.showModal();
 });
 byId('city-form').addEventListener('submit', handleSearch);

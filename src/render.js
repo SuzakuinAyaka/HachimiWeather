@@ -184,7 +184,10 @@ export function renderForecast({ city, data, status }) {
   byId('saver-city').textContent = city.name;
   byId('detail-location').textContent = [city.name, city.region].filter(Boolean).join(' · ');
   byId('today-range').hidden = !Number.isFinite(today?.high) && !Number.isFinite(today?.low);
-  byId('today-range').textContent = `最高 ${degrees(today?.high)}　最低 ${degrees(today?.low)}`;
+  const high = degrees(today?.high);
+  const low = degrees(today?.low);
+  byId('today-range-full').textContent = `最高 ${high}　最低 ${low}`;
+  byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')} °C`;
   byId('weather-message').hidden = status !== 'cached';
   byId('weather-message').textContent = status === 'cached' ? '暂时无法更新，正在显示缓存天气' : '';
   byId('retry-weather').hidden = status !== 'error' && status !== 'cached';
