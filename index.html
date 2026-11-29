@@ -50,9 +50,6 @@
             <stop stop-color="var(--ridge-near)"/><stop offset="1" stop-color="var(--shore)"/>
           </linearGradient>
           <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h.7m4 4h.6m-3 2h.4" stroke="#fff" stroke-opacity=".19"/></pattern>
-          <pattern id="rainfall" width="170" height="130" patternUnits="userSpaceOnUse">
-            <path d="m13 15-5 14M49 55l-7 21m42-62-4 11m46 62-6 18m34-65-5 14M86 102l-5 14m-60 1-3 8" stroke="#dcf2f1" stroke-opacity=".56" stroke-width="1.5" stroke-linecap="round"/>
-          </pattern>
           <pattern id="snowfall" width="230" height="190" patternUnits="userSpaceOnUse" fill="#fff">
             <circle cx="16" cy="37" r="2" opacity=".72"/><circle cx="61" cy="122" r="3" opacity=".48"/><circle cx="105" cy="52" r="1.5" opacity=".87"/>
             <circle cx="167" cy="155" r="2.4" opacity=".55"/><circle cx="197" cy="65" r="3.5" opacity=".57"/><circle cx="143" cy="14" r="1.7" opacity=".77"/>
@@ -90,7 +87,6 @@
           <use href="#fir" transform="translate(1554 701) scale(2.28)"/><use href="#fir" transform="translate(1508 750) scale(1.44)"/><use href="#fir" transform="translate(1472 782) scale(1.45)"/><use href="#fir" transform="translate(1436 791) scale(1.19)"/><use href="#fir" transform="translate(1387 820) scale(1.08)"/><use href="#fir" transform="translate(1349 840) scale(.84)"/>
         </g>
         <g class="scene-fog motion" fill="var(--cloud)"><path opacity=".46" d="M-75 567c255-11 356-54 575-38s310 43 576 11 430-31 605-9v56c-290-46-437 15-606 21-277 11-345-11-576-10s-331 47-574 31Z"/><path opacity=".3" d="M-70 691c233-56 479-28 642-3s371 18 549-4 317-26 549 3v54c-164-19-357-7-545 8s-371 16-571-7S193 737-70 756Z"/></g>
-        <path class="scene-rain-far motion" fill="url(#rainfall)" d="M-170-260h1940v1390H-170z"/>
         <g class="scene-rain motion" id="rain-drops"></g>
         <path class="scene-snow motion" fill="url(#snowfall)" d="M-230-190h2060v1380H-230z"/>
         <path fill="url(#grain)" opacity=".3" d="M0 0h1600v1000H0z"/>

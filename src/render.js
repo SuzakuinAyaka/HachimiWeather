@@ -18,7 +18,7 @@ export function element(tag, className, text) {
 
 // 近景雨滴：每滴随机位置、长度、透明度、粗细、下落时长与起始相位，
 // 由 CSS 动画按各自的 --d / --dl 循环，避免整块雨幕的规律感。
-export function createRainDrops(count = 120) {
+export function createRainDrops(count = 170) {
   const layer = byId('rain-drops');
   if (!layer) return;
   for (let i = 0; i < count; i += 1) {
