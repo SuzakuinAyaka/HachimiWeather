@@ -1,0 +1,198 @@
+import { condition, degrees } from './weather.js';
+
+export const byId = (id) => document.getElementById(id);
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const shortWeekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'short', timeZone: 'UTC' });
+
+export function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function svgNode(tag, attributes) {
+  const node = document.createElementNS(svgNamespace, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+export function icon(name) {
+  const svg = svgNode('svg', { class: 'icon', 'aria-hidden': 'true' });
+  svg.append(svgNode('use', { href: `#i-${name}` }));
+  return svg;
+}
+
+const percent = (value) => Number.isFinite(value) ? `${Math.round(value)}%` : '—';
+const clock = (time) => time?.slice(11, 16) ?? '—';
+
+function dayName(date) {
+  return shortWeekday.format(new Date(`${date}T12:00:00Z`));
+}
+
+function quickForecast(days) {
+  const rows = ['明天', '后天', '第 3 天'].map((label, index) => {
+    const day = days[index + 1];
+    const weather = condition(day?.code);
+    const row = element('li', 'quick-day');
+    const range = element('span', 'range');
+    range.append(element('span', null, degrees(day?.high)), ' / ', element('span', 'low', degrees(day?.low)));
+    row.append(element('span', null, index === 2 && day ? dayName(day.date) : label), icon(weather.icon), range);
+    if (day) {
+      row.title = weather.label;
+      row.append(element('span', 'visually-hidden', weather.label));
+      range.setAttribute('aria-label', `最高 ${degrees(day.high)}，最低 ${degrees(day.low)}`);
+    }
+    return row;
+  });
+  byId('quick-days').replaceChildren(...rows);
+}
+
+function dailyForecast(days, message) {
+  const list = byId('daily-list');
+  const empty = byId('daily-empty');
+  list.hidden = !days.length;
+  empty.hidden = Boolean(days.length);
+  empty.textContent = message;
+
+  const lows = days.map((day) => day.low).filter(Number.isFinite);
+  const highs = days.map((day) => day.high).filter(Number.isFinite);
+  const start = lows.length ? Math.min(...lows) : 0;
+  const span = highs.length ? Math.max(1, Math.max(...highs) - start) : 1;
+  list.replaceChildren(...days.map((day, index) => {
+    const weather = condition(day.code);
+    const wrapper = element('li');
+    const bar = element('span', 'daily-range');
+    bar.setAttribute('aria-hidden', 'true');
+    if (Number.isFinite(day.low) && Number.isFinite(day.high)) {
+      const fill = element('span');
+      fill.style.setProperty('--lo', `${(day.low - start) / span * 100}%`);
+      fill.style.setProperty('--delta', `${(day.high - day.low) / span * 100}%`);
+      bar.append(fill);
+    }
+    const chance = element('span', 'chance', percent(day.rain));
+    chance.title = '最高降水概率';
+    chance.prepend(element('span', 'visually-hidden', '最高降水概率 '));
+    wrapper.append(element('span', null, index === 0 ? '今天' : dayName(day.date)), icon(weather.icon),
+      element('span', 'daily-condition', weather.label), chance, element('span', 'low', degrees(day.low)), bar,
+      element('span', 'high', degrees(day.high)));
+    return wrapper;
+  }));
+}
+
+function hourlyTable(hours) {
+  const details = element('details', 'hourly-table');
+  const table = element('table');
+  const heading = table.createTHead().insertRow();
+  for (const title of ['当地时间', '气温', '降水概率']) {
+    const cell = element('th', null, title);
+    cell.scope = 'col';
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  let previousDate = '';
+  for (const hour of hours) {
+    const row = body.insertRow();
+    const date = hour.time.slice(0, 10);
+    row.insertCell().textContent = `${date === previousDate ? '' : `${date.slice(5).replace('-', '/')} `}${clock(hour.time)}`;
+    row.insertCell().textContent = degrees(hour.temperature);
+    row.insertCell().textContent = percent(hour.rain);
+    previousDate = date;
+  }
+  details.append(element('summary', null, '逐小时数据'), table);
+  return details;
+}
+
+function hourlyPlot(hours) {
+  const width = 576;
+  const height = 120;
+  const gap = width / hours.length;
+  const values = hours.map((hour) => hour.temperature).filter(Number.isFinite);
+  const low = values.length ? Math.floor(Math.min(...values)) - 1 : 0;
+  const high = values.length ? Math.ceil(Math.max(...values)) + 1 : 1;
+  const timeLabels = element('div', 'plot-times');
+  const left = element('div', 'plot-scale');
+  const right = element('div', 'plot-scale');
+  left.append(...[high, (high + low) / 2, low].map((value) => element('span', null, values.length ? degrees(value) : '')));
+  right.append(...['100%', '50%', '0%'].map((value) => element('span', null, value)));
+
+  const svg = svgNode('svg', { class: 'hourly-chart', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none' });
+  for (const y of [0, 60, 120]) svg.append(svgNode('path', { class: 'chart-grid', d: `M0 ${y}H${width}`, 'vector-effect': 'non-scaling-stroke' }));
+  let line = '';
+  let continues = false;
+  const dots = [];
+  for (const [index, hour] of hours.entries()) {
+    const x = (index + .5) * gap;
+    if (Number.isFinite(hour.rain)) {
+      const rainHeight = height * hour.rain / 100;
+      svg.append(svgNode('rect', { class: 'chart-rain', x: x - gap * .3, y: height - rainHeight, width: gap * .6, height: rainHeight, rx: 3 }));
+    }
+    if (Number.isFinite(hour.temperature)) {
+      const y = height * (high - hour.temperature) / (high - low);
+      line += `${continues ? 'L' : 'M'}${x} ${y} `;
+      dots.push(svgNode('circle', { class: 'chart-dot', cx: x, cy: y, r: 2.2 }));
+    }
+    continues = Number.isFinite(hour.temperature);
+  }
+  svg.append(svgNode('path', { class: 'chart-temperature', d: line, 'vector-effect': 'non-scaling-stroke' }), ...dots);
+  for (const multiple of [0, .25, .5, .75, 1]) {
+    const index = Math.round((hours.length - 1) * multiple);
+    timeLabels.append(element('span', null, clock(hours[index].time)));
+  }
+
+  const plot = element('div', 'hourly-plot');
+  plot.setAttribute('aria-hidden', 'true');
+  plot.append(left, svg, right, timeLabels);
+  return plot;
+}
+
+function hourlyForecast(hours, message) {
+  const figure = byId('hourly-figure');
+  const empty = byId('hourly-empty');
+  figure.hidden = !hours.length;
+  empty.hidden = Boolean(hours.length);
+  empty.textContent = message;
+  const wasOpen = figure.querySelector('details')?.open;
+  if (!hours.length) {
+    figure.replaceChildren();
+    return;
+  }
+  const table = hourlyTable(hours);
+  table.open = Boolean(wasOpen);
+  figure.replaceChildren(hourlyPlot(hours), table);
+}
+
+function windValue(current) {
+  if (!Number.isFinite(current?.wind)) return '—';
+  const names = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+  const direction = Number.isFinite(current.windDirection) ? `${names[Math.round(current.windDirection / 45) % 8]}风 ` : '';
+  return `${direction}${current.wind.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} m/s`;
+}
+
+export function renderForecast({ city, data, status }) {
+  const current = data?.current;
+  const today = data?.daily[0];
+  const { label, scene } = condition(current?.code, current?.night);
+  byId('top').dataset.weather = scene;
+  byId('top').dataset.period = current?.night ? 'night' : 'day';
+  byId('current-temperature').textContent = Number.isFinite(current?.temperature) ? Math.round(current.temperature) : '—';
+  byId('current-unit').hidden = !Number.isFinite(current?.temperature);
+  byId('current-condition').textContent = current ? label : status === 'loading' ? '正在获取天气' : '暂时无法获取天气';
+  byId('city-label').textContent = city.name;
+  byId('saver-city').textContent = city.name;
+  byId('detail-location').textContent = [city.name, city.region].filter(Boolean).join(' · ');
+  byId('today-range').hidden = !Number.isFinite(today?.high) && !Number.isFinite(today?.low);
+  byId('today-range').textContent = `最高 ${degrees(today?.high)}　最低 ${degrees(today?.low)}`;
+  byId('weather-message').hidden = status !== 'cached';
+  byId('weather-message').textContent = status === 'cached' ? '暂时无法更新，正在显示缓存天气' : '';
+  byId('retry-weather').hidden = status !== 'error' && status !== 'cached';
+  byId('detail-update').textContent = current ? `${status === 'cached' ? '缓存天气' : '数据时间'} ${clock(current.time)}（当地）` : '';
+  byId('feels-like').textContent = degrees(current?.feelsLike);
+  byId('humidity').textContent = percent(current?.humidity);
+  byId('wind').textContent = windValue(current);
+  byId('sunrise').textContent = today?.sunrise || '—';
+  byId('sunset').textContent = today?.sunset || '—';
+  quickForecast(data?.daily ?? []);
+  hourlyForecast(data?.hourly ?? [], status === 'loading' ? '正在获取逐小时预报' : '逐小时预报暂不可用');
+  dailyForecast(data?.daily ?? [], status === 'loading' ? '正在获取每日预报' : '每日预报暂不可用');
+}

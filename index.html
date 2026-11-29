@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203e3b">
+  <meta name="description" content="随天气变化的山水屏保，以及你所在城市的逐小时和七天预报。">
+  <title>Hachimi Weather · 天气</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="M2 20h20M3 17l6-7 4 5 2.5-3 5.5 5M14 8a3.5 3.5 0 1 1 6 2.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 12h3m4 0h9M4 17h10m4 0h2M11 5v4m-4 1v4m7 1v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15Z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6.5 18a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.5 1.1A4 4 0 1 1 18 18Z"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 24 24"><path d="M7 19a4 4 0 0 1-.3-8 5.2 5.2 0 0 1 10 1.1 3.5 3.5 0 1 1 .8 6.9ZM12 5a3.5 3.5 0 0 1 6 4M17 2l-.5 1.5M21 5l-1.5.5M22 10l-1.5-.4"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1-.3-8 5.6 5.6 0 0 1 10.7.8A3.7 3.7 0 1 1 17 15ZM8 18l-1 2m6-2-1 3m6-3-1 2"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M6 14a4 4 0 0 1-.3-8 5.6 5.6 0 0 1 10.7.8A3.7 3.7 0 1 1 17 14ZM7 18h.01M12 21h.01M17 18h.01"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 15H6a4 4 0 0 1-.3-8 5.6 5.6 0 0 1 10.7.8A3.7 3.7 0 1 1 17 15h-1m-3-3-3 5h4l-3 5"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 24 24"><path d="M5 13a4 4 0 0 1 1-7 6 6 0 0 1 11 2 3.5 3.5 0 0 1 3 5M3 16h18M5 20h14"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 24 24"><path d="M8 12h8"/></symbol>
+    <symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 9v8"/><circle cx="12" cy="18" r="1"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 3-7 6-11Z"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h12a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2 2 0 1 1-2 2m-14 2h8a2 2 0 1 1-2 2"/></symbol>
+    <symbol id="i-horizon" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14m-11-6a4 4 0 0 1 8 0M12 5v3M5 9l2 2m12-2-2 2"/></symbol>
+  </svg>
+
+  <main>
+    <section class="hero" id="top" aria-labelledby="city-name" data-weather="clear" data-period="day">
+      <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="var(--sky-top)"/><stop offset=".72" stop-color="var(--sky-low)"/><stop offset="1" stop-color="var(--ridge-far)"/>
+          </linearGradient>
+          <radialGradient id="halo"><stop stop-color="var(--glow)" stop-opacity=".78"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+          <linearGradient id="lake" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="var(--water-top)"/><stop offset="1" stop-color="var(--water-bottom)"/>
+          </linearGradient>
+          <linearGradient id="near" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="var(--ridge-near)"/><stop offset="1" stop-color="var(--shore)"/>
+          </linearGradient>
+          <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h.7m4 4h.6m-3 2h.4" stroke="#fff" stroke-opacity=".19"/></pattern>
+          <pattern id="rainfall" width="170" height="130" patternUnits="userSpaceOnUse">
+            <path d="m13 15-5 14M49 55l-7 21m42-62-4 11m46 62-6 18m34-65-5 14M86 102l-5 14m-60 1-3 8" stroke="#dcf2f1" stroke-opacity=".56" stroke-width="1.5" stroke-linecap="round"/>
+          </pattern>
+          <pattern id="snowfall" width="230" height="190" patternUnits="userSpaceOnUse" fill="#fff">
+            <circle cx="16" cy="37" r="2" opacity=".72"/><circle cx="61" cy="122" r="3" opacity=".48"/><circle cx="105" cy="52" r="1.5" opacity=".87"/>
+            <circle cx="167" cy="155" r="2.4" opacity=".55"/><circle cx="197" cy="65" r="3.5" opacity=".57"/><circle cx="143" cy="14" r="1.7" opacity=".77"/>
+            <circle cx="214" cy="112" r="1.5" opacity=".9"/><circle cx="22" cy="168" r="1.4" opacity=".69"/>
+          </pattern>
+          <path id="fir" d="M0 0-7 20l4-2-9 14 7-2-10 13 12-3v7h6v-7l12 3L5 30l7 2-9-14 4 2Z"/>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+        <g class="scene-stars" fill="#f1f9ed">
+          <path d="M150 241h2m85-79h2m110 138h2m44-210h2m121 105h2m77-58h2m95 64h2m20 123h2m89-194h2m83 80h2m117-97h2m115 122h2m203-82h2m59 139h2m35-205h2" stroke="currentColor" color="#c4d7d4" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="295" cy="226" r="2"/><circle cx="594" cy="253" r="2.4"/><circle cx="853" cy="254" r="2"/><circle cx="1284" cy="206" r="2.6"/><circle cx="1452" cy="216" r="1.8"/>
+        </g>
+        <g class="scene-sun"><circle cx="1076" cy="337" r="292" fill="url(#halo)"/><circle cx="1076" cy="337" r="111" fill="#fff0c2"/><circle cx="1076" cy="337" r="113.5" fill="none" stroke="#fff5d7" stroke-opacity=".33"/></g>
+        <g class="scene-moon"><circle cx="1076" cy="326" r="176" fill="url(#halo)" opacity=".34"/><path fill="#edf4dc" d="M1120 374a63 63 0 0 1-83-89 62 62 0 1 0 83 89Z"/></g>
+        <g fill="var(--cloud)" class="scene-cloud motion">
+          <path opacity=".49" d="M-80 271c104 8 151-26 235-28 60-1 90 13 151 12 58 0 88-13 138-8 33 3 54 16 107 18-77 17-143 14-232 13-133-1-235 16-399 9Z"/>
+          <path opacity=".3" d="M63 358c92-11 175-43 283-43 76 0 128 24 191 20 35-2 81-8 116-2-62 17-156 18-259 15-114-4-193 15-331 10Z"/>
+          <path opacity=".64" d="M847 406c93-11 174-37 239-34 61 3 98 14 160 11 88-4 156-29 258-29 53 0 101 8 140 11v45c-139-13-272 7-403 6-149-1-265 11-394-10Z"/>
+          <path opacity=".28" d="M1264 237c49-8 88-26 139-28 68-2 148 17 233 15l-3 22c-158-1-227 4-369-9Z"/>
+        </g>
+        <path fill="var(--ridge-far)" d="M0 609 96 549l84-13 98-50 62 9 56-30 48 13 54 48 61-22 79 20 89 65 90-28 88-53 70 12 72-51 52 35 56-17 76 53 57 20 85-47 63 9 64-28 100 37v264H0Z"/>
+        <path fill="var(--ridge-high)" opacity=".56" d="m180 536 98-50 62 9 56-30 48 13 54 48-62-24-38-9-69 25-45-10Zm725-28 70 12 72-51 52 35 56-17 76 53-79-33-54 15-42-30-77 55Zm383 52 85-47 63 9 64-28 100 37-91-17-71 26-71-3Z"/>
+        <path fill="var(--ridge-mid)" d="M0 470 77 508l62 10 54 44 85-8 38 34 52-16 106 57 54 6 62-23 68 26 71 4 34 21 77 6 74-25 48-29 63 2 89-55 55 8 81-52 61-4 69-57 41 10 66-45 113-22v346H0Z"/>
+        <path fill="var(--ridge-high)" opacity=".36" d="m0 470 77 38 62 10 54 44-62-22-67-6L0 501Zm1043 148 89-55 55 8 81-52 61-4 69-57 41 10 66-45 95-18v28l-83 20-75 42-37-14-76 61-57 2-68 45-65-9Z"/>
+        <path fill="var(--ridge-low)" d="M0 552c97 60 155 47 224 69 73 24 160 18 247 55 50 22 121 20 187 37 71 18 128 16 185 18 101 2 177-20 268-45 142-40 194-84 303-75 62 5 110-25 186-33v231H0Z"/>
+        <path fill="url(#lake)" d="M0 774c274-4 574-39 800-43 258-4 519 41 800 30v239H0Z"/>
+        <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round">
+          <path opacity=".5" d="M666 759q164-15 326 0m-452 23q130-7 212-5m48 10q114-5 230 3m-402 25q238-11 531 6m-342 16q131-5 256 3m-392 40q254-13 452 7m-322 35q194-9 301 1"/>
+          <path opacity=".23" stroke-width="2" d="M583 771h73m228-2h73m-227 28 103-2m165 10h83m-531 27 158-4m268 31 127 5m-492 39 127-1m256 43 163 9"/>
+        </g>
+        <path fill="url(#near)" d="M0 610c108 38 177 35 270 84 55 29 111 44 165 61 58 19 87 56 153 75-43 16-75 36-84 74-9 37 35 70 102 96H0Zm1600 0c-112 29-177 83-265 101-92 19-178 71-230 119 91 34 131 84 120 170h375Z"/>
+        <path fill="var(--shore)" d="M0 781c92-4 147 35 229 41 90 6 101 30 166 60 50 24 81 51 148 118H0Zm1600 9c-79 13-126 37-193 54-80 21-113 47-174 55-58 8-105 49-144 101h511Z"/>
+        <g fill="var(--shore)" opacity=".93">
+          <use href="#fir" transform="translate(56 688) scale(2.1)"/><use href="#fir" transform="translate(91 725) scale(1.45)"/><use href="#fir" transform="translate(27 715) scale(1.7)"/><use href="#fir" transform="translate(120 754) scale(1.02)"/><use href="#fir" transform="translate(167 767) scale(1.13)"/><use href="#fir" transform="translate(191 790) scale(.79)"/><use href="#fir" transform="translate(223 780) scale(.93)"/>
+          <use href="#fir" transform="translate(1554 701) scale(2.28)"/><use href="#fir" transform="translate(1508 750) scale(1.44)"/><use href="#fir" transform="translate(1472 782) scale(1.45)"/><use href="#fir" transform="translate(1436 791) scale(1.19)"/><use href="#fir" transform="translate(1387 820) scale(1.08)"/><use href="#fir" transform="translate(1349 840) scale(.84)"/>
+        </g>
+        <g class="scene-fog motion" fill="var(--cloud)"><path opacity=".46" d="M-75 567c255-11 356-54 575-38s310 43 576 11 430-31 605-9v56c-290-46-437 15-606 21-277 11-345-11-576-10s-331 47-574 31Z"/><path opacity=".3" d="M-70 691c233-56 479-28 642-3s371 18 549-4 317-26 549 3v54c-164-19-357-7-545 8s-371 16-571-7S193 737-70 756Z"/></g>
+        <path class="scene-rain motion" fill="url(#rainfall)" d="M-170-260h1940v1390H-170z"/>
+        <path class="scene-snow motion" fill="url(#snowfall)" d="M-230-190h2060v1380H-230z"/>
+        <path fill="url(#grain)" opacity=".3" d="M0 0h1600v1000H0z"/>
+      </svg>
+
+      <header class="hero-header">
+        <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span>Hachimi<span class="brand-type">Weather</span></a>
+        <div class="hero-actions">
+          <button class="hero-control settings-trigger" type="button" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button class="hero-control saver-trigger" id="enter-saver" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>屏保</span></button>
+        </div>
+      </header>
+
+      <div class="saver-tools" id="saver-tools" hidden>
+        <button class="hero-control settings-trigger" type="button" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span>退出</span></button>
+      </div>
+      <div class="saver-clock" id="saver-clock" hidden>
+        <time id="clock"></time>
+        <p id="clock-date"></p>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="today">
+          <h1 id="city-name"><button class="city-button" id="city-button" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="city-label">北京</span><svg class="icon city-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><span id="saver-city" hidden></span></h1>
+          <div id="temperature-block">
+            <div class="temperature-line"><span id="current-temperature">—</span><span class="temperature-unit" id="current-unit" hidden>°C</span></div>
+            <div class="today-summary"><span id="current-condition" aria-live="polite">正在获取天气</span><span class="today-range" id="today-range" hidden></span></div>
+          </div>
+          <p class="weather-message" id="weather-message" role="status" hidden></p>
+          <button class="retry-button" type="button" id="retry-weather" hidden>重新获取</button>
+        </div>
+
+        <div class="details-cue"><a class="details-link" href="#details"><span>天气详情</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+
+        <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
+          <h2 id="quick-title">未来 3 天</h2>
+          <ul id="quick-days" class="quick-days"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="details" id="details" aria-labelledby="details-title" tabindex="-1">
+      <div class="details-inner">
+        <header class="details-header">
+          <div><p class="detail-location" id="detail-location">北京</p><h2 id="details-title">天气详情</h2></div>
+          <p class="detail-update" id="detail-update" role="status"></p>
+        </header>
+        <div class="detail-grid">
+          <section class="panel hourly-panel" aria-labelledby="hourly-title">
+            <div class="panel-header"><h3 id="hourly-title">未来 24 小时</h3><p class="chart-key"><span class="key-temp">气温</span><span class="key-rain">降水概率</span></p></div>
+            <p class="empty" id="hourly-empty">正在获取逐小时预报</p>
+            <figure id="hourly-figure" hidden></figure>
+          </section>
+          <section class="panel conditions-panel" aria-labelledby="conditions-title">
+            <div class="panel-header"><h3 id="conditions-title">当前状况</h3></div>
+            <dl class="conditions-list">
+              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-thermometer"/></svg>体感温度</dt><dd id="feels-like">—</dd></div>
+              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>相对湿度</dt><dd id="humidity">—</dd></div>
+              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>风速</dt><dd id="wind">—</dd></div>
+            </dl>
+          </section>
+          <section class="panel daily-panel" aria-labelledby="daily-title">
+            <div class="panel-header"><h3 id="daily-title">7 天预报</h3></div>
+            <p class="empty" id="daily-empty">正在获取每日预报</p>
+            <ul class="daily-list" id="daily-list" hidden></ul>
+          </section>
+          <section class="panel daylight-panel" aria-labelledby="daylight-title">
+            <div class="panel-header"><h3 id="daylight-title">日出与日落</h3><svg class="icon" aria-hidden="true"><use href="#i-horizon"/></svg></div>
+            <svg class="daylight-arc" viewBox="0 0 280 82" aria-hidden="true"><path d="M8 76h264" class="daylight-baseline"/><path d="M22 76C64-10 216-10 258 76" class="daylight-path"/><circle cx="140" cy="11.5" r="7" class="daylight-sun"/><circle cx="22" cy="76" r="3"/><circle cx="258" cy="76" r="3"/></svg>
+            <dl class="daylight-times"><div><dt>日出</dt><dd id="sunrise">—</dd></div><div><dt>日落</dt><dd id="sunset">—</dd></div></dl>
+          </section>
+        </div>
+        <footer class="footer"><p>天气数据 <a href="https://open-meteo.com/">Open-Meteo</a><span aria-hidden="true"> · </span>地名数据 <a href="https://www.geonames.org/">GeoNames</a></p><a class="back-top" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="city-dialog" aria-labelledby="city-dialog-title">
+    <div class="dialog-heading"><h2 id="city-dialog-title">切换城市</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <form class="search-form" id="city-form" role="search" aria-label="搜索城市">
+      <label class="visually-hidden" for="city-query">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="city-query" type="search" placeholder="输入城市名称" autocomplete="off" maxlength="100" autofocus><button type="submit">搜索</button>
+    </form>
+    <p class="search-message" id="search-message" role="status">输入至少 2 个字符搜索城市</p>
+    <ul class="city-results" id="city-results"></ul>
+  </dialog>
+
+  <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading"><h2 id="settings-title">显示设置</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <label class="setting theme-setting" for="appearance">外观<select id="appearance"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+    <fieldset class="setting-group"><legend>屏保组件</legend>
+      <label class="setting">时钟和日期<input type="checkbox" name="clock" data-setting checked></label>
+      <label class="setting">城市<input type="checkbox" name="city" data-setting checked></label>
+      <label class="setting">气温和天气<input type="checkbox" name="temperature" data-setting checked></label>
+      <label class="setting">未来 3 天<input type="checkbox" name="forecast" data-setting></label>
+    </fieldset>
+    <label class="setting motion-setting">背景动效<input type="checkbox" name="motion" data-setting checked></label>
+  </dialog>
+</body>
+</html>
