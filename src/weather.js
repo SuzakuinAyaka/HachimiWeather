@@ -77,7 +77,7 @@ export function forecastUrl(city) {
     hourly: 'temperature_2m,precipitation_probability',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max',
     timezone: 'auto',
-    forecast_days: '7',
+    forecast_days: '8',
     wind_speed_unit: 'ms',
   });
   return url;

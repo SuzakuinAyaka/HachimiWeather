@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-test('预报请求使用所选城市、当地时区和七天范围', async () => {
+test('预报请求按当地时区覆盖今天和未来七天', async () => {
   const { forecastUrl } = await import('../src/weather.js');
   const url = forecastUrl({ latitude: 31.81, longitude: 119.97 });
   assert.equal(url.origin, 'https://api.open-meteo.com');
   assert.equal(url.searchParams.get('latitude'), '31.81');
   assert.equal(url.searchParams.get('longitude'), '119.97');
   assert.equal(url.searchParams.get('timezone'), 'auto');
-  assert.equal(url.searchParams.get('forecast_days'), '7');
+  assert.equal(url.searchParams.get('forecast_days'), '8');
   assert.ok(url.searchParams.get('current').split(',').includes('is_day'));
   assert.ok(url.searchParams.get('daily').split(',').includes('sunset'));
 });

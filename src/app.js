@@ -8,7 +8,7 @@ const saverTools = byId('saver-tools');
 const themeSelect = byId('appearance');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, city: true, temperature: true, forecast: false, motion: true, theme: 'system' };
+const defaults = { clock: true, city: true, temperature: true, forecast: false, motion: true, performance: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -100,6 +100,7 @@ function updateClock() {
 
 function applySettings() {
   document.documentElement.dataset.theme = settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme;
+  document.documentElement.toggleAttribute('data-performance', settings.performance);
   hero.dataset.motion = settings.motion ? 'on' : 'off';
   byId('city-button').hidden = saver;
   byId('saver-city').hidden = !saver || !settings.city;
@@ -114,7 +115,7 @@ function revealTools() {
   if (!saver) return;
   saverTools.dataset.active = '';
   clearTimeout(hideToolsTimer);
-  hideToolsTimer = setTimeout(() => { delete saverTools.dataset.active; }, 2700);
+  hideToolsTimer = setTimeout(() => { delete saverTools.dataset.active; }, 3000);
 }
 
 async function keepScreenAwake() {
@@ -259,10 +260,19 @@ themeSelect.addEventListener('change', () => {
 systemTheme.addEventListener('change', applySettings);
 
 byId('retry-weather').addEventListener('click', () => { void loadWeather(); });
+const forecastToggle = byId('forecast-toggle');
+forecastToggle.addEventListener('click', () => {
+  const more = byId('quick-more');
+  more.hidden = !more.hidden;
+  forecastToggle.setAttribute('aria-expanded', String(!more.hidden));
+  forecastToggle.querySelector('span').textContent = more.hidden ? '展开 7 天' : '收起';
+  byId('quick-title').textContent = more.hidden ? '未来 3 天' : '未来 7 天';
+});
 byId('enter-saver').addEventListener('click', enterSaver);
 byId('exit-saver').addEventListener('click', exitSaver);
-hero.addEventListener('pointermove', revealTools);
-hero.addEventListener('pointerdown', revealTools);
+hero.addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'mouse') revealTools();
+});
 document.addEventListener('keydown', (event) => {
   if (saver && event.key === 'Escape' && !document.fullscreenElement && !settingsDialog.open) exitSaver();
 });

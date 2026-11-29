@@ -14,7 +14,6 @@
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-brand" viewBox="0 0 24 24"><path d="M2 20h20M3 17l6-7 4 5 2.5-3 5.5 5M14 8a3.5 3.5 0 1 1 6 2.5"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5m-5 5 5-5 5 5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
@@ -125,11 +124,12 @@
           <button class="retry-button" type="button" id="retry-weather" hidden>重新获取</button>
         </div>
 
-        <div class="details-cue"><a class="details-link" href="#details"><span>天气详情</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+        <div class="details-cue"><a class="details-link" href="#details"><span>天气详情</span><svg class="details-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M0 0h14L7 8Z"/></svg></a></div>
 
         <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
-          <h2 id="quick-title">未来 3 天</h2>
+          <div class="quick-header"><h2 id="quick-title">未来 3 天</h2><button class="forecast-toggle" id="forecast-toggle" type="button" aria-expanded="false" aria-controls="quick-more"><span>展开 7 天</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
           <ul id="quick-days" class="quick-days"></ul>
+          <ul id="quick-more" class="quick-days quick-more" hidden></ul>
         </section>
       </div>
     </section>
@@ -141,29 +141,33 @@
           <p class="detail-update" id="detail-update" role="status"></p>
         </header>
         <div class="detail-grid">
-          <section class="panel hourly-panel" aria-labelledby="hourly-title">
-            <div class="panel-header"><h3 id="hourly-title">未来 24 小时</h3><p class="chart-key"><span class="key-temp">气温</span><span class="key-rain">降水概率</span></p></div>
-            <p class="empty" id="hourly-empty">正在获取逐小时预报</p>
-            <figure id="hourly-figure" hidden></figure>
-          </section>
-          <section class="panel conditions-panel" aria-labelledby="conditions-title">
-            <div class="panel-header"><h3 id="conditions-title">当前状况</h3></div>
-            <dl class="conditions-list">
-              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-thermometer"/></svg>体感温度</dt><dd id="feels-like">—</dd></div>
-              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>相对湿度</dt><dd id="humidity">—</dd></div>
-              <div><dt><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>风速</dt><dd id="wind">—</dd></div>
-            </dl>
-          </section>
-          <section class="panel daily-panel" aria-labelledby="daily-title">
-            <div class="panel-header"><h3 id="daily-title">7 天预报</h3></div>
-            <p class="empty" id="daily-empty">正在获取每日预报</p>
-            <ul class="daily-list" id="daily-list" hidden></ul>
-          </section>
-          <section class="panel daylight-panel" aria-labelledby="daylight-title">
-            <div class="panel-header"><h3 id="daylight-title">日出与日落</h3><svg class="icon" aria-hidden="true"><use href="#i-horizon"/></svg></div>
-            <svg class="daylight-arc" viewBox="0 0 280 82" aria-hidden="true"><path d="M8 76h264" class="daylight-baseline"/><path d="M22 76C64-10 216-10 258 76" class="daylight-path"/><circle cx="140" cy="11.5" r="7" class="daylight-sun"/><circle cx="22" cy="76" r="3"/><circle cx="258" cy="76" r="3"/></svg>
-            <dl class="daylight-times"><div><dt>日出</dt><dd id="sunrise">—</dd></div><div><dt>日落</dt><dd id="sunset">—</dd></div></dl>
-          </section>
+          <div class="detail-column">
+            <section class="panel hourly-panel" aria-labelledby="hourly-title">
+              <div class="panel-header"><h3 id="hourly-title">未来 24 小时</h3><p class="chart-key"><span class="key-temp">气温</span><span class="key-rain">降水概率</span></p></div>
+              <p class="empty" id="hourly-empty">正在获取逐小时预报</p>
+              <figure id="hourly-figure" hidden></figure>
+            </section>
+            <section class="panel daily-panel" aria-labelledby="daily-title">
+              <div class="panel-header"><h3 id="daily-title">7 天预报</h3></div>
+              <p class="empty" id="daily-empty">正在获取每日预报</p>
+              <ul class="daily-list" id="daily-list" hidden></ul>
+            </section>
+          </div>
+          <div class="detail-column">
+            <section class="panel conditions-panel" aria-labelledby="conditions-title">
+              <div class="panel-header"><h3 id="conditions-title">当前状况</h3></div>
+              <dl class="conditions-list">
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-thermometer"/></svg>体感温度</dt><dd id="feels-like">—</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>相对湿度</dt><dd id="humidity">—</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>风速</dt><dd id="wind">—</dd></div>
+              </dl>
+            </section>
+            <section class="panel daylight-panel" aria-labelledby="daylight-title">
+              <div class="panel-header"><h3 id="daylight-title">日出与日落</h3><svg class="icon" aria-hidden="true"><use href="#i-horizon"/></svg></div>
+              <svg class="daylight-arc" viewBox="0 0 280 82" aria-hidden="true"><path d="M8 76h264" class="daylight-baseline"/><path d="M22 76C64-10 216-10 258 76" class="daylight-path"/><circle cx="140" cy="11.5" r="7" class="daylight-sun"/><circle cx="22" cy="76" r="3"/><circle cx="258" cy="76" r="3"/></svg>
+              <dl class="daylight-times"><div><dt>日出</dt><dd id="sunrise">—</dd></div><div><dt>日落</dt><dd id="sunset">—</dd></div></dl>
+            </section>
+          </div>
         </div>
         <footer class="footer"><p>天气数据 <a href="https://open-meteo.com/">Open-Meteo</a><span aria-hidden="true"> · </span>地名数据 <a href="https://www.geonames.org/">GeoNames</a></p><a class="back-top" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
       </div>
@@ -184,12 +188,14 @@
     <div class="dialog-heading"><h2 id="settings-title">显示设置</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <label class="setting theme-setting" for="appearance">外观<select id="appearance"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
     <fieldset class="setting-group"><legend>屏保组件</legend>
-      <label class="setting">时钟和日期<input type="checkbox" name="clock" data-setting checked></label>
-      <label class="setting">城市<input type="checkbox" name="city" data-setting checked></label>
-      <label class="setting">气温和天气<input type="checkbox" name="temperature" data-setting checked></label>
-      <label class="setting">未来 3 天<input type="checkbox" name="forecast" data-setting></label>
+      <label class="setting">时钟和日期<input type="checkbox" role="switch" name="clock" data-setting checked></label>
+      <label class="setting">城市<input type="checkbox" role="switch" name="city" data-setting checked></label>
+      <label class="setting">气温和天气<input type="checkbox" role="switch" name="temperature" data-setting checked></label>
+      <label class="setting">未来预报<input type="checkbox" role="switch" name="forecast" data-setting></label>
     </fieldset>
-    <label class="setting motion-setting">背景动效<input type="checkbox" name="motion" data-setting checked></label>
+    <label class="setting motion-setting">背景动效<input type="checkbox" role="switch" name="motion" data-setting checked></label>
+    <label class="setting performance-setting">性能兼容模式<input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
+    <p id="performance-hint" class="setting-hint">使用原有配色面板，关闭磨砂模糊。</p>
   </dialog>
 </body>
 </html>

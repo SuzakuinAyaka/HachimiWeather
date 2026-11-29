@@ -31,13 +31,14 @@ function dayName(date) {
 }
 
 function quickForecast(days) {
-  const rows = ['明天', '后天', '第 3 天'].map((label, index) => {
+  const rows = Array.from({ length: 7 }, (_, index) => {
     const day = days[index + 1];
     const weather = condition(day?.code);
     const row = element('li', 'quick-day');
     const range = element('span', 'range');
     range.append(element('span', null, degrees(day?.high)), ' / ', element('span', 'low', degrees(day?.low)));
-    row.append(element('span', null, index === 2 && day ? dayName(day.date) : label), icon(weather.icon), range);
+    const label = ['明天', '后天'][index] ?? (day ? dayName(day.date) : `第 ${index + 1} 天`);
+    row.append(element('span', null, label), icon(weather.icon), range);
     if (day) {
       row.title = weather.label;
       row.append(element('span', 'visually-hidden', weather.label));
@@ -45,7 +46,8 @@ function quickForecast(days) {
     }
     return row;
   });
-  byId('quick-days').replaceChildren(...rows);
+  byId('quick-days').replaceChildren(...rows.slice(0, 3));
+  byId('quick-more').replaceChildren(...rows.slice(3));
 }
 
 function dailyForecast(days, message) {
@@ -194,5 +196,5 @@ export function renderForecast({ city, data, status }) {
   byId('sunset').textContent = today?.sunset || '—';
   quickForecast(data?.daily ?? []);
   hourlyForecast(data?.hourly ?? [], status === 'loading' ? '正在获取逐小时预报' : '逐小时预报暂不可用');
-  dailyForecast(data?.daily ?? [], status === 'loading' ? '正在获取每日预报' : '每日预报暂不可用');
+  dailyForecast(data?.daily.slice(0, 7) ?? [], status === 'loading' ? '正在获取每日预报' : '每日预报暂不可用');
 }
