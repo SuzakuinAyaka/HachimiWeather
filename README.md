@@ -6,7 +6,17 @@
 
 使用 Node.js 22 或更新版本。在项目根目录执行 `npm start`，然后访问本地预览。运行 `npm test` 检查天气数据处理。 [本地预览](http://127.0.0.1:43173/)
 
-调试主题时可在地址栏追加 `?theme=light` 或 `?theme=dark` 临时强制主题，仅本次会话生效，不写入显示设置。调试天气场景可用 `?weather=clear|partly|cloudy|fog|rain|storm|snow` 与 `?period=day|night` 强制首页场景画面，真实天气数据不受影响。
+## 调试
+
+地址栏支持以下查询参数，可任意组合，仅本次会话生效，不写入显示设置：
+
+| 参数 | 可选值 | 说明 |
+|------|--------|------|
+| `theme` | `light`、`dark` | 强制明暗主题，覆盖「显示设置」的外观 |
+| `weather` | `clear`、`partly`、`cloudy`、`fog`、`rain`、`storm`、`snow` | 强制首页天气场景（配色与雨、雪、雾动画） |
+| `period` | `day`、`night` | 强制昼夜（太阳或月亮星空） |
+
+例如访问 `http://127.0.0.1:43173/?weather=snow&period=night&theme=dark` 可直接查看深色主题下的雪夜画面。无效值会被忽略并回退真实天气；这些参数只改变场景画面，温度和预报等数据保持真实。
 
 ## 使用
 
