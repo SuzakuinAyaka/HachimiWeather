@@ -231,7 +231,7 @@ function updateMotion() {
 function trackGlassEdge(event) {
   if (settings.performance || !glassMotion.matches || event.pointerType !== 'mouse') return;
   const panel = event.target.closest('.panel, .quick-forecast');
-  if (!panel || (panel === quickForecast && !saver)) return;
+  if (!panel) return;
   glassPointer = { panel, x: event.clientX, y: event.clientY };
   if (glassFrame) return;
 

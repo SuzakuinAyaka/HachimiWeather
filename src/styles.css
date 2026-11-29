@@ -407,19 +407,18 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
 
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }
-  :root:not([data-performance]) .quick-forecast { background: #13362ed1; backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px #fff2d42b; }
-  :root:not([data-performance]) [data-saver] .quick-forecast { background: #20473dd1; }
+  :root:not([data-performance]) .quick-forecast { background: #20473dd1; backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px #fff2d42b; }
   :root:not([data-performance]) .details { background: linear-gradient(var(--ground), transparent 80px), radial-gradient(ellipse at 9% 17%, var(--glass-glow), transparent 55%), radial-gradient(ellipse at 92% 63%, var(--glass-warm), transparent 57%); }
   :root:not([data-performance]) .panel { background: var(--glass-panel); backdrop-filter: blur(14px); box-shadow: inset 0 1px var(--glass-highlight); }
   :root:not([data-performance]) :is(.dialog, .saver-editor) { background: var(--glass-dialog); backdrop-filter: blur(18px) saturate(1.12); box-shadow: 0 18px 55px #10282440, inset 0 1px var(--glass-highlight); }
   :root:not([data-performance]) .dialog::backdrop { background: #12292366; }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :root:not([data-performance]) :is(.details .panel, [data-saver] .quick-forecast) { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
-    :root:not([data-performance]) :is(.details .panel, [data-saver] .quick-forecast):hover { transform: translateY(-3px); box-shadow: 0 14px 28px -14px var(--glass-shadow), inset 0 1px var(--glass-highlight); }
+    :root:not([data-performance]) :is(.details .panel, .quick-forecast) { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
+    :root:not([data-performance]) :is(.details .panel, .quick-forecast):hover { transform: translateY(-3px); box-shadow: 0 14px 28px -14px var(--glass-shadow), inset 0 1px var(--glass-highlight); }
 
     @supports (mask-composite: exclude) {
-      :root:not([data-performance]) :is(.details .panel, [data-saver] .quick-forecast)::before {
+      :root:not([data-performance]) :is(.details .panel, .quick-forecast)::before {
         content: '';
         position: absolute;
         inset: -1px;
@@ -433,7 +432,7 @@ body[data-saver] #saver-city { display: inline-block; margin-bottom: 5px; }
         opacity: 0;
         transition: opacity .18s ease;
       }
-      :root:not([data-performance]) :is(.details .panel, [data-saver] .quick-forecast):hover::before { opacity: 1; }
+      :root:not([data-performance]) :is(.details .panel, .quick-forecast):hover::before { opacity: 1; }
     }
   }
 }
