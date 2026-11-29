@@ -10,6 +10,9 @@ const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+// 调试用：`?theme=light|dark` 在本次会话中强制主题，优先于显示设置且不写入存储。
+const urlTheme = new URLSearchParams(location.search).get('theme');
+const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
@@ -123,7 +126,7 @@ function updateClock() {
 }
 
 function applySettings() {
-  document.documentElement.dataset.theme = settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme;
+  document.documentElement.dataset.theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
   document.documentElement.toggleAttribute('data-performance', settings.performance);
   hero.dataset.motion = settings.motion ? 'on' : 'off';
   byId('city-button').hidden = saver;
