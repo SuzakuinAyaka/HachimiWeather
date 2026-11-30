@@ -133,7 +133,14 @@ html:has(body[data-saver], .dialog[open]) { overflow: clip; }
   }
 }
 body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
-:is(.hero, h1, h2, h3, .detail-location, .hourly-table summary) { -webkit-user-select: none; user-select: none; }
+/* 防止操作界面控件时误选文字，天气内容和输入值仍可选取。 */
+:is(button, label, summary, legend, [role='tab'], h1, h2, h3,
+  .brand, .details-link, .back-top, .setting > span, .chart-key,
+  .scene-preview-actions, .scene-effect-control output, .scene-apply-status),
+body[data-saver] .hero {
+  -webkit-user-select: none;
+  user-select: none;
+}
 ul { padding: 0; list-style: none; }
 button, input { font: inherit; }
 button { cursor: pointer; }
