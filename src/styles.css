@@ -13,6 +13,7 @@
   --track: #e6e8db;
   --field-border: #9caea1;
   --green: #2d6755;
+  --green-soft: #dcebe0;
   --green-strong: #285946;
   --green-strong-hover: #1b4435;
   --switch-off: #7d8083;
@@ -51,6 +52,7 @@
   --track: #354940;
   --field-border: #708b7c;
   --green: #a6d9ba;
+  --green-soft: #33544a;
   --switch-knob: #1e322b;
   --temper: #f0b188;
   --temp-line: #e7e7cf;
@@ -631,13 +633,13 @@ body[data-saver] .forecast-toggle { display: none; }
   .language-control option { min-height: 36px; padding: 6px 11px; margin: 2px; border-radius: 8px; }
   /* 隐藏勾选标记，所有选项文字位置完全一致；选中项以背景高亮标识（同分段选项）。 */
   .language-control option::checkmark { display: none; }
-  .language-control option:checked { background: var(--hover); }
+  .language-control option:checked { background: var(--green-soft); }
 }
 .segmented { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
 .segmented label { position: relative; display: grid; flex: 1 1 auto; place-items: center; min-height: 36px; padding: 0 5px; border-radius: 6px; color: var(--muted); font-size: 13px; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
 .segmented label:hover { color: var(--ink); }
 .segmented input { position: absolute; opacity: 0; }
-.segmented label:has(input:checked) { background: var(--hover); color: var(--ink); font-weight: 600; }
+.segmented label:has(input:checked) { background: var(--green-soft); color: var(--ink); font-weight: 600; }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 1px; }
 .saver-edit-trigger { width: 100%; min-height: 46px; padding: 0 3px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; text-align: left; }
 .saver-edit-trigger:hover { background: var(--hover); }
