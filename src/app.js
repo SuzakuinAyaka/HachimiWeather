@@ -7,7 +7,8 @@ import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
-const detailsHeader = detailsSection.querySelector('.details-header');
+const detailsCityName = detailsSection.querySelector('.detail-location');
+const snapHint = byId('snap-hint');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
@@ -967,43 +968,74 @@ function snapTo(target) {
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
-  // 城市名和详情标题还看得见，才算停在详情顶部。
-  const headerVisible = detailsHeader.getBoundingClientRect().bottom >= 0;
+  // 城市名还看得见，才算停在详情顶部（标题在它下方，只看标题会漏掉滚出去的城市名）。
+  const cityNameVisible = detailsCityName.getBoundingClientRect().bottom >= 0;
   return down && Math.abs(heroTop) < limit ? detailsSection :
-    !down && headerVisible ? hero : null;
+    !down && cityNameVisible ? hero : null;
 }
 let touchOrigin;
+let snapHintActive = false;
+function setSnapHint(active) {
+  if (snapHintActive === active) return;
+  snapHintActive = active;
+  snapHint.toggleAttribute('data-active', active);
+}
 document.addEventListener('touchstart', (event) => {
   const [touch] = event.touches;
+  setSnapHint(false);
   touchOrigin = event.touches.length === 1 ? {
     x: touch.clientX,
     y: touch.clientY,
     t: event.timeStamp,
     detailsTop: detailsSection.getBoundingClientRect().top,
-    headerVisible: detailsHeader.getBoundingClientRect().bottom >= 0,
+    cityNameVisible: detailsCityName.getBoundingClientRect().bottom >= 0,
+    everConfirmed: false,
   } : null;
 }, { passive: true });
-document.addEventListener('touchcancel', () => { touchOrigin = null; }, { passive: true });
-document.addEventListener('touchend', (event) => {
-  // 首屏下滑即进详情；详情页向顶回滚要区分意图：城市名和标题还看得见就
-  // 一划即回，已经滚进深处则要用力一甩，避免想翻回顶部的慢滑被误触成整页切换。
-  const [touch] = event.changedTouches;
-  if (!touchOrigin || !touch) return;
-  const dx = touch.clientX - touchOrigin.x;
-  const dy = touch.clientY - touchOrigin.y;
-  const elapsed = Math.max(1, event.timeStamp - touchOrigin.t);
-  const { detailsTop, headerVisible } = touchOrigin;
+document.addEventListener('touchcancel', () => {
   touchOrigin = null;
+  setSnapHint(false);
+}, { passive: true });
+document.addEventListener('touchmove', (event) => {
+  if (!touchOrigin || event.touches.length !== 1) return;
+  const [touch] = event.touches;
+  const dy = touch.clientY - touchOrigin.y;
+  const dx = touch.clientX - touchOrigin.x;
+  // 拖动中实时判定：城市名还看得见，或用力一甩，就亮出「松手回到顶部」；
+  // 拖回去（不足 40px 或横向）提示立刻熄灭，松手吸附回详情顶部而不停在半路。
+  const toward = dy >= 40 && Math.abs(dy) > Math.abs(dx) && touchOrigin.detailsTop <= 0;
+  const fling = Math.abs(dy) / Math.max(1, event.timeStamp - touchOrigin.t) >= 0.6;
+  const active = toward && (touchOrigin.cityNameVisible || fling);
+  if (active) touchOrigin.everConfirmed = true;
+  setSnapHint(active);
+}, { passive: true });
+document.addEventListener('touchend', (event) => {
+  const [touch] = event.changedTouches;
+  const origin = touchOrigin;
+  const confirmed = snapHintActive;
+  const cancelled = !!origin && !confirmed && origin.everConfirmed;
+  touchOrigin = null;
+  setSnapHint(false);
+  if (!origin || !touch) return;
+  const dx = touch.clientX - origin.x;
+  const dy = touch.clientY - origin.y;
+  if (cancelled) {
+    // 曾亮过提示又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
+    if (saver || cityDialog.open || settingsDialog.open) return;
+    event.preventDefault();
+    snapTo(detailsSection);
+    return;
+  }
   if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
   if (saver || cityDialog.open || settingsDialog.open) return;
   const deeper = dy < 0; // 手指上划 = 视口走向文档深处
   let target;
   if (deeper) {
-    if (detailsTop <= 0) return; // 详情页内向深处划：没有切换目标
+    if (origin.detailsTop <= 0) return; // 详情页内向深处划：没有切换目标
     target = detailsSection;
-  } else if (detailsTop <= 0) {
-    const fling = Math.abs(dy) / elapsed >= 0.6;
-    if (!headerVisible && !fling) return;
+  } else if (origin.detailsTop <= 0) {
+    // 提示还亮着 → 确认回首屏；否则（提示从未亮起）普通滚动。
+    if (!confirmed) return;
     target = hero;
   } else {
     return; // 首屏内向下滑：已在顶部

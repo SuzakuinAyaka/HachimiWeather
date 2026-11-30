@@ -297,6 +297,32 @@ body[data-saver] .forecast-toggle { display: none; }
 .detail-location { margin-bottom: 7px; color: var(--green); font-size: 14px; font-weight: 600; }
 .details h2 { font-size: clamp(36px, 5vw, 61px); font-weight: 650; line-height: 1.08; letter-spacing: -.035em; }
 .detail-update { color: var(--muted); font-size: 14px; }
+/* 向顶拖动时的「松手回到顶部」浮层：跟随手指亮起，拖回即熄灭。 */
+.snap-hint {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  color: var(--ground);
+  background: var(--green);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px -10px var(--glass-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: -50% -10px;
+  transition: opacity .18s ease, translate .18s ease, visibility .18s;
+}
+.snap-hint[data-active] { opacity: 1; visibility: visible; translate: -50% 0; }
+.snap-hint-arrow { width: 12px; height: 8px; fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .snap-hint { transition-duration: 0s; } }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 16px; }
 .detail-column { display: grid; min-width: 0; gap: 16px; }
 /* 纯色面板档（性能模式 / 不支持磨砂的老设备）靠柔和投影浮起；磨砂档会覆盖此 box-shadow。 */

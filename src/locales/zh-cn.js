@@ -20,6 +20,7 @@ export default {
   cachedWeather: '暂时无法更新，正在显示缓存天气',
   retry: '重新获取',
   details: '天气详情',
+  snapToTop: '松手回到顶部',
   next3: '未来 3 天',
   next7: '未来 7 天',
   show7: '展开 7 天',
