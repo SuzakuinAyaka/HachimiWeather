@@ -93,7 +93,8 @@ if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= max
 }
 let activeScene = resolveScene(settings.scene);
 let scenePreview = null;
-let sceneFade;
+let sceneGhost;
+let sceneGhostCount = 0;
 let sceneRotationTimer;
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
@@ -266,20 +267,91 @@ function nextRotationScene(preference, scene) {
   return preference === 'random' ? resolveScene('random', scene) : sceneAfter(scene, 1);
 }
 
+// 场景切换时旧画面会保留为快照并淡出，需要把快照上的配色变量冻结在切换前的值。
+const sceneSnapshotVariables = [
+  '--sky-top', '--sky-low', '--glow', '--cloud',
+  '--ridge-far', '--ridge-high', '--ridge-mid', '--ridge-low', '--ridge-near',
+  '--shore', '--water-top', '--water-bottom', '--water-light',
+  '--scene-sunlight', '--scene-moonlight',
+  '--tower-frame', '--tower-white', '--pearl-band', '--pearl-rose',
+  '--tokyo-orange', '--volcano-ember',
+  '--land-hue', '--sky-hue', '--light-hue',
+  '--sky-saturation', '--horizon-saturation', '--sky-light', '--horizon-light',
+  '--cloud-light', '--far-light', '--detail-light', '--mid-light',
+  '--low-light', '--near-light', '--shore-light', '--sky-ink-light',
+  '--tower-frame-light', '--tower-white-light', '--pearl-band-light',
+  '--pearl-rose-light', '--tokyo-orange-light', '--volcano-ember-light',
+];
+
+function clearSceneGhost() {
+  if (!sceneGhost) return;
+  const ghost = sceneGhost;
+  sceneGhost = null;
+  for (const animation of ghost.getAnimations()) animation.cancel();
+  ghost.remove();
+}
+
+function captureScene() {
+  if (!sceneArt.getClientRects().length) return null;
+  const ghost = sceneArt.cloneNode(true);
+  ghost.classList.add('scene-ghost');
+  // 快照要保留旧配色，同时避免与正本重复的渐变和图案 id。
+  const prefix = `scene-ghost-${++sceneGhostCount}-`;
+  const ids = new Set();
+  for (const node of ghost.querySelectorAll('[id]')) {
+    ids.add(node.id);
+    node.id = prefix + node.id;
+  }
+  for (const node of ghost.querySelectorAll('*')) {
+    for (const attribute of [...node.attributes]) {
+      if (!attribute.value.includes('#')) continue;
+      attribute.value = attribute.value.replace(/#([\w-]+)/g, (match, id) => (ids.has(id) ? `#${prefix}${id}` : match));
+    }
+  }
+  const computed = getComputedStyle(sceneArt);
+  for (const name of sceneSnapshotVariables) {
+    const value = computed.getPropertyValue(name);
+    if (value) ghost.style.setProperty(name, value);
+  }
+  // 场景的显示由根元素的 data-scene 控制，快照必须固定在切换前的显示状态。
+  const landscapes = [...sceneArt.querySelectorAll('.scene-landscape')];
+  [...ghost.querySelectorAll('.scene-landscape')].forEach((node, index) => {
+    node.style.display = getComputedStyle(landscapes[index]).display;
+  });
+  // 云、水面和雨滴停在切换前的当前位置，快照淡出时才不会跳动。
+  const animated = [...sceneArt.querySelectorAll('.motion, .scene-rain line')];
+  [...ghost.querySelectorAll('.motion, .scene-rain line')].forEach((node, index) => {
+    const style = getComputedStyle(animated[index]);
+    node.style.animation = 'none';
+    node.style.transform = style.transform;
+    node.style.opacity = style.opacity;
+  });
+  return ghost;
+}
+
 function applyAppearance() {
   const root = document.documentElement;
   const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
   const scene = scenePreview?.scene ?? activeScene;
   const previousScene = root.dataset.scene;
   if (previousScene === scene && root.dataset.theme === theme) return;
+  clearSceneGhost();
+  const ghost = previousScene && previousScene !== scene && settings.motion && motionAllowed.matches
+    ? captureScene()
+    : null;
   root.dataset.scene = scene;
   root.dataset.theme = theme;
   themeColor.content = getComputedStyle(root).backgroundColor;
-  if (previousScene && previousScene !== scene) {
-    sceneFade?.cancel();
-    if (settings.motion && motionAllowed.matches) {
-      sceneFade = sceneArt.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-    }
+  if (ghost) {
+    sceneArt.after(ghost);
+    sceneGhost = ghost;
+    ghost.addEventListener('animationend', (event) => {
+      if (event.target === ghost) clearSceneGhost();
+    });
+    // 动画被浏览器跳过时也要移除快照，避免它一直盖住新场景。
+    setTimeout(() => {
+      if (sceneGhost === ghost) clearSceneGhost();
+    }, 900);
   }
 }
 
