@@ -395,6 +395,11 @@ body[data-saver] .quick-forecast { grid-column: 2; }
 .detail-location { margin-bottom: 7px; color: var(--accent); font-size: 14px; font-weight: 600; }
 .details h2 { font-size: clamp(36px, 5vw, 61px); font-weight: 650; line-height: 1.08; letter-spacing: -.035em; }
 .detail-update { color: var(--muted); font-size: 14px; }
+/* 概览读数随图表展示，展开后的逐小时表格仍可选取。 */
+.details :is(.detail-update, .hourly-plot, .hourly-extreme-key, .daily-list, .conditions-list, .daylight-times) {
+  -webkit-user-select: none;
+  user-select: none;
+}
 /* 向顶拖动时的「松手回到顶部」浮层：跟随手指亮起，拖回即熄灭。 */
 /* 浮层配色沿用封面设置按钮的磨砂玻璃配方（基础变量见 :root）。 */
 .snap-hint {
