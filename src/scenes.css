@@ -22,6 +22,8 @@
 :root[data-scene='chinese-courtyard'], [data-preview='chinese-courtyard'] { --land-hue: 12; --sky-hue: 32; --light-hue: 44; }
 :root[data-scene='starry-grassland'], [data-preview='starry-grassland'] { --land-hue: 156; --sky-hue: 223; --light-hue: 178; }
 :root[data-scene='guangzhou'], [data-preview='guangzhou'] { --land-hue: 249; --sky-hue: 223; --light-hue: 38; }
+:root[data-scene='hong-kong'], [data-preview='hong-kong'] { --land-hue: 209; --sky-hue: 198; --light-hue: 35; }
+:root[data-scene='taipei'], [data-preview='taipei'] { --land-hue: 171; --sky-hue: 202; --light-hue: 53; }
 
 .scene-landscape { display: none; }
 :root:not([data-scene]) .scene-lake,
@@ -47,7 +49,9 @@
 :root[data-scene='japanese-courtyard'] .scene-japanese-courtyard,
 :root[data-scene='chinese-courtyard'] .scene-chinese-courtyard,
 :root[data-scene='starry-grassland'] .scene-starry-grassland,
-:root[data-scene='guangzhou'] .scene-guangzhou { display: inline; }
+:root[data-scene='guangzhou'] .scene-guangzhou,
+:root[data-scene='hong-kong'] .scene-hong-kong,
+:root[data-scene='taipei'] .scene-taipei { display: inline; }
 
 :root[data-scene]:not([data-scene='lake']) {
   --ink: hsl(var(--land-hue) 30% 17%);
