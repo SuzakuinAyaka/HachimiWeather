@@ -561,8 +561,8 @@
     transform-origin: 1076px 330px;
     transform: translate(-210px, -70px) scale(.68);
   }
-  /* 让主要服饰落在手机预报卡上方。 */
-  .scene .scene-figure { transform: translate(800px, 395px) scale(.78); }
+  /* 竖屏把侧脸放在预报文字上方。 */
+  .scene .scene-figure { transform: translate(805px, 495px) scale(.86); }
 }
 @media (forced-colors: active) {
   .scene-strip > label:has(:checked) { border-color: Highlight; }
