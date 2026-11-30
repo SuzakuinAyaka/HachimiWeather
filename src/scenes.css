@@ -28,6 +28,11 @@
 :root[data-scene='amber-reader'], [data-preview='amber-reader'] { --land-hue: 24; --sky-hue: 31; --light-hue: 41; }
 :root[data-scene='moon-dragon'], [data-preview='moon-dragon'] { --land-hue: 258; --sky-hue: 245; --light-hue: 275; }
 :root[data-scene='indigo-fan'], [data-preview='indigo-fan'] { --land-hue: 230; --sky-hue: 220; --light-hue: 43; }
+:root[data-scene='qingming-scroll'], [data-preview='qingming-scroll'] { --land-hue: 34; --sky-hue: 39; --light-hue: 44; }
+:root[data-scene='great-wave'], [data-preview='great-wave'] { --land-hue: 225; --sky-hue: 214; --light-hue: 43; }
+:root[data-scene='fuchun-scroll'], [data-preview='fuchun-scroll'] { --land-hue: 70; --sky-hue: 53; --light-hue: 53; }
+:root[data-scene='painted-starry-night'], [data-preview='painted-starry-night'] { --land-hue: 228; --sky-hue: 221; --light-hue: 47; }
+:root[data-scene='shenzhen'], [data-preview='shenzhen'] { --land-hue: 214; --sky-hue: 211; --light-hue: 44; }
 
 .scene-landscape { display: none; }
 :root:not([data-scene]) .scene-lake,
@@ -59,7 +64,12 @@
 :root[data-scene='tide-maid'] .scene-tide-maid,
 :root[data-scene='amber-reader'] .scene-amber-reader,
 :root[data-scene='moon-dragon'] .scene-moon-dragon,
-:root[data-scene='indigo-fan'] .scene-indigo-fan { display: inline; }
+:root[data-scene='indigo-fan'] .scene-indigo-fan,
+:root[data-scene='qingming-scroll'] .scene-qingming-scroll,
+:root[data-scene='great-wave'] .scene-great-wave,
+:root[data-scene='fuchun-scroll'] .scene-fuchun-scroll,
+:root[data-scene='painted-starry-night'] .scene-painted-starry-night,
+:root[data-scene='shenzhen'] .scene-shenzhen { display: inline; }
 
 .hero:is([data-period='night'], [data-weather='storm']) .scene-figure { filter: brightness(.78) saturate(.9); }
 
@@ -193,7 +203,7 @@
 }
 .hero[data-period='night'][data-weather='storm'] { --sky-light: 9%; --horizon-light: 26%; }
 .hero[data-period='night'][data-weather='snow'] { --horizon-light: 43%; --detail-light: 76%; }
-:root[data-scene='starry-grassland'] .hero:is([data-weather='clear'], [data-weather='partly']) {
+:root:is([data-scene='starry-grassland'], [data-scene='painted-starry-night']) .hero:is([data-weather='clear'], [data-weather='partly']) {
   --sky-light: 12%;
   --horizon-light: 30%;
   --horizon-saturation: 33%;
@@ -209,6 +219,9 @@
   --hero-control-hover: hsl(var(--sky-hue) 32% var(--control-hover-light));
 }
 .hero:not(:is([data-weather='clear'], [data-weather='partly'])) .meadow-clear { display: none; }
+:root[data-scene='painted-starry-night'] .hero:is([data-weather='clear'], [data-weather='partly']) {
+  --sky-low: hsl(var(--sky-hue) 42% 29%);
+}
 :root[data-scene]:not([data-scene='lake']) .hero:is([data-weather='rain'], [data-weather='storm'], [data-period='night']) {
   --hero-control: hsl(var(--sky-hue) 32% var(--control-light) / .9);
   --hero-control-hover: hsl(var(--sky-hue) 32% var(--control-hover-light));
@@ -527,10 +540,11 @@
   --water-top: hsl(var(--sky-hue) 36% 46%);
   --water-light: hsl(var(--light-hue) 66% 88%);
 }
-[data-preview='starry-grassland'] .scene-art-swatch {
+:is([data-preview='starry-grassland'], [data-preview='painted-starry-night']) .scene-art-swatch {
   --ridge-far: hsl(var(--land-hue) 22% 40%);
   background: linear-gradient(hsl(var(--sky-hue) 46% 12%), hsl(var(--light-hue) 33% 30%));
 }
+[data-preview='painted-starry-night'] .scene-art-swatch { background: linear-gradient(#1b2549, #384c80); }
 [data-preview='lake'] { --preview-ridge: polygon(0 36%, 20% 56%, 43% 70%, 63% 66%, 82% 44%, 100% 27%, 100% 100%, 0 100%); }
 [data-preview='coast'] { --preview-ridge: polygon(0 39%, 25% 51%, 39% 66%, 59% 69%, 42% 82%, 100% 78%, 100% 100%, 0 100%); }
 [data-preview='canyon'] { --preview-ridge: polygon(0 29%, 20% 29%, 31% 45%, 38% 65%, 56% 81%, 70% 61%, 77% 35%, 100% 27%, 100% 100%, 0 100%); }
@@ -563,6 +577,9 @@
   }
   /* 竖屏把侧脸放在预报文字上方。 */
   .scene .scene-figure { transform: translate(805px, 495px) scale(.86); }
+  .scene .painted-sky-flow { transform: translateX(-114px); }
+  .scene .painted-moon { transform: translate(-247px, 16px); }
+  .scene .shenzhen-tower { transform: translateX(-84px); }
 }
 @media (forced-colors: active) {
   .scene-strip > label:has(:checked) { border-color: Highlight; }
