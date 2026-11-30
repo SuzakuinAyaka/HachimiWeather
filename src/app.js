@@ -410,10 +410,14 @@ async function handleSearch(event) {
 
 for (const dialog of [cityDialog, settingsDialog]) {
   dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (event) => {
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-  });
+  if (!('closedBy' in dialog)) {
+    dialog.addEventListener('click', (event) => {
+      // 遮罩点击的目标是弹窗本身，回车提交的目标则是搜索按钮。
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+  }
 }
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
