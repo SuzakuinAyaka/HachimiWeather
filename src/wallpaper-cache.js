@@ -1,0 +1,52 @@
+const storeName = 'wallpapers';
+let database;
+
+export async function wallpaperMimeType(file) {
+  const bytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+  const textAt = (start, length) => String.fromCharCode(...bytes.subarray(start, start + length));
+  const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (pngSignature.every((byte, index) => bytes[index] === byte)) return 'image/png';
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+  if (['GIF87a', 'GIF89a'].includes(textAt(0, 6))) return 'image/gif';
+  if (textAt(0, 4) === 'RIFF' && textAt(8, 4) === 'WEBP') return 'image/webp';
+  if (textAt(0, 2) === 'BM') return 'image/bmp';
+  if (bytes.length >= 16 && textAt(4, 4) === 'ftyp') {
+    const boxSize = new DataView(bytes.buffer).getUint32(0);
+    const avifBrands = ['avif', 'avis'];
+    if (avifBrands.includes(textAt(8, 4))) return 'image/avif';
+    for (let i = 16; i + 4 <= Math.min(boxSize, bytes.length); i += 4) {
+      if (avifBrands.includes(textAt(i, 4))) return 'image/avif';
+    }
+  }
+  return null;
+}
+
+function openCache() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('hachimi-wallpapers', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function cacheRequest(mode, action) {
+  const db = await (database ??= openCache().catch((error) => {
+    database = undefined;
+    throw error;
+  }));
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, mode);
+    const request = action(transaction.objectStore(storeName));
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+export function loadWallpapers() {
+  return cacheRequest('readonly', (store) => store.getAll());
+}
+
+export function saveWallpaper(blob, name) {
+  return cacheRequest('readwrite', (store) => store.add({ blob, name }));
+}

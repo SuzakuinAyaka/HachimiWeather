@@ -63,7 +63,15 @@
 :root[data-scene='painted-starry-night'] .scene-painted-starry-night,
 :root[data-scene='shenzhen'] .scene-shenzhen { display: inline; }
 
-:root[data-scene]:not([data-scene='lake']) {
+.scene-uploaded:not([hidden]) { display: inline; }
+:root[data-local-wallpaper] .hero {
+  --hero-ink: #fff9ef;
+  --hero-control: hsl(0 0% 12% / .82);
+  --hero-control-hover: hsl(0 0% 26% / .92);
+}
+:root[data-local-wallpaper] .hero-header { text-shadow: 0 1px 5px #000; }
+
+:root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) {
   --ink: hsl(var(--land-hue) 30% 17%);
   --ground: hsl(var(--land-hue) 26% 94%);
   --muted: hsl(var(--land-hue) 16% 35%);
@@ -91,7 +99,7 @@
   --hero-control-hover: var(--surface);
 }
 
-:root[data-scene][data-theme='dark']:not([data-scene='lake']) {
+:root[data-scene][data-theme='dark']:not([data-scene='lake'], [data-local-wallpaper]) {
   --ink: hsl(var(--land-hue) 28% 92%);
   --ground: hsl(var(--land-hue) 24% 12%);
   --muted: hsl(var(--land-hue) 19% 76%);
@@ -114,7 +122,7 @@
   --scroll-thumb: hsl(var(--land-hue) 21% 68% / .65);
 }
 
-:root[data-scene]:not([data-scene='lake']) .hero {
+:root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) .hero {
   --sky-top: hsl(var(--sky-hue) var(--sky-saturation, 46%) var(--sky-light, 68%));
   --sky-low: hsl(var(--light-hue) var(--horizon-saturation, 64%) var(--horizon-light, 86%));
   --glow: hsl(var(--light-hue) 70% 75%);
@@ -212,7 +220,7 @@
 :root[data-scene='painted-starry-night'] .hero:is([data-weather='clear'], [data-weather='partly']) {
   --sky-low: hsl(var(--sky-hue) 42% 29%);
 }
-:root[data-scene]:not([data-scene='lake']) .hero:is([data-weather='rain'], [data-weather='storm'], [data-period='night']) {
+:root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) .hero:is([data-weather='rain'], [data-weather='storm'], [data-period='night']) {
   --hero-control: hsl(var(--sky-hue) 32% var(--control-light) / .9);
   --hero-control-hover: hsl(var(--sky-hue) 32% var(--control-hover-light));
 }
@@ -321,6 +329,37 @@
   gap: 13px;
   padding: clamp(14px, 4vw, 24px);
 }
+.scene-wallpaper-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.scene-upload-tools {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding-block: 4px;
+  background: var(--ground);
+}
+.scene-upload-label {
+  position: relative;
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.scene-upload-label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scene-upload-label:has(:disabled) { cursor: wait; opacity: .65; }
+.scene-upload-label:hover { background: var(--hover); }
+.scene-upload-label .icon { inline-size: 16px; block-size: 16px; }
+.scene-upload-status { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .scene-gallery { display: grid; gap: 13px; min-width: 0; }
 .scene-row { min-width: 0; }
 .scene-playback {
@@ -473,9 +512,10 @@
   font-size: 13px;
 }
 @media (width < 880px) {
-  .scene-dialog:has(.scene-gallery:not([hidden])) { max-height: calc(100dvh - 16px); }
-  .scene-dialog:has(.scene-gallery:not([hidden])) .dialog-scroll { overflow: hidden; }
-  .scene-dialog:has(.scene-gallery:not([hidden])) .scene-choices { padding: 8px 0 4px; }
+  .scene-dialog:has(.scene-wallpaper-panel:not([hidden])) { max-height: calc(100dvh - 16px); }
+  .scene-dialog:has(.scene-wallpaper-panel:not([hidden])) .dialog-scroll { overflow: hidden; }
+  .scene-dialog:has(.scene-wallpaper-panel:not([hidden])) .scene-choices { padding: 8px 0 4px; }
+  .scene-upload-tools { padding-inline: 12px; }
   .scene-gallery {
     display: flex;
     gap: 14px;
@@ -530,6 +570,7 @@
   --water-top: hsl(var(--sky-hue) 36% 46%);
   --water-light: hsl(var(--light-hue) 66% 88%);
 }
+.scene-local-swatch { display: block; width: 100%; object-fit: cover; }
 :is([data-preview='starry-grassland'], [data-preview='painted-starry-night']) .scene-art-swatch {
   --ridge-far: hsl(var(--land-hue) 22% 40%);
   background: linear-gradient(hsl(var(--sky-hue) 46% 12%), hsl(var(--light-hue) 33% 30%));

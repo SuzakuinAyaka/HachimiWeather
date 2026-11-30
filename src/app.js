@@ -5,9 +5,11 @@ import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
 import { nextRotationScene, rotationCandidates } from './scene-rotation.js';
+import { loadWallpapers, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
 
 const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
+const sceneUploadedImage = byId('scene-uploaded-image');
 const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
 const snapHintLabel = snapHint.querySelector('span');
@@ -49,6 +51,11 @@ const sceneRotationCount = byId('scene-rotation-count');
 const sceneRotationChecks = byId('scene-rotation-checks');
 const sceneRotationNow = byId('scene-rotation-now');
 const sceneApplyStatus = byId('scene-apply-status');
+const sceneUploadInput = byId('scene-upload-input');
+const sceneUploadStatus = byId('scene-upload-status');
+const sceneUploadedGroup = byId('scene-uploaded-group');
+const sceneUploadedCards = byId('scene-uploaded-cards');
+const localWallpaperUrls = new Map();
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -62,19 +69,42 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
+for (const { id, name, blob } of await loadWallpapers().catch(() => [])) {
+  appendWallpaperCard(id, name, URL.createObjectURL(blob));
+}
 const sceneRadios = [...sceneDialog.querySelectorAll('input[name="scene"]')];
 const sceneOptions = sceneRadios.map((radio) => radio.value);
-const sceneRotationInputs = sceneRadios.map((radio) => {
+const sceneRotationInputs = sceneRadios.map(appendRotationInput);
+
+function appendWallpaperCard(id, name, url) {
+  const value = `upload-${id}`;
+  const label = element('label');
+  label.dataset.preview = value;
+  const radio = element('input');
+  radio.type = 'radio';
+  radio.name = 'scene';
+  radio.value = value;
+  const preview = element('img', 'scene-swatch scene-local-swatch');
+  preview.alt = '';
+  preview.loading = 'lazy';
+  preview.src = url;
+  label.append(radio, preview, element('span', null, name));
+  sceneUploadedCards.append(label);
+  sceneUploadedGroup.hidden = false;
+  localWallpaperUrls.set(value, url);
+  return radio;
+}
+
+function appendRotationInput(radio) {
   const label = element('label');
   const input = element('input');
   input.type = 'checkbox';
   input.value = radio.value;
-  const name = element('span');
-  name.dataset.i18n = radio.labels[0].querySelector('[data-i18n]').dataset.i18n;
+  const name = radio.labels[0].lastElementChild.cloneNode(true);
   label.append(input, name);
   sceneRotationChecks.append(label);
   return input;
-});
+}
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system', scene: 'lake', sceneRotationSeconds: 0 };
 const interval = 15 * 60 * 1000;
@@ -330,7 +360,7 @@ function clearSceneGhost() {
 }
 
 function captureScene() {
-  if (!sceneArt.getClientRects().length) return null;
+  if (!sceneArt?.getClientRects().length) return null;
   const ghost = sceneArt.cloneNode(true);
   ghost.classList.add('scene-ghost');
   // 快照要保留旧配色，同时避免与正本重复的渐变和图案 id。
@@ -381,6 +411,13 @@ function applyAppearance() {
     previousScenes.unshift(previousScene);
     if (previousScenes.length > 2) previousScenes.pop();
   }
+  const wallpaperUrl = localWallpaperUrls.get(scene);
+  root.toggleAttribute('data-local-wallpaper', Boolean(wallpaperUrl));
+  if (sceneUploadedImage) {
+    sceneUploadedImage.toggleAttribute('hidden', !wallpaperUrl);
+    if (wallpaperUrl) sceneUploadedImage.setAttribute('href', wallpaperUrl);
+    else sceneUploadedImage.removeAttribute('href');
+  }
   root.dataset.scene = scene;
   root.dataset.theme = theme;
   const updateThemeColor = () => {
@@ -405,6 +442,20 @@ function applyAppearance() {
   }
 }
 
+if (sceneUploadedImage) {
+  new ResizeObserver(() => {
+    if (!hero.clientWidth || !hero.clientHeight) return;
+    // 和外层 SVG 的居中裁切对齐，竖图在手机上可按完整高度显示。
+    const ratio = hero.clientWidth / hero.clientHeight;
+    const width = Math.min(1600, 1000 * ratio);
+    const height = Math.min(1000, 1600 / ratio);
+    sceneUploadedImage.setAttribute('x', (1600 - width) / 2);
+    sceneUploadedImage.setAttribute('y', (1000 - height) / 2);
+    sceneUploadedImage.setAttribute('width', width);
+    sceneUploadedImage.setAttribute('height', height);
+  }).observe(hero, { box: 'border-box' });
+}
+
 function showSelectedScene() {
   if (sceneList.inert || sceneWallpaperTab.getAttribute('aria-selected') !== 'true') return;
   const selected = sceneRadios.find((radio) => radio.value === scenePreview?.scene);
@@ -419,7 +470,7 @@ function syncSceneSelection(preference) {
 function previewScene(preference, scene = resolveScene(preference)) {
   scenePreview = { preference, scene };
   syncSceneSelection(preference);
-  scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].querySelector('[data-i18n]').textContent;
+  scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].lastElementChild.textContent;
   // 自动切换开启时，当前显示哪一张会随轮换变化，选中即应用。
   if (settings.sceneRotationSeconds > 0) {
     settings.scene = preference;
@@ -433,6 +484,48 @@ function previewScene(preference, scene = resolveScene(preference)) {
 function stepScene(direction) {
   previewScene(sceneAfter(scenePreview.scene, direction));
   showSelectedScene();
+}
+
+async function uploadWallpaper(file) {
+  sceneUploadInput.disabled = true;
+  sceneUploadStatus.textContent = t('sceneUploading');
+  let url;
+  try {
+    const type = await wallpaperMimeType(file);
+    if (!type) {
+      sceneUploadStatus.textContent = t('sceneUploadInvalid');
+      return;
+    }
+    const blob = file.slice(0, file.size, type);
+    url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      sceneUploadStatus.textContent = t('sceneUploadInvalid');
+      return;
+    }
+    const id = await saveWallpaper(blob, file.name);
+    const radio = appendWallpaperCard(id, file.name, url);
+    url = null;
+    sceneRadios.push(radio);
+    sceneOptions.push(radio.value);
+    const rotationInput = appendRotationInput(radio);
+    rotationInput.checked = true;
+    sceneRotationInputs.push(rotationInput);
+    if (sceneDialog.open && scenePreview) {
+      previewScene(radio.value);
+      showSelectedScene();
+    }
+    scheduleSceneRotation();
+    sceneUploadStatus.textContent = t('sceneUploadAdded');
+  } catch {
+    sceneUploadStatus.textContent = t('sceneUploadStorage');
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    sceneUploadInput.disabled = false;
+  }
 }
 
 function currentScenePreference() {
@@ -1460,11 +1553,14 @@ sceneRandom.addEventListener('change', () => {
   if (sceneRandom.checked) previewScene('random', resolveScene('random', scene));
   else previewScene(scene);
 });
-for (const radio of sceneRadios) {
-  radio.addEventListener('change', () => {
-    if (radio.checked) previewScene(radio.value);
-  });
-}
+sceneDialog.addEventListener('change', ({ target }) => {
+  if (target.matches('input[name="scene"]:checked')) previewScene(target.value);
+});
+sceneUploadInput.addEventListener('change', () => {
+  const [file] = sceneUploadInput.files;
+  sceneUploadInput.value = '';
+  if (file) void uploadWallpaper(file);
+});
 const unitRadios = [...document.querySelectorAll('input[name="unit"]')];
 for (const radio of unitRadios) {
   radio.checked = radio.value === settings.unit;
