@@ -97,6 +97,7 @@ export default {
   light: 'Light',
   dark: 'Dark',
   weatherDisplay: 'Weather display',
+  temperatureUnit: 'Temperature unit',
   compactRange: 'Compact high and low',
   expandedForecast: 'Show 7 days by default',
   motionPerformance: 'Motion & performance',

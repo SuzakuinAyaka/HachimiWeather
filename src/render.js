@@ -322,20 +322,21 @@ export function renderCity(city) {
   byId('detail-location').textContent = [city.name, city.region].filter(Boolean).join(' · ');
 }
 
-export function renderForecast({ data, status }) {
+export function renderForecast({ data, status, unit = '°C' }) {
   const current = data?.current;
   const today = data?.daily[0];
   const { label, scene } = condition(current?.code, current?.night, locale());
   byId('top').dataset.weather = forcedWeather ?? scene;
   byId('top').dataset.period = forcedPeriod ?? (current?.night ? 'night' : 'day');
   byId('current-temperature').textContent = Number.isFinite(current?.temperature) ? Math.round(current.temperature) : '—';
+  byId('current-unit').textContent = unit;
   byId('current-unit').hidden = !Number.isFinite(current?.temperature);
   byId('current-condition').textContent = current ? label : t(status === 'loading' ? 'loadingWeather' : 'weatherUnavailable');
   byId('today-range').hidden = !Number.isFinite(today?.high) && !Number.isFinite(today?.low);
   const high = degrees(today?.high);
   const low = degrees(today?.low);
   byId('today-range-full').textContent = t('range', { high, low });
-  byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')} °C`;
+  byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')} ${unit}`;
   byId('weather-message').textContent = status === 'cached' ? t('cachedWeather') : '';
   byId('retry-weather').hidden = status !== 'error' && status !== 'cached';
   byId('detail-update').textContent = current ? t(['cached', 'refreshing'].includes(status) ? 'cachedAt' : 'updatedAt', { time: clock(current.time) }) : '';

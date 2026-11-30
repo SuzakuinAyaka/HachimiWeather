@@ -34,7 +34,7 @@ const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, unit: 'celsius', theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -128,7 +128,7 @@ function renderWeatherCity() {
 
 function render() {
   renderWeatherCity();
-  renderForecast({ data, status });
+  renderForecast({ data, status, unit: settings.unit === 'fahrenheit' ? '°F' : '°C' });
   updateDaylight();
   applySettings();
 }
@@ -141,7 +141,9 @@ function updateDaylight() {
 
 function restoreCachedWeather(target) {
   const now = new Date();
-  const cached = followsLocation ? readCachedLocationForecast(read, now, target) : readCachedForecast(target.id, read, now);
+  const cached = followsLocation
+    ? readCachedLocationForecast(read, now, target, settings.unit)
+    : readCachedForecast(target.id, read, now, settings.unit);
   data = cached?.data ?? null;
   forecastSavedAt = cached?.savedAt;
   return Boolean(cached);
@@ -162,16 +164,16 @@ async function loadWeather() {
 
   let changed = false;
   try {
-    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: isLocation ? 'no-store' : 'no-cache' });
+    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: isLocation ? 'no-store' : 'no-cache', unit: settings.unit });
     if (request.signal.aborted) return;
     changed = JSON.stringify(data) !== JSON.stringify(forecast);
     data = forecast;
     forecastSavedAt = Date.now();
     status = 'ready';
     if (isLocation) {
-      save('forecast.location', { area: locationForecastArea(requestedCity), data, savedAt: forecastSavedAt });
+      save('forecast.location', { area: locationForecastArea(requestedCity), data, savedAt: forecastSavedAt, unit: settings.unit });
     } else {
-      save(`forecast.${requestedCity.id}`, { cityId: requestedCity.id, data, savedAt: forecastSavedAt });
+      save(`forecast.${requestedCity.id}`, { cityId: requestedCity.id, data, savedAt: forecastSavedAt, unit: settings.unit });
     }
   } catch {
     if (request.signal.aborted) return;
@@ -495,6 +497,14 @@ function refreshLocationOnFocus() {
   void refreshLocation();
 }
 
+function updateUnitSetting() {
+  // 单位变化让已有数据和城市气温缓存全部过期，按新单位重新拉取；缓存按单位区分，旧单位数据不会被误用。
+  data = null;
+  forecastSavedAt = undefined;
+  cityRanges.clear();
+  void loadWeather();
+}
+
 function selectCity(nextCity) {
   const previous = weatherCity();
   const saved = cities.find(({ id }) => id === nextCity.id);
@@ -567,7 +577,7 @@ async function loadCityRanges() {
     for (let offset = 0; offset < missing.length; offset += 24) {
       const batch = missing.slice(offset, offset + 24);
       try {
-        const ranges = await fetchCityRanges(batch, { signal: request.signal });
+        const ranges = await fetchCityRanges(batch, { signal: request.signal, unit: settings.unit });
         request.signal.throwIfAborted();
         for (const [id, range] of ranges) {
           if (cities.some((place) => place.id === id)) cityRanges.set(id, { ...range, savedAt: Date.now() });
@@ -876,6 +886,16 @@ for (const radio of themeRadios) {
     settings.theme = radio.value;
     save('settings', settings);
     applySettings();
+  });
+}
+const unitRadios = [...document.querySelectorAll('input[name="unit"]')];
+for (const radio of unitRadios) {
+  radio.checked = radio.value === settings.unit;
+  radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    settings.unit = radio.value;
+    save('settings', settings);
+    updateUnitSetting();
   });
 }
 systemTheme.addEventListener('change', applySettings);

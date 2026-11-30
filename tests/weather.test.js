@@ -187,6 +187,48 @@ test('上次定位预报可在等待定位时读取，新位置只能复用同�
   assert.equal(readCachedLocationForecast(read, new Date('2026-11-30T06:00:00Z')), null);
 });
 
+test('缓存与请求的温度单位不一致时不复用', async () => {
+  const { readCachedForecast, readCachedLocationForecast } = await import('../src/weather.js');
+  const now = new Date('2026-11-30T02:20:00Z');
+  const entry = (unit) => ({
+    cityId: 1,
+    savedAt: Date.parse('2026-11-30T02:15:00Z'),
+    unit,
+    data: { timezone: 'Asia/Shanghai', current: { time: '2026-11-30T10:00', temperature: 12 }, hourly: [], daily: [] },
+  });
+  const cache = new Map([['forecast.1', entry('fahrenheit')]]);
+  const read = (key) => cache.get(key);
+  assert.equal(readCachedForecast(1, read, now, 'fahrenheit')?.data.current.temperature, 12);
+  assert.equal(readCachedForecast(1, read, now, 'celsius'), null);
+  const location = { ...entry('celsius'), area: '3181,11998' };
+  const locationRead = (key) => key === 'forecast.location' ? location : null;
+  assert.equal(readCachedLocationForecast(locationRead, now, undefined, 'celsius'), location);
+  assert.equal(readCachedLocationForecast(locationRead, now, undefined, 'fahrenheit'), null);
+  const legacy = { cityId: 2, savedAt: Date.parse('2026-11-30T02:15:00Z'), data: { timezone: 'Asia/Shanghai', current: { time: '2026-11-30T10:00' }, hourly: [], daily: [] } };
+  const legacyRead = (key) => key === 'forecast.2' ? legacy : null;
+  assert.equal(readCachedForecast(2, legacyRead, now, 'celsius'), legacy);
+  assert.equal(readCachedForecast(2, legacyRead, now, 'fahrenheit'), null);
+});
+
+test('预报请求按所选温度单位携带 temperature_unit 参数', async () => {
+  const { fetchForecast, fetchCityRanges } = await import('../src/weather.js');
+  const city = { id: 1, latitude: 31.77, longitude: 119.95 };
+  const seen = [];
+  const fetcher = async (url) => {
+    seen.push(url.searchParams.get('temperature_unit'));
+    return { ok: true, json: async () => ({
+      timezone: 'Asia/Shanghai',
+      current: { time: '2026-11-30T10:00' },
+      hourly: { time: ['2026-11-30T10:00'], temperature_2m: [8], precipitation_probability: [0] },
+      daily: { time: ['2026-11-30'], temperature_2m_max: [20], temperature_2m_min: [6] },
+    }) };
+  };
+  await fetchForecast(city, { fetcher, unit: 'fahrenheit' });
+  await fetchForecast(city, { fetcher });
+  await fetchCityRanges([city], { fetcher, unit: 'fahrenheit' });
+  assert.deepEqual(seen, ['fahrenheit', 'celsius', 'fahrenheit']);
+});
+
 test('白昼进度以日出和日落为边界，夜间或缺少有效时间时不显示', async () => {
   const { daylightProgress } = await import('../src/weather.js');
   const day = { sunrise: '07:00', sunset: '17:00' };

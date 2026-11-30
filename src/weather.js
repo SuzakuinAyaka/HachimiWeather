@@ -109,16 +109,17 @@ export function cacheIsUsable(data, savedAt, now) {
     typeof data?.current?.time === 'string' && data.current.time.slice(0, 10) === cityTime(now, data.timezone).date;
 }
 
-export function readCachedForecast(cityId, read, now) {
+export function readCachedForecast(cityId, read, now, unit = 'celsius') {
   for (const key of [`forecast.${cityId}`, 'forecast']) {
     const entry = read(key);
-    if (entry?.cityId === cityId && forecastEntryIsUsable(entry, now)) return entry;
+    if (entry?.cityId === cityId && forecastEntryIsUsable(entry, now, unit)) return entry;
   }
   return null;
 }
 
-function forecastEntryIsUsable({ data, savedAt }, now) {
-  return Array.isArray(data?.hourly) && Array.isArray(data.daily) && cacheIsUsable(data, savedAt, now);
+// 缓存的温度与请求单位一致才可用；旧版缓存没有 unit 字段，视为摄氏。
+function forecastEntryIsUsable({ data, savedAt, unit: savedUnit = 'celsius' }, now, unit = 'celsius') {
+  return savedUnit === unit && Array.isArray(data?.hourly) && Array.isArray(data.daily) && cacheIsUsable(data, savedAt, now);
 }
 
 export function locationForecastArea({ latitude, longitude }) {
@@ -126,13 +127,13 @@ export function locationForecastArea({ latitude, longitude }) {
   return `${Math.round(latitude * 100)},${Math.round(longitude * 100)}`;
 }
 
-export function readCachedLocationForecast(read, now, place) {
+export function readCachedLocationForecast(read, now, place, unit = 'celsius') {
   const entry = read('forecast.location');
   if (typeof entry?.area !== 'string' || (place && entry.area !== locationForecastArea(place))) return null;
-  return forecastEntryIsUsable(entry, now) ? entry : null;
+  return forecastEntryIsUsable(entry, now, unit) ? entry : null;
 }
 
-export function forecastUrl(city) {
+export function forecastUrl(city, unit = 'celsius') {
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.search = new URLSearchParams({
     latitude: city.latitude,
@@ -143,6 +144,7 @@ export function forecastUrl(city) {
     timezone: 'auto',
     forecast_days: '8',
     wind_speed_unit: 'ms',
+    temperature_unit: unit,
   });
   return url;
 }
@@ -188,11 +190,11 @@ async function getJson(url, signal, fetcher, cache) {
   return response.json();
 }
 
-export async function fetchForecast(city, { signal, fetcher = fetch, cache } = {}) {
-  return normalizeForecast(await getJson(forecastUrl(city), signal, fetcher, cache));
+export async function fetchForecast(city, { signal, fetcher = fetch, cache, unit = 'celsius' } = {}) {
+  return normalizeForecast(await getJson(forecastUrl(city, unit), signal, fetcher, cache));
 }
 
-export async function fetchCityRanges(cities, { signal, fetcher = fetch } = {}) {
+export async function fetchCityRanges(cities, { signal, fetcher = fetch, unit = 'celsius' } = {}) {
   if (!cities.length) return new Map();
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.search = new URLSearchParams({
@@ -201,6 +203,7 @@ export async function fetchCityRanges(cities, { signal, fetcher = fetch } = {}) 
     daily: 'temperature_2m_max,temperature_2m_min',
     timezone: 'auto',
     forecast_days: '1',
+    temperature_unit: unit,
   });
   const payload = await getJson(url, signal, fetcher);
   const forecasts = Array.isArray(payload) ? payload : [payload];

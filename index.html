@@ -263,6 +263,13 @@
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-forecast-title">
       <h3 id="settings-forecast-title" data-i18n="weatherDisplay">天气显示</h3>
+      <div class="setting settings-choice-row">
+        <span id="unit-label" data-i18n="temperatureUnit">温度单位</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="unit-label">
+          <label><input type="radio" name="unit" value="celsius"><span>°C</span></label>
+          <label><input type="radio" name="unit" value="fahrenheit"><span>°F</span></label>
+        </div>
+      </div>
       <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" role="switch" name="compactRange" data-setting></label>
       <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
     </div>

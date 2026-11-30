@@ -97,6 +97,7 @@ export default {
   light: '浅色',
   dark: '深色',
   weatherDisplay: '天气显示',
+  temperatureUnit: '温度单位',
   compactRange: '简化今日高低温',
   expandedForecast: '默认展开 7 天预报',
   motionPerformance: '动效与性能',
