@@ -34,7 +34,7 @@ const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -220,7 +220,8 @@ function applySettings() {
   byId('temperature-block').hidden = saver && !settings.temperature;
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
-  setForecastExpanded(settings.expandedForecast);
+  // 屏保与普通模式的默认展开互不影响。
+  setForecastExpanded(saver ? settings.saverExpanded : settings.expandedForecast);
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   quickForecast.hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
@@ -889,8 +890,6 @@ for (const input of settingInputs) {
   input.checked = settings[input.name];
   input.addEventListener('change', () => {
     settings[input.name] = input.checked;
-    // 同一设置可能出现在多个位置（如屏保编辑器的「默认展开 7 天」），统一同步勾选状态。
-    for (const other of settingInputs) if (other !== input && other.name === input.name) other.checked = input.checked;
     save('settings', settings);
     if (input.name === 'location') updateLocationSetting();
     if (input.name === 'datePadZero') render();
@@ -952,7 +951,9 @@ function setForecastExpanded(expanded) {
   byId('quick-title').textContent = t(expanded ? 'next7' : 'next3');
 }
 forecastToggle.addEventListener('click', () => {
-  settings.expandedForecast = !settings.expandedForecast;
+  // 展开按钮在封面与屏保中分别记忆各自状态；屏保下标题栏隐藏，正常不可达。
+  const key = saver ? 'saverExpanded' : 'expandedForecast';
+  settings[key] = !settings[key];
   save('settings', settings);
   applySettings();
 });

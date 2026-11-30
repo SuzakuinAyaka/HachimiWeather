@@ -103,6 +103,7 @@ export default {
   datePadZero: '日期補零',
   compactRange: '簡化今日高低溫',
   expandedForecast: '預設展開 7 天預報',
+  saverExpandedForecast: '預設展開 7 天',
   motionPerformance: '動畫與效能',
   motion: '背景動畫',
   performance: '效能相容模式',

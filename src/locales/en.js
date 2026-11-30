@@ -103,6 +103,7 @@ export default {
   datePadZero: 'Zero-pad date',
   compactRange: 'Compact high and low',
   expandedForecast: 'Show 7 days by default',
+  saverExpandedForecast: 'Show 7 days in screensaver',
   motionPerformance: 'Motion & performance',
   motion: 'Background animation',
   performance: 'Performance mode',
