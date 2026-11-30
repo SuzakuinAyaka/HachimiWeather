@@ -481,10 +481,13 @@ body[data-saver] .forecast-toggle { display: none; }
 .city-add-toggle:hover, .city-add-toggle[aria-expanded='true'] { background: var(--hover); }
 .city-add-chevron { width: 15px; height: 15px; margin-inline-start: auto; }
 .city-add-toggle[aria-expanded='true'] .city-add-chevron { transform: rotate(90deg); }
-.saved-cities { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 8px; padding: 6px; overflow-x: hidden; scrollbar-width: thin; border: 1px solid var(--line); border-radius: 14px; transition: border-color .16s ease; }
+.saved-cities { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 8px; padding: 6px; overflow-x: hidden; border: 1px solid var(--line); border-radius: 14px; transition: border-color .16s ease; }
 .saved-cities[data-drag-edge] { border-color: var(--field-border); }
 .saved-cities li { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.saved-cities li:has([aria-current='true']) { border-color: var(--green); }
+.saved-cities li:has([aria-current='true']) { border-color: var(--green); background: var(--green); }
+.saved-cities li:has([aria-current='true'])[data-dragging] { background: var(--green); }
+.saved-cities li:has([aria-current='true']) :is(.city-location, .city-location small, .city-card-range, .city-card-range-values strong, .city-card-actions button) { color: var(--ground); }
+.saved-cities li:has([aria-current='true']) :is(.city-card-select, .city-card-actions button):hover:not(:disabled) { background: color-mix(in srgb, var(--ground) 16%, transparent); }
 .city-card-select { display: grid; flex: 1; align-content: space-between; gap: 8px; min-height: 82px; width: 100%; padding: 10px; border: 0; border-radius: 11px 11px 0 0; color: var(--ink); background: transparent; text-align: start; }
 .city-card-select[aria-current='true'] .city-location { font-weight: 650; }
 .city-card-select small { font-weight: 400; }
