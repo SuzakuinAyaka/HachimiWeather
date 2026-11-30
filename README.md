@@ -36,7 +36,7 @@
 
 ## 静态部署
 
-将 `index.html`、`assets/` 和 `src/` 一起发布到静态站点。浏览器需要能访问 Open-Meteo。预报每 15 分钟更新，断网时可显示同一城市当天三小时内缓存的预报，并明确标记缓存状态。
+将 `index.html`、`assets/` 和 `src/` 一起发布到静态站点。浏览器需要能访问 Open-Meteo。网页会记住上次手动选中的城市，并为每个查看过的城市保存最近一次预报。打开网页或切换城市时，会先显示该城市当地当天、三小时内的缓存，同时请求最新数据。页面每 15 分钟更新；如果请求失败，有效缓存仍会显示，并标记缓存状态。
 
 天气和城市搜索使用 Open-Meteo 的公开接口，地名数据来自 GeoNames。公开接口适用于非商业用途。 [Open-Meteo 接口与用量](https://open-meteo.com/en/pricing) · [GeoNames](https://www.geonames.org/)
 

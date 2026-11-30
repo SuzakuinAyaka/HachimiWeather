@@ -18,6 +18,7 @@ export default {
   loadingWeather: 'Loading weather…',
   weatherUnavailable: 'Weather is temporarily unavailable',
   cachedWeather: 'Couldn’t update. Showing cached weather.',
+  refreshingWeather: 'Updating weather. Showing cached data.',
   retry: 'Try again',
   details: 'Weather details',
   next3: 'Next 3 days',

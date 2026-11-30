@@ -18,6 +18,7 @@ export default {
   loadingWeather: '正在获取天气',
   weatherUnavailable: '暂时无法获取天气',
   cachedWeather: '暂时无法更新，正在显示缓存天气',
+  refreshingWeather: '正在更新，暂显示缓存天气',
   retry: '重新获取',
   details: '天气详情',
   next3: '未来 3 天',

@@ -1,4 +1,4 @@
-import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, searchCities } from './weather.js';
+import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, readCachedForecast, searchCities } from './weather.js';
 import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
@@ -83,6 +83,7 @@ let locationStatus = settings.location ? 'locating' : '';
 let locationRequest;
 let locationNeedsFocus = false;
 let data = null;
+let forecastSavedAt;
 let status = 'loading';
 let lastRequest = 0;
 let forecastRequest;
@@ -144,31 +145,34 @@ async function loadWeather() {
   const useStoredForecast = !followsLocation;
   forecastRequest = request;
   lastRequest = Date.now();
-  const cached = useStoredForecast ? read('forecast') : null;
-  const canUseCache = () => cached?.cityId === requestedCity.id && cacheIsUsable(cached.data, cached.savedAt, new Date());
   if (!data) {
-    if (canUseCache()) {
-      data = cached.data;
-      status = 'refreshing';
-    } else {
-      status = 'loading';
-    }
+    const cached = useStoredForecast ? readCachedForecast(requestedCity.id, read, new Date()) : null;
+    data = cached?.data ?? null;
+    forecastSavedAt = cached?.savedAt;
+    status = cached ? 'refreshing' : 'loading';
     render();
   }
 
+  let changed = false;
   try {
-    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: useStoredForecast ? undefined : 'no-store' });
+    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: useStoredForecast ? 'no-cache' : 'no-store' });
     if (request.signal.aborted) return;
+    changed = JSON.stringify(data) !== JSON.stringify(forecast);
     data = forecast;
+    forecastSavedAt = Date.now();
     status = 'ready';
-    if (useStoredForecast) save('forecast', { cityId: requestedCity.id, data, savedAt: Date.now() });
+    if (useStoredForecast) save(`forecast.${requestedCity.id}`, { cityId: requestedCity.id, data, savedAt: forecastSavedAt });
   } catch {
     if (request.signal.aborted) return;
-    const useCache = canUseCache();
-    data = useCache ? cached.data : null;
-    status = useCache ? 'cached' : 'error';
+    if (!cacheIsUsable(data, forecastSavedAt, new Date())) data = null;
+    status = data ? 'cached' : 'error';
   }
   render();
+  if (changed && !document.hidden) {
+    for (const node of document.querySelectorAll('#temperature-block, #quick-days, #quick-extra-days, #hourly-figure, #daily-list, .conditions-list, .daylight-times')) {
+      if (node.getClientRects().length) revealLoadedData(node);
+    }
+  }
 }
 
 function updateClock() {
@@ -194,7 +198,7 @@ function applySettings() {
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
   setForecastExpanded(settings.expandedForecast);
-  byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
+  byId('weather-message').hidden = !['cached', 'refreshing'].includes(status) || (saver && !settings.temperature);
   quickForecast.hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
@@ -378,10 +382,8 @@ function renderLocation() {
   const activeMessage = followsLocation && (!saver || settings.city) ? message : '';
   const temperatureBlock = byId('temperature-block');
   const loadingWeather = followsLocation && !data && status === 'loading';
-  const weatherWasLoading = temperatureBlock.hasAttribute('data-location-loading');
   temperatureBlock.toggleAttribute('data-location-loading', loadingWeather);
   byId('current-condition').toggleAttribute('data-loading', loadingWeather && !locating);
-  if (weatherWasLoading && followsLocation && data) revealLoadedData(temperatureBlock);
   const weatherStatus = byId('location-weather-status');
   weatherStatus.classList.toggle('visually-hidden', locating);
   weatherStatus.hidden = !activeMessage;

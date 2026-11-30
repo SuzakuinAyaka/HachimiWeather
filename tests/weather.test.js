@@ -149,6 +149,29 @@ test('时钟和缓存日期使用城市时区，午夜不显示上一日缓存',
   assert.equal(cacheIsUsable(cached, savedAt, midnight), false);
 });
 
+test('每个城市使用自己的近期预报，旧版缓存仍可按城市读取', async () => {
+  const { readCachedForecast } = await import('../src/weather.js');
+  const now = new Date('2026-11-30T02:20:00Z');
+  const forecast = (cityId, temperature, savedAt) => ({
+    cityId, savedAt: Date.parse(savedAt),
+    data: { timezone: 'Asia/Shanghai', current: { time: '2026-11-30T10:00', temperature }, hourly: [], daily: [] },
+  });
+  const cache = new Map([
+    ['forecast.1', forecast(1, 12, '2026-11-30T02:15:00Z')],
+    ['forecast.2', forecast(2, 7, '2026-11-30T02:00:00Z')],
+    ['forecast', forecast(3, 20, '2026-11-30T02:10:00Z')],
+    ['forecast.4', forecast(4, 1, '2026-11-29T23:00:00Z')],
+    ['forecast.5', { ...forecast(5, 1, '2026-11-30T02:00:00Z'), data: { current: { time: 123 } } }],
+  ]);
+  const read = (key) => cache.get(key);
+  assert.equal(readCachedForecast(1, read, now)?.data.current.temperature, 12);
+  assert.equal(readCachedForecast(2, read, now)?.data.current.temperature, 7);
+  assert.equal(readCachedForecast(3, read, now)?.data.current.temperature, 20);
+  assert.equal(readCachedForecast(4, read, now), null);
+  assert.equal(readCachedForecast(5, read, now), null);
+  assert.equal(readCachedForecast(6, read, now), null);
+});
+
 test('白昼进度以日出和日落为边界，夜间或缺少有效时间时不显示', async () => {
   const { daylightProgress } = await import('../src/weather.js');
   const day = { sunrise: '07:00', sunset: '17:00' };

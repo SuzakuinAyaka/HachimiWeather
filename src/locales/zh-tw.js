@@ -18,6 +18,7 @@ export default {
   loadingWeather: '正在取得天氣資料',
   weatherUnavailable: '暫時無法取得天氣資料',
   cachedWeather: '暫時無法更新，正在顯示快取天氣',
+  refreshingWeather: '正在更新，暫顯示快取天氣',
   retry: '重新取得',
   details: '天氣詳情',
   next3: '未來 3 天',

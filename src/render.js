@@ -323,10 +323,9 @@ export function renderForecast({ data, status }) {
   const low = degrees(today?.low);
   byId('today-range-full').textContent = t('range', { high, low });
   byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')} °C`;
-  byId('weather-message').hidden = status !== 'cached';
-  byId('weather-message').textContent = status === 'cached' ? t('cachedWeather') : '';
+  byId('weather-message').textContent = status === 'refreshing' ? t('refreshingWeather') : status === 'cached' ? t('cachedWeather') : '';
   byId('retry-weather').hidden = status !== 'error' && status !== 'cached';
-  byId('detail-update').textContent = current ? t(status === 'cached' ? 'cachedAt' : 'updatedAt', { time: clock(current.time) }) : '';
+  byId('detail-update').textContent = current ? t(['cached', 'refreshing'].includes(status) ? 'cachedAt' : 'updatedAt', { time: clock(current.time) }) : '';
   byId('feels-like').textContent = degrees(current?.feelsLike);
   byId('humidity').textContent = percent(current?.humidity);
   byId('wind').textContent = windValue(current);

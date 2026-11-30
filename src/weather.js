@@ -94,7 +94,18 @@ export function cityTime(now, timezone) {
 
 export function cacheIsUsable(data, savedAt, now) {
   const age = now.getTime() - savedAt;
-  return age >= 0 && age <= 3 * 60 * 60 * 1000 && data?.current?.time?.slice(0, 10) === cityTime(now, data.timezone).date;
+  return Number.isFinite(savedAt) && age >= 0 && age <= 3 * 60 * 60 * 1000 &&
+    typeof data?.current?.time === 'string' && data.current.time.slice(0, 10) === cityTime(now, data.timezone).date;
+}
+
+export function readCachedForecast(cityId, read, now) {
+  for (const key of [`forecast.${cityId}`, 'forecast']) {
+    const entry = read(key);
+    if (entry?.cityId !== cityId) continue;
+    const { data, savedAt } = entry;
+    if (Array.isArray(data?.hourly) && Array.isArray(data.daily) && cacheIsUsable(data, savedAt, now)) return entry;
+  }
+  return null;
 }
 
 export function forecastUrl(city) {
