@@ -61,7 +61,7 @@ export default {
   savedCities: '常用城市',
   location: '定位',
   enableLocation: '启用定位',
-  locationPrivacy: '开启后，浏览器会请求定位权限。坐标会发送给 BigDataCloud 查询地名。选用当前位置时，Open-Meteo 会用坐标提供天气，浏览器会缓存最近一次预报和大致区域。关闭定位时会清除这份缓存。',
+  locationPrivacy: '开启后浏览器会请求定位权限，坐标仅用于查询地名和提供天气；关闭定位时会清除相关缓存。',
   currentLocation: '当前位置',
   lastLocation: '上次定位',
   locating: '正在定位…',

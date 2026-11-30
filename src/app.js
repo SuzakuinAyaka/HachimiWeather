@@ -382,14 +382,17 @@ function renderLocation() {
   const locationPending = followsLocation && locating;
   hero.toggleAttribute('data-location-pending', locationPending);
   byId('saver-location-pin').toggleAttribute('hidden', !locationPending);
-  byId('location-entry').hidden = !settings.location;
+  byId('location-detail').inert = !settings.location;
   const name = locationCity?.name ? cityForDisplay(locationCity).name : '';
+  // 定位与查询城市名进行中，城市名位置直接显示占位提示；失败等原因仍走状态行。
+  const placeholder = locating ? message : '';
   const nameNode = byId('location-name');
-  if (nameNode.textContent !== name) {
-    nameNode.textContent = name;
+  if (nameNode.textContent !== (name || placeholder)) {
+    nameNode.textContent = name || placeholder;
     if (name && cityDialog.open) revealLoadedData(nameNode);
   }
-  locationOption.disabled = !locationCity;
+  nameNode.toggleAttribute('data-loading', Boolean(placeholder));
+  locationOption.toggleAttribute('data-loading', locating);
   if (followsLocation) locationOption.setAttribute('aria-current', 'true');
   else locationOption.removeAttribute('aria-current');
   byId('location-choice-active').hidden = !followsLocation;
@@ -404,8 +407,7 @@ function renderLocation() {
   weatherStatus.hidden = !activeMessage;
   for (const [node, text] of [
     [weatherStatus, activeMessage],
-    [byId('location-city-status'), message],
-    [byId('location-settings-status'), message],
+    [byId('location-city-status'), locating ? '' : message],
   ]) {
     if (node.textContent !== text) node.textContent = text;
     node.toggleAttribute('data-loading', node !== weatherStatus && Boolean(text) && locating);
@@ -824,11 +826,14 @@ searchPanel.addEventListener('transitionend', (event) => {
   }
 });
 locationOption.addEventListener('click', () => {
-  if (!locationCity) return;
   const previous = weatherCity();
-  followsLocation = true;
-  saveCities();
-  changeWeatherTarget(previous);
+  if (!followsLocation) {
+    followsLocation = true;
+    saveCities();
+  }
+  // 尚无定位结果时，选择定位城市即触发一次检测，成功后自动加载对应天气。
+  if (locationCity) changeWeatherTarget(previous);
+  else void refreshLocation();
   renderLocation();
   cityDialog.close();
 });

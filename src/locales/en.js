@@ -61,7 +61,7 @@ export default {
   savedCities: 'Saved cities',
   location: 'Location',
   enableLocation: 'Enable location',
-  locationPrivacy: 'Your browser will ask for location permission. Coordinates go to BigDataCloud for the place name. When you use your current location, Open-Meteo uses the coordinates for weather, and your browser caches the latest forecast and approximate area. Turning off location clears that cache.',
+  locationPrivacy: 'When enabled, the browser asks for location permission. Coordinates are only used to look up the place name and fetch weather; turning it off clears the cached data.',
   currentLocation: 'Current location',
   lastLocation: 'Last known location',
   locating: 'Finding your location…',
