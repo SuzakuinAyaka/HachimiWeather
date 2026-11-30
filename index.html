@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#203e3b">
-  <meta name="description" content="随天气变化的山水屏保，以及你所在城市的逐小时和七天预报。">
+  <meta name="description" content="随天气变化的风景屏保，以及你所在城市的逐小时和七天预报。">
   <title>Hachimi Weather · 天气</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/scenes.css">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
@@ -21,6 +23,7 @@
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 12h3m4 0h9M4 17h10m4 0h2M11 5v4m-4 1v4m7 1v4"/></symbol>
+    <symbol id="i-background" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9" r="1.5"/><path d="m3 16 5-5 5 5 2.5-2.5 5.5 4"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
@@ -53,6 +56,14 @@
           <linearGradient id="near" x2=".8" y2="1" gradientUnits="objectBoundingBox">
             <stop stop-color="var(--ridge-near)"/><stop offset="1" stop-color="var(--shore)"/>
           </linearGradient>
+          <linearGradient id="tokyo-steel" x1="0" x2="0" y1="385" y2="756" gradientUnits="userSpaceOnUse">
+            <stop offset=".12" stop-color="var(--tokyo-orange)"/><stop offset=".12" stop-color="var(--tower-white)"/>
+            <stop offset=".2" stop-color="var(--tower-white)"/><stop offset=".2" stop-color="var(--tokyo-orange)"/>
+            <stop offset=".35" stop-color="var(--tokyo-orange)"/><stop offset=".35" stop-color="var(--tower-white)"/>
+            <stop offset=".43" stop-color="var(--tower-white)"/><stop offset=".43" stop-color="var(--tokyo-orange)"/>
+            <stop offset=".62" stop-color="var(--tokyo-orange)"/><stop offset=".62" stop-color="var(--tower-white)"/>
+            <stop offset=".74" stop-color="var(--tower-white)"/><stop offset=".74" stop-color="var(--tokyo-orange)"/>
+          </linearGradient>
           <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h.7m4 4h.6m-3 2h.4" stroke="#fff" stroke-opacity=".19"/></pattern>
           <pattern id="snowfall" width="230" height="190" patternUnits="userSpaceOnUse" fill="#fff">
             <circle cx="16" cy="37" r="2" opacity=".72"/><circle cx="61" cy="122" r="3" opacity=".48"/><circle cx="105" cy="52" r="1.5" opacity=".87"/>
@@ -66,29 +77,195 @@
           <path d="M150 241h2m85-79h2m110 138h2m44-210h2m121 105h2m77-58h2m95 64h2m20 123h2m89-194h2m83 80h2m117-97h2m115 122h2m203-82h2m59 139h2m35-205h2" stroke="currentColor" color="#c4d7d4" stroke-width="2" stroke-linecap="round"/>
           <circle cx="295" cy="226" r="2"/><circle cx="594" cy="253" r="2.4"/><circle cx="853" cy="254" r="2"/><circle cx="1284" cy="206" r="2.6"/><circle cx="1452" cy="216" r="1.8"/>
         </g>
-        <g class="scene-sun"><circle cx="1076" cy="337" r="292" fill="url(#halo)"/><circle cx="1076" cy="337" r="111" fill="#fff0c2"/><circle cx="1076" cy="337" r="113.5" fill="none" stroke="#fff5d7" stroke-opacity=".33"/></g>
-        <g class="scene-moon"><circle cx="1076" cy="326" r="176" fill="url(#halo)" opacity=".34"/><path fill="#edf4dc" d="M1120 374a63 63 0 0 1-83-89 62 62 0 1 0 83 89Z"/></g>
+        <g class="scene-sun"><circle cx="1076" cy="337" r="292" fill="url(#halo)"/><circle cx="1076" cy="337" r="111" fill="var(--scene-sunlight)"/><circle cx="1076" cy="337" r="113.5" fill="none" stroke="var(--scene-sunlight)" stroke-opacity=".33"/></g>
+        <g class="scene-moon"><circle cx="1076" cy="326" r="176" fill="url(#halo)" opacity=".34"/><path fill="var(--scene-moonlight)" d="M1120 374a63 63 0 0 1-83-89 62 62 0 1 0 83 89Z"/></g>
         <g fill="var(--cloud)" class="scene-cloud motion">
           <path opacity=".49" d="M-80 271c104 8 151-26 235-28 60-1 90 13 151 12 58 0 88-13 138-8 33 3 54 16 107 18-77 17-143 14-232 13-133-1-235 16-399 9Z"/>
           <path opacity=".3" d="M63 358c92-11 175-43 283-43 76 0 128 24 191 20 35-2 81-8 116-2-62 17-156 18-259 15-114-4-193 15-331 10Z"/>
           <path opacity=".64" d="M847 406c93-11 174-37 239-34 61 3 98 14 160 11 88-4 156-29 258-29 53 0 101 8 140 11v45c-139-13-272 7-403 6-149-1-265 11-394-10Z"/>
           <path opacity=".28" d="M1264 237c49-8 88-26 139-28 68-2 148 17 233 15l-3 22c-158-1-227 4-369-9Z"/>
         </g>
-        <path fill="var(--ridge-far)" d="M0 609 96 549l84-13 98-50 62 9 56-30 48 13 54 48 61-22 79 20 89 65 90-28 88-53 70 12 72-51 52 35 56-17 76 53 57 20 85-47 63 9 64-28 100 37v264H0Z"/>
-        <path fill="var(--ridge-high)" opacity=".56" d="m180 536 98-50 62 9 56-30 48 13 54 48-62-24-38-9-69 25-45-10Zm725-28 70 12 72-51 52 35 56-17 76 53-79-33-54 15-42-30-77 55Zm383 52 85-47 63 9 64-28 100 37-91-17-71 26-71-3Z"/>
-        <path fill="var(--ridge-mid)" d="M0 470 77 508l62 10 54 44 85-8 38 34 52-16 106 57 54 6 62-23 68 26 71 4 34 21 77 6 74-25 48-29 63 2 89-55 55 8 81-52 61-4 69-57 41 10 66-45 113-22v346H0Z"/>
-        <path fill="var(--ridge-high)" opacity=".36" d="m0 470 77 38 62 10 54 44-62-22-67-6L0 501Zm1043 148 89-55 55 8 81-52 61-4 69-57 41 10 66-45 95-18v28l-83 20-75 42-37-14-76 61-57 2-68 45-65-9Z"/>
-        <path fill="var(--ridge-low)" d="M0 552c97 60 155 47 224 69 73 24 160 18 247 55 50 22 121 20 187 37 71 18 128 16 185 18 101 2 177-20 268-45 142-40 194-84 303-75 62 5 110-25 186-33v231H0Z"/>
-        <path fill="url(#lake)" d="M0 774c274-4 574-39 800-43 258-4 519 41 800 30v239H0Z"/>
-        <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round">
-          <path opacity=".5" d="M666 759q164-15 326 0m-452 23q130-7 212-5m48 10q114-5 230 3m-402 25q238-11 531 6m-342 16q131-5 256 3m-392 40q254-13 452 7m-322 35q194-9 301 1"/>
-          <path opacity=".23" stroke-width="2" d="M583 771h73m228-2h73m-227 28 103-2m165 10h83m-531 27 158-4m268 31 127 5m-492 39 127-1m256 43 163 9"/>
+        <g class="scene-landscape scene-lake">
+          <path fill="var(--ridge-far)" d="M0 609 96 549l84-13 98-50 62 9 56-30 48 13 54 48 61-22 79 20 89 65 90-28 88-53 70 12 72-51 52 35 56-17 76 53 57 20 85-47 63 9 64-28 100 37v264H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".56" d="m180 536 98-50 62 9 56-30 48 13 54 48-62-24-38-9-69 25-45-10Zm725-28 70 12 72-51 52 35 56-17 76 53-79-33-54 15-42-30-77 55Zm383 52 85-47 63 9 64-28 100 37-91-17-71 26-71-3Z"/>
+          <path fill="var(--ridge-mid)" d="M0 470 77 508l62 10 54 44 85-8 38 34 52-16 106 57 54 6 62-23 68 26 71 4 34 21 77 6 74-25 48-29 63 2 89-55 55 8 81-52 61-4 69-57 41 10 66-45 113-22v346H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".36" d="m0 470 77 38 62 10 54 44-62-22-67-6L0 501Zm1043 148 89-55 55 8 81-52 61-4 69-57 41 10 66-45 95-18v28l-83 20-75 42-37-14-76 61-57 2-68 45-65-9Z"/>
+          <path fill="var(--ridge-low)" d="M0 552c97 60 155 47 224 69 73 24 160 18 247 55 50 22 121 20 187 37 71 18 128 16 185 18 101 2 177-20 268-45 142-40 194-84 303-75 62 5 110-25 186-33v231H0Z"/>
+          <path fill="url(#lake)" d="M0 774c274-4 574-39 800-43 258-4 519 41 800 30v239H0Z"/>
+          <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round">
+            <path opacity=".5" d="M666 759q164-15 326 0m-452 23q130-7 212-5m48 10q114-5 230 3m-402 25q238-11 531 6m-342 16q131-5 256 3m-392 40q254-13 452 7m-322 35q194-9 301 1"/>
+            <path opacity=".23" stroke-width="2" d="M583 771h73m228-2h73m-227 28 103-2m165 10h83m-531 27 158-4m268 31 127 5m-492 39 127-1m256 43 163 9"/>
+          </g>
+          <path fill="url(#near)" d="M0 610c108 38 177 35 270 84 55 29 111 44 165 61 58 19 87 56 153 75-43 16-75 36-84 74-9 37 35 70 102 96H0Zm1600 0c-112 29-177 83-265 101-92 19-178 71-230 119 91 34 131 84 120 170h375Z"/>
+          <path fill="var(--shore)" d="M0 781c92-4 147 35 229 41 90 6 101 30 166 60 50 24 81 51 148 118H0Zm1600 9c-79 13-126 37-193 54-80 21-113 47-174 55-58 8-105 49-144 101h511Z"/>
+          <g fill="var(--shore)" opacity=".93">
+            <use href="#fir" transform="translate(56 688) scale(2.1)"/><use href="#fir" transform="translate(91 725) scale(1.45)"/><use href="#fir" transform="translate(27 715) scale(1.7)"/><use href="#fir" transform="translate(120 754) scale(1.02)"/><use href="#fir" transform="translate(167 767) scale(1.13)"/><use href="#fir" transform="translate(191 790) scale(.79)"/><use href="#fir" transform="translate(223 780) scale(.93)"/>
+            <use href="#fir" transform="translate(1554 701) scale(2.28)"/><use href="#fir" transform="translate(1508 750) scale(1.44)"/><use href="#fir" transform="translate(1472 782) scale(1.45)"/><use href="#fir" transform="translate(1436 791) scale(1.19)"/><use href="#fir" transform="translate(1387 820) scale(1.08)"/><use href="#fir" transform="translate(1349 840) scale(.84)"/>
+          </g>
         </g>
-        <path fill="url(#near)" d="M0 610c108 38 177 35 270 84 55 29 111 44 165 61 58 19 87 56 153 75-43 16-75 36-84 74-9 37 35 70 102 96H0Zm1600 0c-112 29-177 83-265 101-92 19-178 71-230 119 91 34 131 84 120 170h375Z"/>
-        <path fill="var(--shore)" d="M0 781c92-4 147 35 229 41 90 6 101 30 166 60 50 24 81 51 148 118H0Zm1600 9c-79 13-126 37-193 54-80 21-113 47-174 55-58 8-105 49-144 101h511Z"/>
-        <g fill="var(--shore)" opacity=".93">
-          <use href="#fir" transform="translate(56 688) scale(2.1)"/><use href="#fir" transform="translate(91 725) scale(1.45)"/><use href="#fir" transform="translate(27 715) scale(1.7)"/><use href="#fir" transform="translate(120 754) scale(1.02)"/><use href="#fir" transform="translate(167 767) scale(1.13)"/><use href="#fir" transform="translate(191 790) scale(.79)"/><use href="#fir" transform="translate(223 780) scale(.93)"/>
-          <use href="#fir" transform="translate(1554 701) scale(2.28)"/><use href="#fir" transform="translate(1508 750) scale(1.44)"/><use href="#fir" transform="translate(1472 782) scale(1.45)"/><use href="#fir" transform="translate(1436 791) scale(1.19)"/><use href="#fir" transform="translate(1387 820) scale(1.08)"/><use href="#fir" transform="translate(1349 840) scale(.84)"/>
+        <g class="scene-landscape scene-coast">
+          <path fill="url(#lake)" d="M0 557Q800 550 1600 557v443H0Z"/>
+          <path fill="var(--water-light)" opacity=".42" d="M0 557q800-7 1600 0v2H0Z"/>
+          <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round">
+            <path opacity=".54" d="M530 624q350-18 699-1m-416 34q225-14 560-5m-731 59q294-29 676-16m-420 51q310-23 685-4m-569 45q318-17 554-4"/>
+            <path opacity=".32" stroke-width="2" d="M996 594h56m87 0h111m-432 46 101-4m128 38 181-4m-453 59 104-7m329 69 276-3"/>
+          </g>
+          <path fill="var(--ridge-mid)" d="M0 517Q183 531 309 582t257 48l-20 31q-93 36-246 29L0 708Z"/>
+          <path fill="var(--ridge-low)" d="M0 553q198 15 325 68l169 33-71 42L0 752Z"/>
+          <path fill="url(#near)" d="M0 604q202 30 352 108t325 60q-88 53-109 100t44 128H0Z"/>
+          <path fill="var(--shore)" d="M0 698q151 21 277 94t179 208H0Zm1600 147q-142 42-206 155h206Z"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".61" stroke-width="2" d="M350 712q151 82 327 60-84 51-106 95t32 130m-183-274q130 43 282 37-89 60-111 111"/>
+          <path fill="var(--ridge-near)" d="m1238 727 30-17 21 4 28 14Zm133 41 17-13 30-3 25 17Z"/>
+        </g>
+        <g class="scene-landscape scene-canyon">
+          <path fill="var(--ridge-far)" d="M0 542 185 528l32-35 110 2 28 26 96 11 53-17 91 7 36 43 158 31 108-18 52-51 88-1 38 36 124 5 75-18 66-61 262-13 98 13v512H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 508h162l35 13 23 49 55 12 15 44 98 43 128 18 115 82v231H0Zm1600-15-224 15-54 25-18 57-88 26-61 74-154 53-198 74v183h797Z"/>
+          <path fill="var(--ridge-high)" opacity=".52" d="m0 521 165 5 34 10 16 32 55 17-68-10-23-26-179-9Zm1600-14-215 12-56 23-21 49-95 30-25 29 20-43 87-29 20-49 64-28 221-11Z"/>
+          <path fill="var(--ridge-low)" d="M0 601 207 614l65 24 66 62 97 12 87 58 203 25 37 205H0Zm1600-15-164 17-46 31-20 49-115 21-107 53-170 13-155 64 12 166h765Z"/>
+          <path fill="url(#near)" d="M0 679l165 14 73 37 94 11 76 67 177 23 150 53 26 116H0Zm1600 20-212 25-55 57-115 21-117 49-169 11-141 64-25 74h834Z"/>
+          <path fill="var(--water-light)" opacity=".48" d="M833 775q-161 22-120 49c28 20 138 18 137 41-2 22-165 34-181 63-15 26 26 49 64 72h111c-67-26-110-49-97-68 13-22 141-43 142-66 2-29-124-30-153-48q-29-18 97-43Z"/>
+          <path fill="none" stroke="var(--ridge-high)" stroke-width="2" opacity=".47" d="m0 625 210 13 53 21 47 46 123 27m-433-22 162 14 77 40 97 10 64 57m1200-214-148 20-42 26-21 47-139 30-95 45m445-56-199 22-53 55-126 27"/>
+        </g>
+        <g class="scene-landscape scene-alpine">
+          <path fill="var(--ridge-far)" d="m0 655 156-96 108 37 147-143 63 44 114-71 130 167 73-39 91 69 142-117 97 62 77-82 93 87 106-77 203 111v393H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 603 147 512l82 44 106-48 121 108L726 438l104 87 115-100 170 203 95-47 97 76 149-104 144 56v391H0Z"/>
+          <path fill="var(--ridge-high)" d="m456 616 270-178 104 87 115-100 170 203-117-90-54-70-51 67-33 15 39 41-72-35-103-80-48 56-87 31-73 59Zm-403-45 94-59 82 44 106-48 65 58-67-30-52 30-43 15-89-41Z"/>
+          <path fill="var(--ridge-low)" d="M0 654q139-18 309 40l222 21 123 47 163 3 150-40 153 6 126-63 354-27v359H0Z"/>
+          <path fill="url(#lake)" d="M0 800q402-33 742-43 375-20 858 33v210H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".42" d="M563 788q179-30 391-22l-77 18 98 3-177 10 63 10-199 28 64-33Z"/>
+          <path fill="url(#near)" d="M0 714q146-10 288 55t302 82q-122 42-173 149H0Zm1600-20q-151 15-273 78t-313 70q177 59 214 158h372Z"/>
+          <path fill="var(--ridge-high)" opacity=".48" d="M0 714q146-10 288 55t302 82l-49 15-111-13-28-21-158-38-97-47-147-10Zm1600-20q-151 15-273 78t-313 70l53 18 160-24 34-25 83-19 102-50 154-22Z"/>
+        </g>
+        <g class="scene-landscape scene-chinese">
+          <path fill="var(--ridge-far)" d="M0 590q225-151 423-28 116-155 281 29 133-148 269-26 171-141 329 8 158-113 298-14v441H0Z"/>
+          <path fill="url(#lake)" d="M0 710q713-29 1600 0v290H0Z"/>
+          <path fill="var(--ridge-low)" d="M0 672q194-101 357-27l324 81q-360 23-681 156Zm1600-50q-248-65-415 51l-247 75q361-24 662 106Z"/>
+          <path fill="var(--ridge-high)" opacity=".78" d="M661 635h197v103H661zm28-83h144v111H689zm26-71h94v92h-94z"/>
+          <path fill="var(--shore)" d="M624 648q80-33 140-81 56 47 137 64l-16 14-219 6Zm29-77q62-24 110-64 44 40 111 48l-17 15-175 6Zm25-70q45-16 84-57 36 40 90 47l-15 13-136 4ZM651 729h221v17H651z"/>
+          <path fill="none" stroke="var(--ridge-low)" stroke-width="9" d="M691 649v78m45-78v78m50-78v78m43-78v78m-114-151v41m49-44v23m49-24v48m-51-113v39"/>
+          <path fill="var(--shore)" d="M465 790q91-32 174-25 98-28 216-10 137-40 234-12l119 60-195 39-197-28-197 35Z"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".55" d="M690 855q182-23 424 8m-343 32q222-17 368 5m-541 29q184-20 339-7"/>
+          <path fill="var(--shore)" d="M0 802q252-61 462 69l136 129H0Zm1600-95q-227 50-385 177l-88 116h473Z"/>
+        </g>
+        <g class="scene-landscape scene-japanese">
+          <path fill="var(--ridge-far)" d="M0 641Q291 603 557 534l173-137q24 8 57-2l165 149q143 76 330 92l318-30v394H0Z"/>
+          <path fill="var(--ridge-high)" d="m628 478 102-81q24 8 57-2l89 80-72-18-31-19-37 20-28-11Z"/>
+          <path fill="var(--ridge-mid)" d="M0 681q147-46 344-8l195-14 113 41 204-24q96-58 215-13l177 17 352-43v363H0Z"/>
+          <path fill="url(#lake)" d="M0 768q335-46 530-28 332 23 668-15 212-22 402 54v221H0Z"/>
+          <path fill="var(--ridge-low)" d="M505 743q230-37 460 7l-68 27-269-7Z"/>
+          <g fill="none" stroke="var(--shore)" stroke-linecap="round">
+            <path stroke-width="15" d="m662 648-22 105m158-104 21 104"/>
+            <path stroke-width="10" d="M630 681h201m-104-39v39"/>
+            <path stroke-width="12" d="M595 622q135 37 266-2m-244 24q112 12 222-2"/>
+          </g>
+          <path fill="none" stroke="var(--water-light)" opacity=".43" d="M495 805q226-13 418 0m-294 40 315-7m-196 42 340-10"/>
+          <path fill="var(--shore)" d="M0 822q266-103 498 25l98 153H0Zm1600-69q-227 58-368 173l-39 74h407Z"/>
+          <path fill="none" stroke="var(--ridge-near)" stroke-width="11" d="M1339 964q6-197-26-287m17 142q-73-42-114-138m107 52q105-78 145-159"/>
+          <path fill="var(--ridge-high)" opacity=".86" d="M1243 682q-123-3-148-52 68-42 141 13 26-101 111-91 73 21 34 65 51-65 135-63 79 36-5 75-91 39-220 44Z"/>
+        </g>
+        <g class="scene-landscape scene-london">
+          <path fill="var(--ridge-far)" d="M0 643h104v-33h77v44h98v-54h88v37h129v-52h95v24h140v45h133v-40h121v20h127v-53h108v31h106v-36h112v31h162v393H0Z"/>
+          <path fill="url(#lake)" d="M0 777q768-29 1600-6v229H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 653h148v-20l73-49 75 49v32h82v-23l64-43 63 43v23h91v-32h115v-15l47-27 44 27v22h76v-31h124v20h109v-19l81-51 81 51v31h147v-30h180v189H0Z"/>
+          <path fill="var(--shore)" d="M850 759V501h20v-37l27-50 26 50v37h20v258h98v-95h28v95h188v24H534v-24h53v-93h27v93Z"/>
+          <path fill="var(--ridge-low)" d="M861 528h70v203h-70z"/>
+          <circle fill="var(--ridge-high)" cx="897" cy="555" r="22"/>
+          <path fill="none" stroke="var(--shore)" stroke-width="3" stroke-linecap="round" d="M897 541v14l10 6"/>
+          <path fill="none" stroke="var(--ridge-high)" stroke-width="5" opacity=".7" d="M873 601v24m24-24v24m24-24v24m-48 16v24m24-24v24m24-24v24M173 671v21m70-21v21m57 0v-18m125 6v23m51-23v23m710-32v24m54-24v24"/>
+          <path fill="var(--shore)" d="M0 793q140-6 299 36t301 27l67 21q-182-12-353 38L123 1000H0Z"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".61" d="M707 820q246-19 483-2m-384 36q230-24 500-19m-247 62 386-18"/>
+        </g>
+        <g class="scene-landscape scene-manhattan">
+          <path fill="var(--ridge-far)" d="M0 628h187v-46h59v42h94v-79h79v93h117v-52h125v51h114v-72h81v32h89v-56h84v91h113v-53h73v59h85v-91h93v67h97v-31h110v417H0Z"/>
+          <path fill="url(#lake)" d="M0 789q734-22 1600-3v214H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 673h118v-68h59v-20h69v124h82V590h96v76h68v-88h66v-48h85v48h24v97h72v-84h111v93h101V551h65v-22h52v22h29v137h88V584h109v93h81v-55h92v69h33v114H0Z"/>
+          <path fill="var(--shore)" d="M0 779h284v-61h101v56h142v-76h98v79h92V541h17v-41h19v-22h19v-58h5v58h20v22h18v41h24v238h116v-74h65v74h83v-98h33v-14h61v16h41v96h86v-71h80v71h196v30H0Z"/>
+          <path fill="none" stroke="var(--ridge-high)" stroke-width="4" opacity=".58" d="M358 613h47m-47 16h47m-47 16h47m164-85h68m-68 19h68m-68 19h68m-68 19h68m98-63h98m-98 16h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m-98 17h98m148-124h102m-102 18h102m-102 18h102m-102 18h102m126 93h84m-84 18h84m-84 18h84"/>
+          <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="7" stroke-dasharray="4 9 9 15" opacity=".8" d="M194 619h44m-44 16h44m-44 16h44m510-79h62m-62 18h62m-62 55h62m-62 54h62m-62 18h62m-62 18h62m160-137h98m-98 36h98m131 71h71m-71 18h71"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".49" d="M559 848q181-7 405-14m-283 37q112-9 270-10m201 26 213-9m-959 46 365-24m97 53 296-14"/>
+          <path fill="var(--shore)" d="M0 881q208-39 347 13l211 106H0Zm1600-17q-175 34-255 136h255Z"/>
+        </g>
+        <g class="scene-landscape scene-shanghai">
+          <path fill="var(--ridge-far)" d="M0 647h114v-36h88v24h82v-63h72v47h102v-44h78v76h171v-38h62v24h124v-52h105v47h116v-46h93v47h120v-32h106v43h167v356H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 668h88v-38h94v38h98v-62h105v68h68v-35h120v57h104v-77h71v73h57V532h12v-23h55v23h14v160h32l18-213 27-42 18 24 20 241h57v-86h102v73h78v-56h78v40h103v-32h81v359H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".78" d="m936 479 27-42 18 24 20 241h-13l-20-210-16-23-15 20Z"/>
+          <path fill="var(--shore)" d="M0 751h549l41-22h327l42 19h641v25H0Z"/>
+          <path fill="url(#lake)" d="M0 772q800-8 1600 0v228H0Z"/>
+          <g transform="translate(34 0)">
+            <path fill="var(--tower-frame)" d="M605 750h104v12H605zM632 604h14l-55 144h-16Zm34 0h13l62 144h-17ZM639 492h12v256h-12zM662 492h11v256h-11zM649 450h14l5 66h-24Z"/>
+            <path fill="none" stroke="var(--tower-frame)" stroke-width="4" d="M656 365v123"/>
+            <path fill="none" stroke="var(--pearl-rose)" stroke-width="5" d="M656 373v26m0 19v21m0 17v18"/>
+            <g fill="var(--pearl-rose)">
+              <ellipse cx="656" cy="486" rx="12" ry="10"/>
+              <ellipse cx="656" cy="542" rx="32" ry="29"/>
+              <ellipse cx="656" cy="661" rx="44" ry="39"/>
+            </g>
+            <path fill="var(--pearl-band)" d="M624 540h64v6h-64zm-12 117h88v7h-88z"/>
+          </g>
+          <path fill="none" class="scene-lights" stroke="var(--water-light)" opacity=".78" stroke-width="4" stroke-dasharray="3 9" d="M308 623h58m-58 18h58m484-82h38m-38 17h38m-38 19h38m-38 18h38m306 32h71m-71 17h71"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".53" d="M404 845q361-14 700-14m-627 50 372-8m-59 46 406-12"/>
+        </g>
+        <g class="scene-landscape scene-tokyo">
+          <path fill="var(--ridge-far)" d="M0 652h93v-62h102v37h103v-48h106v43h65v-61h77v78h218v-72h115v71h124v-41h122v36h82v-48h122v36h77v-54h113v64h81v369H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 690h145v-73h80v55h76v-37h113v63h51v-46h98v45h84v-35h70v38h107v-56h91v57h96v-73h124v59h60v-50h105v61h99v-76h83v73h118v305H0Z"/>
+          <path fill="var(--ridge-low)" d="M0 747h319v-38h116v39h89v-36h116v46h103v-35h132v34h103v-29h146v24h74v-41h115v37h287v252H0Z"/>
+          <path fill="var(--tower-frame)" d="M624 747h292v29H624zM641 736h257v15H641z"/>
+          <path fill="none" stroke="url(#tokyo-steel)" stroke-width="10" stroke-linejoin="round" d="M639 746q53-63 81-142t45-181v-34h13v34q18 103 48 181t77 142"/>
+          <path fill="none" stroke="url(#tokyo-steel)" stroke-width="5" stroke-linejoin="round" d="M757 476h29m-40 44h51m-67 52h84m-104 57h126m-155 56h185M758 477l39 43-67 52 106 57-156 56 212 46M786 477l-40 43 68 52-104 57 155 56-215 46"/>
+          <path fill="var(--tower-white)" d="M750 469h43l-3 13h-37Zm-33 98h110l-7 21h-96Z"/>
+          <path fill="none" stroke="var(--tower-frame)" stroke-width="5" d="M725 575h94"/>
+          <path fill="none" stroke="var(--tower-white)" stroke-width="3" d="M771 346v44"/>
+          <path fill="none" stroke="var(--tokyo-orange)" stroke-width="4" d="M771 349v9m0 12v10"/>
+          <path fill="none" stroke="var(--water-light)" class="scene-lights" stroke-width="4" stroke-dasharray="7 12" opacity=".8" d="M160 641h52m-52 18h52m812-9h77m-77 18h77m206 48h71m-71 19h71"/>
+          <path fill="url(#near)" d="M0 784h308v-24h80v31h173l169 61 155 16 173-67h89v-31h164v34h289v196H0Z"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".44" stroke-width="2" d="M644 1000q97-96 227-132m57 0q96 43 158 132m-345-83h221m-290 49h350"/>
+        </g>
+        <g class="scene-landscape scene-paris">
+          <path fill="var(--ridge-far)" d="M0 632q337-138 627-10 388-112 973-6v384H0Z"/>
+          <path fill="var(--ridge-mid)" d="M0 706h81v-37l35-38h69l40 40v39h54v-29l27-31h71l35 31v34h74v-49l25-28h101l33 28v52h337v-30h63v-34l46-45h76l42 45v47h92v-40l31-35h82l29 34v45h177v280H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".6" d="M93 672h111v6H93zm202 11h99v6h-99zm203-18h130v5H498zm548 8h115v5h-115zm223-4h101v5h-101z"/>
+          <path fill="var(--shore)" d="M799 362h5v49h11q15 159 39 224 17 54 66 115h-43q-21-43-75-43t-75 43h-44q49-64 67-115 22-62 39-224h10Zm-19 205-10 52 64 1-8-53Z" fill-rule="evenodd"/>
+          <path fill="none" stroke="var(--ridge-high)" stroke-width="5" opacity=".78" d="M763 630h76m-89 34h102m-78-85 57 40m-1-40-58 41m-21 49 74 36m32-37-76 38"/>
+          <path fill="url(#lake)" d="M0 776q800-23 1600-3v227H0Z"/>
+          <path fill="var(--shore)" d="M0 772q165-33 419-26l268 71-285-27Q166 795 0 878Zm1600-9q-162-22-345 4l-197 74 233-28q192-8 309 37Z"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".52" d="M663 860q218-18 432-6m-504 43q246-9 427-9m-326 45 407-17"/>
+        </g>
+        <g class="scene-landscape scene-sydney">
+          <path fill="var(--ridge-far)" d="M0 654q222-116 460-56 197 46 388 15 369-111 752-25v412H0Z"/>
+          <path fill="url(#lake)" d="M0 685q766-32 1600-10v325H0Z"/>
+          <path fill="none" stroke="var(--ridge-mid)" stroke-width="12" d="M40 655Q219 425 434 650m-432 2 461-10m-363-63v72m55-116v114m58-132v132m62-122v122m59-89v88m59-51v51"/>
+          <path fill="var(--shore)" d="m449 754 112-62 409-1 123 49-168 54-468 15Z"/>
+          <path fill="var(--ridge-high)" d="M527 735q57-90 174-168-5 96-91 171Zm98 3q68-156 232-227-12 141-135 225Zm110 0q89-107 198-138-25 101-100 142Zm112 4q61-75 128-88-18 67-52 90Z"/>
+          <path fill="none" stroke="var(--ridge-mid)" stroke-width="2" opacity=".6" d="M559 733q66-99 143-166M647 736q112-167 210-225M673 736q122-170 184-225M759 737q83-93 174-137m-55 140q48-57 97-86"/>
+          <path fill="none" stroke="var(--water-light)" opacity=".62" d="M457 847q290-13 620-10m-489 45q269-23 509-10m-663 78q476-34 790-12"/>
+        </g>
+        <g class="scene-landscape scene-volcano">
+          <path fill="var(--ridge-far)" d="M0 607q138-14 275-76l177 62 127-64 156 112 196-116 153 53 123-47 191 45 202-65v489H0Z"/>
+          <path fill="var(--ridge-mid)" d="M135 771q200-45 383-178l170-109 71-88 75 20 45-23 78 78 226 142 222 158v229H135Z"/>
+          <path fill="var(--ridge-low)" d="M175 802q181-45 339-141l165-83 97-135 36 40 37-33 58 42 92 133 109 51 224 109v215H175Z"/>
+          <path fill="var(--shore)" d="M0 747q202-52 365-26l130 38 141-17 181 40 108-21 233 30 442-46v255H0Z"/>
+          <path fill="var(--volcano-ember)" d="m759 396 75 20 45-23-31 42-56-8-21 33 6-37Z"/>
+          <path fill="var(--volcano-ember)" d="m827 427 23 4-34 73 50 69-20 73 35 47-24 58 22 35-47 24 10-54-30-57 16-59-38-69 20-72Z"/>
+          <path fill="var(--ridge-near)" d="M0 886q245-65 500-34l100 53-58 95H0Zm1600-16q-195-8-386 32l-110 98h496Z"/>
+          <path fill="var(--cloud)" opacity=".51" d="M773 386q-37-27-24-53 4-21-58-41-34-11-82-68 93 44 147 47 75 4 93 55 13 30-5 68Z"/>
+        </g>
+        <g class="scene-landscape scene-desert">
+          <path fill="var(--ridge-far)" d="M0 613q304-72 500-54 291 27 478 1 253-35 622 31v409H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".8" d="M0 677q357-135 561-76 149 43 304 36l185 13q-275 72-469 54L0 790Z"/>
+          <path fill="var(--ridge-mid)" d="M0 741q270-85 506-64 182 16 398-39 348-89 696 91v271H0Z"/>
+          <path fill="var(--ridge-high)" opacity=".55" d="M505 677q182 16 399-39 348-89 696 91-266-109-503-52-367 89-592 0Z"/>
+          <path fill="var(--ridge-low)" d="M0 810q267-134 509-83 280 59 451 34 312-47 640 49v190H0Z"/>
+          <path fill="none" stroke="var(--ridge-high)" opacity=".43" stroke-width="2" d="M-30 819q311-128 559-59 222 62 387 45m-875 41q242-85 401-63m439 42q268-44 556-6"/>
+          <path fill="var(--shore)" d="M0 903q322-113 546-30 362 133 661-45 156-93 393-18v190H0Z"/>
+        </g>
+        <g class="scene-landscape scene-egypt">
+          <path fill="var(--ridge-far)" d="M0 660q274-88 508-60 188 24 467-25 328-58 625 44v381H0Z"/>
+          <path fill="var(--ridge-high)" d="m456 722 168-184 195 184Zm175 5 176-259 244 259Zm277 4 149-188 175 188Z"/>
+          <path fill="var(--ridge-mid)" d="m624 538 195 184H575Zm183-70 244 259H738Zm250 75 175 188h-240Z"/>
+          <path fill="none" stroke="var(--ridge-high)" opacity=".45" stroke-width="2" d="M793 533h74m-90 39h128m-138 38h176m104-7h57m-70 39h108"/>
+          <path fill="var(--ridge-low)" d="M0 765q219-54 475-37 240 15 366-11 322-23 759 58v225H0Z"/>
+          <path fill="var(--ridge-near)" d="M0 843q228-79 407-42 280 57 433 30 301-52 760 9v160H0Z"/>
+          <path fill="var(--shore)" d="M0 898q189-63 431-21 227 39 429 20 319-29 740-18v121H0Z"/>
         </g>
         <g class="scene-fog motion" fill="var(--cloud)"><path opacity=".46" d="M-75 567c255-11 356-54 575-38s310 43 576 11 430-31 605-9v56c-290-46-437 15-606 21-277 11-345-11-576-10s-331 47-574 31Z"/><path opacity=".3" d="M-70 691c233-56 479-28 642-3s371 18 549-4 317-26 549 3v54c-164-19-357-7-545 8s-371 16-571-7S193 737-70 756Z"/></g>
         <g class="scene-rain motion" id="rain-drops"></g>
@@ -99,12 +276,14 @@
       <header class="hero-header">
         <a class="brand" href="#top">Hachimi <span class="brand-type">Weather</span></a>
         <div class="hero-actions">
+          <button class="hero-control scene-trigger" type="button" aria-label="背景" data-i18n-label="backgroundTheme" aria-haspopup="dialog" aria-controls="scene-dialog"><svg class="icon" aria-hidden="true"><use href="#i-background"/></svg></button>
           <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
-          <button class="hero-control saver-trigger" id="enter-saver" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="screensaver">屏保</span></button>
+          <button class="hero-control saver-trigger" id="enter-saver" type="button" aria-label="屏保" data-i18n-label="screensaver"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="screensaver">屏保</span></button>
         </div>
       </header>
 
       <div class="saver-tools" id="saver-tools" hidden>
+        <button class="hero-control scene-trigger" type="button" aria-label="背景" data-i18n-label="backgroundTheme" aria-haspopup="dialog" aria-controls="scene-dialog"><svg class="icon" aria-hidden="true"><use href="#i-background"/></svg></button>
         <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
         <button class="hero-control saver-edit-trigger" type="button" aria-label="编辑屏保" data-i18n-label="editSaver" aria-controls="saver-editor"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
         <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保" data-i18n-label="exitSaver"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span data-i18n="exit">退出</span></button>
@@ -245,8 +424,10 @@
   </dialog>
 
   <dialog class="dialog settings-dialog" id="settings-dialog" closedby="any" aria-labelledby="settings-title">
-    <div class="dialog-scroll">
     <div class="dialog-heading"><h2 id="settings-title" data-i18n="settings">显示设置</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-scroll">
+    <div class="settings-layout">
+    <div class="settings-column">
     <div class="settings-group" role="group" aria-labelledby="settings-appearance-title">
       <h3 id="settings-appearance-title" data-i18n="appearance">外观</h3>
       <div class="setting settings-choice-row">
@@ -259,7 +440,7 @@
         </div>
       </div>
       <div class="setting settings-choice-row">
-        <span id="theme-label" data-i18n="theme">主题</span>
+        <span id="theme-label" data-i18n="theme">明暗模式</span>
         <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
           <label><input type="radio" name="theme" value="system"><span data-i18n="system">跟随系统</span></label>
           <label><input type="radio" name="theme" value="light"><span data-i18n="light">浅色</span></label>
@@ -267,6 +448,18 @@
         </div>
       </div>
     </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-motion-title">
+      <h3 id="settings-motion-title" data-i18n="motionPerformance">动效与性能</h3>
+      <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
+      <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
+      <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">关闭面板的磨砂模糊。</p>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
+      <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
+      <button class="setting saver-edit-trigger" type="button" aria-controls="saver-editor"><span data-i18n="editSaver">编辑屏保</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
+    </div>
+    <div class="settings-column">
     <div class="settings-group" role="group" aria-labelledby="settings-forecast-title">
       <h3 id="settings-forecast-title" data-i18n="weatherDisplay">天气显示</h3>
       <div class="setting settings-choice-row">
@@ -302,16 +495,76 @@
       <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" role="switch" name="compactRange" data-setting></label>
       <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
     </div>
-    <div class="settings-group" role="group" aria-labelledby="settings-motion-title">
-      <h3 id="settings-motion-title" data-i18n="motionPerformance">动效与性能</h3>
-      <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
-      <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
-      <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">使用原有配色面板，关闭磨砂模糊。</p>
     </div>
-    <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
-      <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
-      <button class="setting saver-edit-trigger" type="button" aria-controls="saver-editor"><span data-i18n="editSaver">编辑屏保</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     </div>
+    </div>
+  </dialog>
+  <dialog class="dialog scene-dialog" id="scene-dialog" closedby="any" aria-labelledby="scene-label">
+    <div class="dialog-heading">
+      <h2 id="scene-label" data-i18n="backgroundTheme">背景</h2>
+      <div class="scene-heading-actions">
+        <button class="scene-icon-button scene-list-toggle" id="scene-list-toggle" type="button" aria-label="背景列表" data-i18n-label="sceneList" aria-controls="scene-list" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="close-button" type="button" aria-label="关闭" data-i18n-label="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="scene-list" id="scene-list">
+    <div class="dialog-scroll">
+      <div class="scene-choices" role="radiogroup" aria-labelledby="scene-label">
+        <label class="scene-random">
+          <input type="radio" name="scene" value="random" aria-labelledby="scene-random-label" aria-describedby="scene-random-hint">
+          <span id="scene-random-label" data-i18n="sceneRandom">随机背景</span>
+          <span id="scene-random-hint" data-i18n="sceneRandomHint">每次打开页面时随机选择</span>
+        </label>
+        <div class="scene-row" role="group" aria-labelledby="scene-nature-title">
+          <h3 id="scene-nature-title" data-i18n="sceneNature">自然风景</h3>
+          <div class="scene-strip">
+            <label data-preview="lake"><input type="radio" name="scene" value="lake" checked><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneLake">山湖</span></label>
+            <label data-preview="coast"><input type="radio" name="scene" value="coast"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneCoast">海岸</span></label>
+            <label data-preview="canyon"><input type="radio" name="scene" value="canyon"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneCanyon">风蚀峡谷</span></label>
+            <label data-preview="alpine"><input type="radio" name="scene" value="alpine"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneAlpine">雪岭</span></label>
+            <label data-preview="volcano"><input type="radio" name="scene" value="volcano"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneVolcano">火山</span></label>
+            <label data-preview="desert"><input type="radio" name="scene" value="desert"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneDesert">沙漠</span></label>
+          </div>
+        </div>
+        <div class="scene-row" role="group" aria-labelledby="scene-culture-title">
+          <h3 id="scene-culture-title" data-i18n="sceneCulture">人文风情</h3>
+          <div class="scene-strip">
+            <label data-preview="chinese"><input type="radio" name="scene" value="chinese"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneChinese">中式古风</span></label>
+            <label data-preview="japanese"><input type="radio" name="scene" value="japanese"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneJapanese">日式庭园</span></label>
+            <label data-preview="egypt"><input type="radio" name="scene" value="egypt"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneEgypt">埃及金字塔</span></label>
+          </div>
+        </div>
+        <div class="scene-row" role="group" aria-labelledby="scene-cities-title">
+          <h3 id="scene-cities-title" data-i18n="sceneCities">国际都市</h3>
+          <div class="scene-strip">
+            <label data-preview="london"><input type="radio" name="scene" value="london"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneLondon">英伦风情</span></label>
+            <label data-preview="manhattan"><input type="radio" name="scene" value="manhattan"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneManhattan">曼哈顿</span></label>
+            <label data-preview="shanghai"><input type="radio" name="scene" value="shanghai"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneShanghai">上海</span></label>
+            <label data-preview="tokyo"><input type="radio" name="scene" value="tokyo"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneTokyo">东京</span></label>
+            <label data-preview="paris"><input type="radio" name="scene" value="paris"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneParis">巴黎</span></label>
+            <label data-preview="sydney"><input type="radio" name="scene" value="sydney"><span class="scene-swatch" aria-hidden="true"></span><span data-i18n="sceneSydney">悉尼</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="scene-preview-actions">
+      <div class="scene-stepper">
+        <button class="scene-icon-button scene-prev" type="button" id="scene-prev" aria-label="上一个背景" data-i18n-label="scenePrevious"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <span id="scene-preview-name" role="status"></span>
+        <button class="scene-icon-button" type="button" id="scene-next" aria-label="下一个背景" data-i18n-label="sceneNext"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+      <button class="scene-apply" id="scene-apply" type="button" data-i18n="sceneApply">应用</button>
+    </div>
+  </dialog>
+  <dialog class="dialog scene-discard-dialog" id="scene-discard-dialog" aria-labelledby="scene-discard-title" aria-describedby="scene-discard-description">
+    <div class="dialog-scroll">
+      <h2 id="scene-discard-title" data-i18n="sceneDiscardTitle">放弃未应用的背景？</h2>
+      <p id="scene-discard-description" data-i18n="sceneDiscardDescription">退出后会恢复此前的背景。</p>
+      <div class="scene-discard-actions">
+        <button class="scene-discard" id="scene-discard" type="button" data-i18n="sceneDiscard">放弃更改</button>
+        <button class="scene-apply" id="scene-keep-preview" type="button" data-i18n="sceneKeepPreview" autofocus>继续预览</button>
+      </div>
     </div>
   </dialog>
 </body>

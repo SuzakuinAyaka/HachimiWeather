@@ -6,6 +6,7 @@ import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
+const sceneArt = hero.querySelector('.scene');
 const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
 const quickForecast = byId('quick-forecast');
@@ -24,6 +25,12 @@ const searchHint = byId('search-hint');
 const searchMessage = byId('search-message');
 const cityResults = byId('city-results');
 const settingsDialog = byId('settings-dialog');
+const sceneDialog = byId('scene-dialog');
+const sceneDiscardDialog = byId('scene-discard-dialog');
+const sceneList = byId('scene-list');
+const sceneListToggle = byId('scene-list-toggle');
+const scenePreviewName = byId('scene-preview-name');
+const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -34,7 +41,10 @@ const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system' };
+const sceneRadios = [...sceneDialog.querySelectorAll('input[name="scene"]')];
+const sceneOptions = sceneRadios.map((radio) => radio.value).filter((value) => value !== 'random');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system', scene: 'lake' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -66,6 +76,10 @@ for (const input of settingInputs) {
   if (typeof savedSettings?.[input.name] === 'boolean') settings[input.name] = savedSettings[input.name];
 }
 if (['light', 'dark'].includes(savedSettings?.theme)) settings.theme = savedSettings.theme;
+if (sceneRadios.some((radio) => radio.value === savedSettings?.scene)) settings.scene = savedSettings.scene;
+let activeScene = resolveScene(settings.scene);
+let scenePreview = null;
+let sceneFade;
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
   if (typeof savedSettings?.[key] === 'string') settings[key] = savedSettings[key];
@@ -211,8 +225,61 @@ function updateClock() {
   byId('clock-date').textContent = formatDate(date, 'full');
 }
 
+function resolveScene(preference) {
+  if (preference !== 'random') return preference;
+  return sceneOptions[Math.floor(Math.random() * sceneOptions.length)];
+}
+
+function applyAppearance() {
+  const root = document.documentElement;
+  const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
+  const scene = scenePreview?.scene ?? activeScene;
+  const previousScene = root.dataset.scene;
+  if (previousScene === scene && root.dataset.theme === theme) return;
+  root.dataset.scene = scene;
+  root.dataset.theme = theme;
+  themeColor.content = getComputedStyle(root).backgroundColor;
+  if (previousScene && previousScene !== scene) {
+    sceneFade?.cancel();
+    if (settings.motion && motionAllowed.matches) {
+      sceneFade = sceneArt.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    }
+  }
+}
+
+function showSelectedScene() {
+  if (sceneList.inert) return;
+  sceneRadios.find((radio) => radio.checked)?.closest('label').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function previewScene(preference, scene = resolveScene(preference)) {
+  scenePreview = { preference, scene };
+  sceneRadios.find((radio) => radio.value === preference).checked = true;
+  scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].querySelector('[data-i18n]').textContent;
+  applyAppearance();
+}
+
+function stepScene(direction) {
+  const index = sceneOptions.indexOf(scenePreview.scene);
+  const next = (index + direction + sceneOptions.length) % sceneOptions.length;
+  previewScene(sceneOptions[next]);
+  showSelectedScene();
+}
+
+function hasScenePreviewChanges() {
+  return scenePreview && (scenePreview.preference !== settings.scene || scenePreview.scene !== activeScene);
+}
+
+function requestSceneClose() {
+  if (!hasScenePreviewChanges()) {
+    sceneDialog.close();
+    return;
+  }
+  if (!sceneDiscardDialog.open) sceneDiscardDialog.showModal();
+}
+
 function applySettings() {
-  document.documentElement.dataset.theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
+  applyAppearance();
   document.documentElement.toggleAttribute('data-performance', settings.performance);
   hero.dataset.motion = settings.motion ? 'on' : 'off';
   byId('city-button').hidden = saver;
@@ -275,6 +342,8 @@ function setSaver(active) {
 
   if (settingsDialog.open) settingsDialog.close();
   saverEditor.hidden = true;
+  saverEditor.inert = false;
+  delete saverEditor.dataset.closing;
   previewOnly = false;
   clearTimeout(hideToolsTimer);
   delete saverTools.dataset.active;
@@ -306,8 +375,18 @@ function openSaverEditor(event) {
   saverEditor.querySelector('input').focus({ preventScroll: true });
 }
 
-function closeSaverEditor() {
+async function closeSaverEditor() {
+  if (saverEditor.hidden || saverEditor.inert) return;
+  saverEditor.inert = true;
+  saverEditor.dataset.closing = '';
+  const animations = saverEditor.getAnimations();
+  if (animations.length) {
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+    if (!saverEditor.hasAttribute('data-closing')) return;
+  }
   saverEditor.hidden = true;
+  saverEditor.inert = false;
+  delete saverEditor.dataset.closing;
   if (previewOnly) {
     setSaver(false);
     // 从显示设置进入预览：关闭编辑器后焦点回到封面上的设置按钮。
@@ -821,14 +900,15 @@ async function handleSearch(event) {
   }
 }
 
-for (const dialog of [cityDialog, settingsDialog]) {
-  dialog.querySelector('.close-button').addEventListener('click', () => dialog.close());
+for (const dialog of dialogs) {
+  const dismiss = dialog === sceneDialog ? requestSceneClose : () => dialog.close();
+  dialog.querySelector('.close-button').addEventListener('click', dismiss);
   if (!('closedBy' in dialog)) {
     dialog.addEventListener('click', (event) => {
       // 遮罩点击的目标是弹窗本身，回车提交的目标则是搜索按钮。
       if (event.target !== dialog) return;
       const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
     });
   }
 }
@@ -875,6 +955,43 @@ document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());
 });
 settingsDialog.addEventListener('close', revealTools);
+document.querySelectorAll('.scene-trigger').forEach((button) => {
+  button.addEventListener('click', () => {
+    previewScene(settings.scene, activeScene);
+    sceneDialog.showModal();
+    showSelectedScene();
+  });
+});
+sceneDialog.addEventListener('close', () => {
+  if (sceneDialog.open) return;
+  scenePreview = null;
+  sceneRadios.find((radio) => radio.value === settings.scene).checked = true;
+  applyAppearance();
+  revealTools();
+});
+sceneDialog.addEventListener('cancel', (event) => {
+  if (!hasScenePreviewChanges()) return;
+  event.preventDefault();
+  requestSceneClose();
+});
+byId('scene-keep-preview').addEventListener('click', () => sceneDiscardDialog.close());
+byId('scene-discard').addEventListener('click', () => {
+  sceneDiscardDialog.close();
+  sceneDialog.close();
+});
+sceneListToggle.addEventListener('click', () => {
+  sceneList.inert = !sceneList.inert;
+  sceneListToggle.setAttribute('aria-expanded', String(!sceneList.inert));
+  showSelectedScene();
+});
+byId('scene-prev').addEventListener('click', () => stepScene(-1));
+byId('scene-next').addEventListener('click', () => stepScene(1));
+byId('scene-apply').addEventListener('click', () => {
+  settings.scene = scenePreview.preference;
+  activeScene = scenePreview.scene;
+  save('settings', settings);
+  sceneDialog.close();
+});
 languagePicker.addEventListener('change', () => {
   setLocale(languagePicker.value);
   save('locale', locale());
@@ -904,7 +1021,13 @@ for (const radio of themeRadios) {
     if (!radio.checked) return;
     settings.theme = radio.value;
     save('settings', settings);
-    applySettings();
+    applyAppearance();
+  });
+}
+for (const radio of sceneRadios) {
+  radio.checked = radio.value === settings.scene;
+  radio.addEventListener('change', () => {
+    if (radio.checked) previewScene(radio.value);
   });
 }
 const unitRadios = [...document.querySelectorAll('input[name="unit"]')];
@@ -934,7 +1057,7 @@ for (const radio of dateSeparatorRadios) {
     render();
   });
 }
-systemTheme.addEventListener('change', applySettings);
+systemTheme.addEventListener('change', applyAppearance);
 if (supportsGlassEdge) {
   detailsSection.addEventListener('pointermove', trackGlassEdge, { passive: true });
   quickForecast.addEventListener('pointermove', trackGlassEdge, { passive: true });
@@ -966,7 +1089,7 @@ hero.addEventListener('pointerdown', (event) => {
   if (event.pointerType !== 'mouse') revealTools();
 });
 document.addEventListener('keydown', (event) => {
-  if (!saver || event.key !== 'Escape' || settingsDialog.open) return;
+  if (!saver || event.key !== 'Escape' || dialogs.some((dialog) => dialog.open)) return;
   if (!saverEditor.hidden) {
     event.preventDefault();
     closeSaverEditor();
@@ -1109,13 +1232,13 @@ document.addEventListener('touchend', (event) => {
   const dy = touch.clientY - origin.y;
   if (cancelled) {
     // 拖出过详情页又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
-    if (saver || cityDialog.open || settingsDialog.open) return;
+    if (saver || dialogs.some((dialog) => dialog.open)) return;
     event.preventDefault();
     snapTo(detailsSection);
     return;
   }
   if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
-  if (saver || cityDialog.open || settingsDialog.open) return;
+  if (saver || dialogs.some((dialog) => dialog.open)) return;
   const deeper = dy < 0; // 手指上划 = 视口走向文档深处
   let target;
   if (deeper) {
@@ -1130,7 +1253,7 @@ document.addEventListener('touchend', (event) => {
   snapTo(target);
 }, { passive: false });
 document.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
+  if (event.ctrlKey || saver || dialogs.some((dialog) => dialog.open)) return;
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
   if (event.deltaY < 0) {
     const now = Date.now();
