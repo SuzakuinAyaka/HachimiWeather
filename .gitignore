@@ -1,1 +1,5 @@
+# 本地浏览器测试产物
 .playwright-mcp/
+
+# GitHub Pages 打包产物
+/_site/
