@@ -100,7 +100,6 @@
         <a class="brand" href="#top">Hachimi <span class="brand-type">Weather</span></a>
         <div class="hero-actions">
           <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
-          <button class="hero-control saver-edit-trigger" id="saver-edit-trigger" type="button" aria-label="编辑屏保" data-i18n-label="editSaver"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
           <button class="hero-control saver-trigger" id="enter-saver" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="screensaver">屏保</span></button>
         </div>
       </header>
@@ -308,6 +307,10 @@
       <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
       <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
       <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">使用原有配色面板，关闭磨砂模糊。</p>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
+      <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
+      <button class="setting saver-edit-trigger" type="button" aria-controls="saver-editor"><span data-i18n="editSaver">编辑屏保</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     </div>
     </div>
   </dialog>

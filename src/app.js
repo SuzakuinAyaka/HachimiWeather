@@ -310,7 +310,8 @@ function closeSaverEditor() {
   saverEditor.hidden = true;
   if (previewOnly) {
     setSaver(false);
-    document.querySelector('.hero-actions .saver-edit-trigger').focus({ preventScroll: true });
+    // 从显示设置进入预览：关闭编辑器后焦点回到封面上的设置按钮。
+    document.querySelector('.hero-actions .settings-trigger').focus({ preventScroll: true });
     return;
   }
   saverTools.hidden = false;
