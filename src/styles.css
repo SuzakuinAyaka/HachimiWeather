@@ -404,7 +404,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .daily-range span {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #4683ce, #fff 50%, #d25448);
+  background: linear-gradient(90deg, #4683ce, #f2f3f0 50%, #d25448);
   /* 所有日期共用同一色带，只显示该日低温到高温的区间。 */
   clip-path: inset(0 max(0px, min(100% - var(--range-end), 100% - var(--range-start) - 3px)) 0 min(var(--range-start), 100% - 3px) round 999px);
 }
