@@ -1,6 +1,18 @@
 const storeName = 'wallpapers';
 let database;
 
+export const defaultWallpaperEffects = Object.freeze({ brightness: 75, blur: 0 });
+
+export function normalizeWallpaperEffects(effects) {
+  const clamp = (value, min, max, fallback) => Number.isFinite(value)
+    ? Math.min(max, Math.max(min, Math.round(value)))
+    : fallback;
+  return {
+    brightness: clamp(effects?.brightness, 10, 150, defaultWallpaperEffects.brightness),
+    blur: clamp(effects?.blur, 0, 24, defaultWallpaperEffects.blur),
+  };
+}
+
 export async function wallpaperMimeType(file) {
   const bytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
   const textAt = (start, length) => String.fromCharCode(...bytes.subarray(start, start + length));
@@ -49,4 +61,8 @@ export function loadWallpapers() {
 
 export function saveWallpaper(blob, name) {
   return cacheRequest('readwrite', (store) => store.add({ blob, name }));
+}
+
+export function removeWallpaper(id) {
+  return cacheRequest('readwrite', (store) => store.delete(id));
 }

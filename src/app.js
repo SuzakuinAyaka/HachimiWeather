@@ -5,11 +5,13 @@ import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
 import { nextRotationScene, rotationCandidates } from './scene-rotation.js';
-import { loadWallpapers, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
+import { defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpaper, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
 
 const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
 const sceneUploadedImage = byId('scene-uploaded-image');
+const wallpaperBrightnessChannels = byId('local-wallpaper-brightness')?.children;
+const wallpaperBlurFilter = byId('local-wallpaper-blur');
 const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
 const snapHintLabel = snapHint.querySelector('span');
@@ -56,6 +58,16 @@ const sceneUploadStatus = byId('scene-upload-status');
 const sceneUploadedGroup = byId('scene-uploaded-group');
 const sceneUploadedCards = byId('scene-uploaded-cards');
 const localWallpaperUrls = new Map();
+const sceneWallpaperEffects = byId('scene-wallpaper-effects');
+const sceneBrightness = byId('scene-wallpaper-brightness');
+const sceneBlur = byId('scene-wallpaper-blur');
+const wallpaperEffectsDraft = new Map();
+const sceneDeleteDialog = byId('scene-delete-wallpaper-dialog');
+const sceneDeleteName = byId('scene-delete-wallpaper-name');
+const sceneDeleteSubmit = byId('scene-delete-wallpaper-submit');
+const sceneDeleteCancel = byId('scene-delete-wallpaper-cancel');
+const sceneDeleteError = byId('scene-delete-wallpaper-error');
+let sceneDeleteTarget;
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -78,6 +90,7 @@ const sceneRotationInputs = sceneRadios.map(appendRotationInput);
 
 function appendWallpaperCard(id, name, url) {
   const value = `upload-${id}`;
+  const card = element('div', 'scene-local-card');
   const label = element('label');
   label.dataset.preview = value;
   const radio = element('input');
@@ -88,8 +101,19 @@ function appendWallpaperCard(id, name, url) {
   preview.alt = '';
   preview.loading = 'lazy';
   preview.src = url;
-  label.append(radio, preview, element('span', null, name));
-  sceneUploadedCards.append(label);
+  const nameLabel = element('span', 'scene-local-name', name);
+  nameLabel.id = `${value}-name`;
+  nameLabel.title = name;
+  const remove = element('button', 'scene-local-delete');
+  remove.type = 'button';
+  remove.dataset.removeWallpaper = value;
+  remove.dataset.i18nLabel = 'sceneDeleteWallpaper';
+  remove.setAttribute('aria-label', t('sceneDeleteWallpaper'));
+  remove.setAttribute('aria-describedby', nameLabel.id);
+  remove.append(icon('trash'));
+  label.append(radio, preview, nameLabel);
+  card.append(label, remove);
+  sceneUploadedCards.append(card);
   sceneUploadedGroup.hidden = false;
   localWallpaperUrls.set(value, url);
   return radio;
@@ -101,6 +125,7 @@ function appendRotationInput(radio) {
   input.type = 'checkbox';
   input.value = radio.value;
   const name = radio.labels[0].lastElementChild.cloneNode(true);
+  name.removeAttribute('id');
   label.append(input, name);
   sceneRotationChecks.append(label);
   return input;
@@ -149,6 +174,9 @@ if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= max
 settings.sceneRotationExcluded = Array.isArray(savedSettings?.sceneRotationExcluded)
   ? sceneOptions.filter((scene) => savedSettings.sceneRotationExcluded.includes(scene))
   : [];
+settings.wallpaperEffects = Object.fromEntries([...localWallpaperUrls.keys()]
+  .filter((id) => savedSettings?.wallpaperEffects?.[id])
+  .map((id) => [id, normalizeWallpaperEffects(savedSettings.wallpaperEffects[id])]));
 // 旧版的随机背景同时控制启动与轮播，迁移已经在使用的随机轮播。
 settings.sceneShuffle = typeof savedSettings?.sceneShuffle === 'boolean' ? savedSettings.sceneShuffle
   : settings.scene === 'random' && settings.sceneRotationSeconds > 0;
@@ -402,7 +430,10 @@ function applyAppearance() {
   const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
   const scene = scenePreview?.scene ?? activeScene;
   const previousScene = root.dataset.scene;
-  if (previousScene === scene && root.dataset.theme === theme) return;
+  if (previousScene === scene && root.dataset.theme === theme) {
+    applyWallpaperEffects(scene);
+    return;
+  }
   clearSceneGhost();
   const ghost = previousScene && previousScene !== scene && settings.motion && !settings.performance && motionAllowed.matches
     ? captureScene()
@@ -418,6 +449,7 @@ function applyAppearance() {
     if (wallpaperUrl) sceneUploadedImage.setAttribute('href', wallpaperUrl);
     else sceneUploadedImage.removeAttribute('href');
   }
+  applyWallpaperEffects(scene);
   root.dataset.scene = scene;
   root.dataset.theme = theme;
   const updateThemeColor = () => {
@@ -440,6 +472,47 @@ function applyAppearance() {
       if (sceneGhost === ghost) clearSceneGhost();
     }, 900);
   }
+}
+
+function wallpaperEffects(scene) {
+  return wallpaperEffectsDraft.get(scene) ?? settings.wallpaperEffects[scene] ?? defaultWallpaperEffects;
+}
+
+function applyWallpaperEffects(scene) {
+  if (!sceneUploadedImage) return;
+  const { brightness, blur } = wallpaperEffects(scene);
+  if (!localWallpaperUrls.has(scene) || (brightness === 100 && blur === 0)) {
+    sceneUploadedImage.removeAttribute('filter');
+    return;
+  }
+  for (const channel of wallpaperBrightnessChannels) channel.setAttribute('slope', brightness / 100);
+  wallpaperBlurFilter.setAttribute('stdDeviation', blur);
+  sceneUploadedImage.setAttribute('filter', 'url(#local-wallpaper-filter)');
+}
+
+function syncWallpaperEffectControls(scene) {
+  sceneWallpaperEffects.hidden = !localWallpaperUrls.has(scene);
+  if (sceneWallpaperEffects.hidden) return;
+  const { brightness, blur } = wallpaperEffects(scene);
+  sceneBrightness.value = brightness;
+  sceneBlur.value = blur;
+  for (const [input, outputId, label] of [
+    [sceneBrightness, 'scene-brightness-value', `${brightness}%`],
+    [sceneBlur, 'scene-blur-value', `${blur} px`],
+  ]) {
+    input.setAttribute('aria-valuetext', label);
+    byId(outputId).value = label;
+  }
+}
+
+function previewWallpaperEffects(next) {
+  if (sceneWallpaperEffects.hidden || !scenePreview) return;
+  const { scene } = scenePreview;
+  const saved = settings.wallpaperEffects[scene] ?? defaultWallpaperEffects;
+  if (next.brightness === saved.brightness && next.blur === saved.blur) wallpaperEffectsDraft.delete(scene);
+  else wallpaperEffectsDraft.set(scene, next);
+  syncWallpaperEffectControls(scene);
+  applyWallpaperEffects(scene);
 }
 
 if (sceneUploadedImage) {
@@ -470,7 +543,13 @@ function syncSceneSelection(preference) {
 function previewScene(preference, scene = resolveScene(preference)) {
   scenePreview = { preference, scene };
   syncSceneSelection(preference);
-  scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].lastElementChild.textContent;
+  const name = sceneRadios.find((radio) => radio.value === scene).labels[0].lastElementChild.textContent;
+  const local = localWallpaperUrls.has(scene);
+  scenePreviewName.textContent = name;
+  scenePreviewName.classList.toggle('scene-local-name', local);
+  if (local) scenePreviewName.title = name;
+  else scenePreviewName.removeAttribute('title');
+  syncWallpaperEffectControls(scene);
   // 自动切换开启时，当前显示哪一张会随轮换变化，选中即应用。
   if (settings.sceneRotationSeconds > 0) {
     settings.scene = preference;
@@ -526,6 +605,30 @@ async function uploadWallpaper(file) {
     if (url) URL.revokeObjectURL(url);
     sceneUploadInput.disabled = false;
   }
+}
+
+function unregisterWallpaper(value) {
+  const index = sceneOptions.indexOf(value);
+  const url = localWallpaperUrls.get(value);
+  const [radio] = sceneRadios.splice(index, 1);
+  const [rotation] = sceneRotationInputs.splice(index, 1);
+  radio.closest('.scene-local-card').remove();
+  rotation.closest('label').remove();
+  sceneOptions.splice(index, 1);
+  localWallpaperUrls.delete(value);
+  wallpaperEffectsDraft.delete(value);
+  delete settings.wallpaperEffects[value];
+  settings.sceneRotationExcluded = settings.sceneRotationExcluded.filter((scene) => scene !== value);
+  sceneUploadedGroup.hidden = localWallpaperUrls.size === 0;
+  if (settings.scene === value) settings.scene = defaults.scene;
+  if (activeScene === value) activeScene = resolveScene(settings.scene);
+  if (scenePreview?.scene === value) previewScene(currentScenePreference(), activeScene);
+  else updateRotationPool();
+  save('settings', settings);
+  // 旧背景淡出期间仍需读取已删除壁纸的内存地址。
+  setTimeout(() => URL.revokeObjectURL(url), 900);
+  const nextRemove = sceneUploadedCards.querySelector('.scene-local-delete');
+  (nextRemove ?? sceneUploadInput).focus({ preventScroll: true });
 }
 
 function currentScenePreference() {
@@ -605,6 +708,7 @@ function hasScenePreviewChanges() {
   return scenePreview && (scenePreview.preference !== currentScenePreference()
     || scenePreview.scene !== activeScene || readSceneRotation() !== settings.sceneRotationSeconds
     || sceneShuffle.checked !== settings.sceneShuffle
+    || wallpaperEffectsDraft.size > 0
     || sceneRotationInputs.some((input) => !input.checked !== settings.sceneRotationExcluded.includes(input.value)));
 }
 
@@ -1390,6 +1494,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
 sceneDialog.addEventListener('close', () => {
   if (sceneDialog.open) return;
   scenePreview = null;
+  wallpaperEffectsDraft.clear();
   syncSceneSelection(currentScenePreference());
   applyAppearance();
   scheduleSceneRotation();
@@ -1497,6 +1602,7 @@ byId('scene-form').addEventListener('submit', (event) => {
   settings.sceneRotationSeconds = readSceneRotation();
   settings.sceneRotationExcluded = readRotationExcluded();
   settings.sceneShuffle = sceneShuffle.checked;
+  for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
   activeScene = scenePreview.scene;
   save('settings', settings);
   sceneDialog.close();
@@ -1560,6 +1666,40 @@ sceneUploadInput.addEventListener('change', () => {
   const [file] = sceneUploadInput.files;
   sceneUploadInput.value = '';
   if (file) void uploadWallpaper(file);
+});
+sceneWallpaperEffects.addEventListener('input', () => {
+  previewWallpaperEffects({ brightness: sceneBrightness.valueAsNumber, blur: sceneBlur.valueAsNumber });
+});
+byId('scene-wallpaper-effects-reset').addEventListener('click', () => previewWallpaperEffects(defaultWallpaperEffects));
+sceneUploadedCards.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-remove-wallpaper]');
+  if (!button) return;
+  sceneDeleteTarget = button.dataset.removeWallpaper;
+  sceneDeleteName.textContent = byId(`${sceneDeleteTarget}-name`).textContent;
+  sceneDeleteError.hidden = true;
+  sceneDeleteDialog.showModal();
+});
+sceneDeleteCancel.addEventListener('click', () => sceneDeleteDialog.close());
+sceneDeleteDialog.addEventListener('cancel', (event) => {
+  if (sceneDeleteSubmit.disabled) event.preventDefault();
+});
+byId('scene-delete-wallpaper-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const value = sceneDeleteTarget;
+  sceneDeleteSubmit.disabled = true;
+  sceneDeleteCancel.disabled = true;
+  try {
+    await removeWallpaper(Number(value.slice('upload-'.length)));
+    sceneDeleteDialog.close();
+    unregisterWallpaper(value);
+    sceneUploadStatus.textContent = t('sceneWallpaperDeleted');
+  } catch {
+    sceneDeleteError.textContent = t('sceneDeleteWallpaperError');
+    sceneDeleteError.hidden = false;
+  } finally {
+    sceneDeleteSubmit.disabled = false;
+    sceneDeleteCancel.disabled = false;
+  }
 });
 const unitRadios = [...document.querySelectorAll('input[name="unit"]')];
 for (const radio of unitRadios) {
