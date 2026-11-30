@@ -2,6 +2,7 @@ import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, localizeCi
 import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
+import { lookupLocationName, readBrowserPosition } from './location.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
@@ -11,6 +12,7 @@ const cityColumns = byId('city-columns');
 const savedCitiesList = byId('saved-cities');
 const cityOrderToggle = byId('city-order-toggle');
 const cityListStatus = byId('city-list-status');
+const locationOption = byId('location-choice');
 const cityQuery = byId('city-query');
 const searchMessage = byId('search-message');
 const settingsDialog = byId('settings-dialog');
@@ -23,7 +25,7 @@ const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -63,6 +65,11 @@ const cities = Array.isArray(savedCityList?.cities)
 let city = cities.find((place) => place.id === savedCityList?.activeId) ?? cities[0] ??
   (isCity(legacyCity) ? legacyCity : defaultCity);
 if (!cities.length) cities.push(city);
+let followsLocation = settings.location && savedCityList?.followsLocation === true;
+let locationCity = null;
+let locationStatus = settings.location ? 'locating' : '';
+let locationRequest;
+let locationNeedsFocus = false;
 let data = null;
 let status = 'loading';
 let lastRequest = 0;
@@ -82,8 +89,17 @@ let heroVisible = true;
 let glassFrame = 0;
 let glassPointer;
 
+function weatherCity() {
+  return followsLocation ? locationCity : city;
+}
+
+function renderWeatherCity() {
+  const target = weatherCity();
+  renderCity(target?.name ? cityForDisplay(target) : { name: t('currentLocation') });
+}
+
 function render() {
-  renderCity(cityForDisplay(city));
+  renderWeatherCity();
   renderForecast({ data, status });
   updateDaylight();
   applySettings();
@@ -91,19 +107,22 @@ function render() {
 
 function updateDaylight() {
   if (saver) return;
-  const local = data ? cityTime(new Date(), data.timezone || city.timezone) : null;
+  const local = data ? cityTime(new Date(), data.timezone || weatherCity()?.timezone) : null;
   renderDaylight(data?.daily, local);
 }
 
 async function loadWeather() {
+  const requestedCity = weatherCity();
+  if (!requestedCity) return;
   forecastRequest?.abort();
   const request = new AbortController();
-  const requestedCity = city;
+  const useStoredForecast = !followsLocation;
   forecastRequest = request;
   lastRequest = Date.now();
-  const cached = read('forecast');
+  const cached = useStoredForecast ? read('forecast') : null;
+  const canUseCache = () => cached?.cityId === requestedCity.id && cacheIsUsable(cached.data, cached.savedAt, new Date());
   if (!data) {
-    if (cached?.cityId === city.id && cacheIsUsable(cached.data, cached.savedAt, new Date())) {
+    if (canUseCache()) {
       data = cached.data;
       status = 'refreshing';
     } else {
@@ -113,14 +132,14 @@ async function loadWeather() {
   }
 
   try {
-    const forecast = await fetchForecast(requestedCity, { signal: request.signal });
+    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: useStoredForecast ? undefined : 'no-store' });
     if (request.signal.aborted) return;
     data = forecast;
     status = 'ready';
-    save('forecast', { cityId: requestedCity.id, data, savedAt: Date.now() });
+    if (useStoredForecast) save('forecast', { cityId: requestedCity.id, data, savedAt: Date.now() });
   } catch {
     if (request.signal.aborted) return;
-    const useCache = cached?.cityId === requestedCity.id && cacheIsUsable(cached.data, cached.savedAt, new Date());
+    const useCache = canUseCache();
     data = useCache ? cached.data : null;
     status = useCache ? 'cached' : 'error';
   }
@@ -129,7 +148,8 @@ async function loadWeather() {
 
 function updateClock() {
   if (!saver || (!settings.clock && !settings.date)) return;
-  const { date, clock } = cityTime(new Date(), data?.timezone || city.timezone);
+  const timezone = data?.timezone || (followsLocation ? Intl.DateTimeFormat().resolvedOptions().timeZone : city.timezone);
+  const { date, clock } = cityTime(new Date(), timezone);
   const node = byId('clock');
   const datetime = `${date}T${clock}`;
   if (node.dateTime === datetime && node.lang === locale()) return;
@@ -154,6 +174,7 @@ function applySettings() {
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
   byId('clock-date').hidden = !settings.date;
+  renderLocation();
   updateClock();
 }
 
@@ -264,7 +285,7 @@ function trackGlassEdge(event) {
 }
 
 function saveCities() {
-  save('city-list', { cities, activeId: city.id });
+  save('city-list', { cities, activeId: city.id, followsLocation });
 }
 
 function cityForDisplay(place) {
@@ -282,7 +303,7 @@ function refreshCityName(place) {
   const request = localizeCity(place, language).then((translated) => {
     cityNames.set(key, translated);
     if (language !== locale()) return;
-    if (city.id === place.id) renderCity(translated);
+    if (!followsLocation && city.id === place.id) renderCity(translated);
     if (!cityDialog.open) return;
     const row = savedCitiesList.querySelector(`[data-city-id="${place.id}"]`);
     if (row) {
@@ -295,24 +316,130 @@ function refreshCityName(place) {
   cityNameRequests.set(key, request);
 }
 
-function changeCity(nextCity) {
-  const changed = city.id !== nextCity.id;
-  city = nextCity;
-  saveCities();
-  if (!changed) {
-    renderCity(cityForDisplay(city));
+function changeWeatherTarget(previous) {
+  const target = weatherCity();
+  if (target && previous?.id === target.id) {
+    renderWeatherCity();
     return;
   }
-  refreshCityName(city);
+  forecastRequest?.abort();
   data = null;
-  void loadWeather();
+  if (target) {
+    void loadWeather();
+  } else {
+    status = locationStatus === 'locating' ? 'loading' : 'error';
+    render();
+  }
+}
+
+function renderLocation() {
+  const message = locationStatus ? t(locationStatus) : '';
+  byId('location-entry').hidden = !settings.location;
+  byId('location-name').textContent = locationCity?.name ? cityForDisplay(locationCity).name : '';
+  locationOption.disabled = !locationCity;
+  if (followsLocation) locationOption.setAttribute('aria-current', 'true');
+  else locationOption.removeAttribute('aria-current');
+  byId('location-choice-active').hidden = !followsLocation;
+
+  const activeMessage = followsLocation && (!saver || settings.city) ? message : '';
+  const weatherStatus = byId('location-weather-status');
+  weatherStatus.hidden = !activeMessage;
+  for (const [node, text] of [
+    [weatherStatus, activeMessage],
+    [byId('location-city-status'), message],
+    [byId('location-settings-status'), message],
+  ]) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+}
+
+function locationFailed(issue) {
+  const previous = weatherCity();
+  locationCity = null;
+  locationStatus = issue;
+  if (followsLocation) changeWeatherTarget(previous);
+  renderLocation();
+}
+
+async function refreshLocation() {
+  if (!settings.location || locationRequest) return;
+  if (!isSecureContext || !navigator.geolocation) {
+    locationFailed('locationUnsupported');
+    return;
+  }
+  const request = new AbortController();
+  locationRequest = request;
+  locationStatus = 'locating';
+  if (followsLocation && !locationCity) changeWeatherTarget(null);
+  renderLocation();
+
+  try {
+    const coords = await readBrowserPosition(navigator.geolocation);
+    request.signal.throwIfAborted();
+
+    // 天气预报不需要设备级精度，位置只在本页内保留。
+    const latitude = Number(coords.latitude.toFixed(3));
+    const longitude = Number(coords.longitude.toFixed(3));
+    const id = `location:${latitude},${longitude}`;
+    const previous = weatherCity();
+    if (locationCity?.id !== id) locationCity = { id, latitude, longitude, name: '' };
+    if (followsLocation) {
+      changeWeatherTarget(previous);
+      if (Date.now() - lastRequest >= interval) void loadWeather();
+    }
+    renderLocation();
+
+    const language = locale();
+    if (!locationCity.name || locationCity.locale !== language) {
+      const name = await lookupLocationName(coords, language, { signal: request.signal }).catch(() => null);
+      request.signal.throwIfAborted();
+      if (name) locationCity = { ...locationCity, ...name };
+    }
+    locationStatus = locationCity.name ? '' : 'locationNameUnavailable';
+    if (followsLocation) renderWeatherCity();
+    renderLocation();
+  } catch (error) {
+    if (request.signal.aborted) return;
+    locationFailed({ 1: 'locationDenied', 3: 'locationTimeout' }[error?.code] ?? 'locationUnavailable');
+  } finally {
+    if (locationRequest === request) locationRequest = null;
+  }
+}
+
+function updateLocationSetting() {
+  if (settings.location) {
+    void refreshLocation();
+    return;
+  }
+  const previous = weatherCity();
+  locationRequest?.abort();
+  locationRequest = null;
+  locationCity = null;
+  locationStatus = '';
+  followsLocation = false;
+  saveCities();
+  changeWeatherTarget(previous);
+  refreshCityName(city);
+  renderLocation();
+}
+
+function refreshLocationOnFocus() {
+  // 切回标签页可能同时触发可见性与焦点事件，只消耗一次离开标记。
+  if (!locationNeedsFocus || document.hidden || !document.hasFocus()) return;
+  locationNeedsFocus = false;
+  void refreshLocation();
 }
 
 function selectCity(nextCity) {
+  const previous = weatherCity();
   const saved = cities.find(({ id }) => id === nextCity.id);
   if (!saved) cities.push(nextCity);
   else if (nextCity.locale === locale()) cityNames.set(`${locale()}.${nextCity.id}`, nextCity);
-  changeCity(saved ?? nextCity);
+  city = saved ?? nextCity;
+  followsLocation = false;
+  saveCities();
+  refreshCityName(city);
+  changeWeatherTarget(previous);
   cityDialog.close();
 }
 
@@ -379,7 +506,7 @@ function showSavedCities() {
     const display = cityForDisplay(place);
     const choice = element(reorderingCities ? 'span' : 'button', 'city-choice');
     choice.append(cityLocation(display));
-    if (place.id === city.id) {
+    if (!followsLocation && place.id === city.id) {
       choice.setAttribute('aria-current', 'true');
       choice.append(element('span', 'city-action-label', t('active')));
     } else if (!reorderingCities) {
@@ -400,8 +527,14 @@ function showSavedCities() {
     remove.disabled = cities.length === 1;
     remove.append(icon('close'));
     remove.addEventListener('click', () => {
+      const previous = weatherCity();
       cities.splice(index, 1);
-      changeCity(place.id === city.id ? cities[0] : city);
+      if (place.id === city.id) city = cities[0];
+      saveCities();
+      if (!followsLocation) {
+        refreshCityName(city);
+        changeWeatherTarget(previous);
+      }
       showSavedCities();
       showSearchResults(displayedSearchResults);
       savedCitiesList.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
@@ -489,6 +622,15 @@ cityOrderToggle.addEventListener('click', () => {
   reorderingCities = !reorderingCities;
   showSavedCities();
 });
+locationOption.addEventListener('click', () => {
+  if (!locationCity) return;
+  const previous = weatherCity();
+  followsLocation = true;
+  saveCities();
+  changeWeatherTarget(previous);
+  renderLocation();
+  cityDialog.close();
+});
 byId('city-form').addEventListener('submit', handleSearch);
 cityQuery.addEventListener('input', resetSearch);
 cityDialog.addEventListener('close', () => searchRequest?.abort());
@@ -502,7 +644,7 @@ languagePicker.addEventListener('change', () => {
   save('locale', locale());
   translatePage(document);
   render();
-  refreshCityName(city);
+  if (!followsLocation) refreshCityName(city);
 });
 byId('saver-edit-trigger').addEventListener('click', openSaverEditor);
 byId('saver-edit-done').addEventListener('click', closeSaverEditor);
@@ -511,6 +653,7 @@ for (const input of settingInputs) {
   input.addEventListener('change', () => {
     settings[input.name] = input.checked;
     save('settings', settings);
+    if (input.name === 'location') updateLocationSetting();
     applySettings();
   });
 }
@@ -530,7 +673,10 @@ if (supportsGlassEdge) {
   quickForecast.addEventListener('pointermove', trackGlassEdge, { passive: true });
 }
 
-byId('retry-weather').addEventListener('click', () => { void loadWeather(); });
+byId('retry-weather').addEventListener('click', () => {
+  if (followsLocation && !locationCity) void refreshLocation();
+  else void loadWeather();
+});
 const forecastToggle = byId('forecast-toggle');
 function setForecastExpanded(expanded) {
   byId('quick-more').inert = !expanded;
@@ -568,11 +714,22 @@ document.addEventListener('fullscreenchange', () => {
 });
 document.addEventListener('visibilitychange', () => {
   updateMotion();
-  if (document.hidden) return;
+  if (document.hidden) {
+    locationNeedsFocus = true;
+    return;
+  }
+  refreshLocationOnFocus();
   updateClock();
   updateDaylight();
   void keepScreenAwake();
-  if (Date.now() - lastRequest >= interval) void loadWeather();
+  if (!followsLocation && Date.now() - lastRequest >= interval) void loadWeather();
+});
+window.addEventListener('blur', () => { locationNeedsFocus = true; });
+window.addEventListener('focus', refreshLocationOnFocus);
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  locationNeedsFocus = true;
+  refreshLocationOnFocus();
 });
 
 new IntersectionObserver(([entry]) => {
@@ -582,10 +739,15 @@ new IntersectionObserver(([entry]) => {
 setInterval(() => {
   if (document.hidden) return;
   updateDaylight();
-  if (Date.now() - lastRequest >= interval) void loadWeather();
+  if ((!followsLocation || !locationRequest) && Date.now() - lastRequest >= interval) void loadWeather();
 }, 60_000);
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 createRainDrops();
-refreshCityName(city);
-void loadWeather();
+if (followsLocation) {
+  render();
+} else {
+  refreshCityName(city);
+  void loadWeather();
+}
+void refreshLocation();

@@ -410,6 +410,16 @@ body[data-saver] #saver-city { display: inline-block; }
 .search-hint { margin: 0 0 8px; }
 .search-message { margin: 12px 0 3px; }
 .search-message:empty { margin: 0; }
+.location-entry { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.location-choice { justify-content: flex-start; padding-inline: 12px; }
+.location-choice > .icon { flex: none; color: var(--green); }
+.location-choice .city-action-label { margin-inline-start: auto; }
+.location-choice small { margin-top: 0; }
+.location-choice:disabled { cursor: default; }
+.location-choice:hover:disabled { background: transparent; }
+.location-status { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
+.location-entry .location-status { padding-inline: 12px; }
+.location-status:empty { margin: 0; }
 .city-dialog { width: min(720px, calc(100% - 32px)); }
 .city-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); margin-top: 10px; transition: grid-template-columns .26s ease; }
 .city-columns.open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

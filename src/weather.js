@@ -146,15 +146,15 @@ export function normalizeForecast(data) {
   };
 }
 
-async function getJson(url, signal, fetcher) {
+async function getJson(url, signal, fetcher, cache) {
   const timeout = AbortSignal.timeout(10_000);
-  const response = await fetcher(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+  const response = await fetcher(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, cache });
   if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
   return response.json();
 }
 
-export async function fetchForecast(city, { signal, fetcher = fetch } = {}) {
-  return normalizeForecast(await getJson(forecastUrl(city), signal, fetcher));
+export async function fetchForecast(city, { signal, fetcher = fetch, cache } = {}) {
+  return normalizeForecast(await getJson(forecastUrl(city), signal, fetcher, cache));
 }
 
 export function isCity(city) {

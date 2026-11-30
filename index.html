@@ -131,6 +131,7 @@
             <div class="today-summary"><span id="current-condition" aria-live="polite">正在获取天气</span><span class="today-range" id="today-range" hidden><span id="today-range-full"></span><span id="today-range-compact" aria-hidden="true" hidden></span></span></div>
           </div>
           <p class="weather-message" id="weather-message" role="status" hidden></p>
+          <p class="weather-message" id="location-weather-status" role="status" hidden></p>
           <button class="retry-button" type="button" id="retry-weather" hidden data-i18n="retry">重新获取</button>
           <h1 id="city-name"><button class="city-button" id="city-button" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="city-label">北京</span><svg class="icon city-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><span id="saver-city" hidden></span></h1>
         </div>
@@ -188,6 +189,14 @@
 
   <dialog class="dialog city-dialog" id="city-dialog" closedby="any" aria-labelledby="city-dialog-title">
     <div class="dialog-heading"><h2 id="city-dialog-title" data-i18n="manageCities">城市管理</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="location-entry" id="location-entry" hidden>
+      <button class="city-choice location-choice" id="location-choice" type="button" aria-describedby="location-city-status" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+        <span class="city-location"><span id="location-name"></span><small data-i18n="currentLocation">当前位置</small></span>
+        <span class="city-action-label" id="location-choice-active" data-i18n="active" hidden>当前</span>
+      </button>
+      <p class="location-status" id="location-city-status" role="status"></p>
+    </div>
     <p class="search-hint" id="search-hint" data-i18n="searchHint">至少输入 2 个字符。可用简体、繁体、拼音或英文地名。</p>
     <form class="search-form" id="city-form" role="search" aria-label="搜索城市" data-i18n-label="searchCities">
       <label class="visually-hidden" for="city-query" data-i18n="cityName">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -246,6 +255,12 @@
       <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
       <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
       <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">使用原有配色面板，关闭磨砂模糊。</p>
+    </div>
+    <div class="settings-group" role="group" aria-labelledby="settings-location-title">
+      <h3 id="settings-location-title" data-i18n="location">定位</h3>
+      <label class="setting"><span data-i18n="enableLocation">启用定位</span><input type="checkbox" role="switch" name="location" data-setting aria-describedby="location-privacy location-settings-status"></label>
+      <p class="setting-hint" id="location-privacy" data-i18n="locationPrivacy">开启后，浏览器会请求定位权限。坐标会发送给 BigDataCloud 查询地名。选用当前位置后，Open-Meteo 会用坐标提供天气。</p>
+      <p class="location-status" id="location-settings-status" role="status"></p>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
       <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
