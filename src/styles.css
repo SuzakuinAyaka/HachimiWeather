@@ -584,6 +584,9 @@ body[data-saver] .forecast-toggle { display: none; }
 .settings-group:has(.settings-choice-row) { container-type: inline-size; }
 .settings-group h3 { margin-bottom: 2px; color: var(--muted); font-size: 14px; font-weight: 650; }
 .settings-group .setting:last-of-type { border-bottom: 0; }
+/* 日期格式、补零、分隔符组成紧凑组，组内不画分割线。 */
+.settings-group .setting:has(#date-format),
+.settings-group .setting:has(input[name='datePadZero']) { border-bottom: 0; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .setting input { appearance: none; flex: 0 0 auto; width: 44px; height: 25px; margin: 0 3px; border: 1px solid var(--field-border); border-radius: 999px; color: var(--ink); /* 关闭态用中性灰白点，避免与开启态的主题绿混淆。 */ background: var(--switch-off) radial-gradient(circle, #fff 0 7px, transparent 7.5px) no-repeat left center / 22px 22px; cursor: pointer; transition: background-color .18s ease, background-position .18s ease; }
 /* 开启态走主题绿，圆点颜色随主题切换（浅色白点、深色深点保证对比）。 */
