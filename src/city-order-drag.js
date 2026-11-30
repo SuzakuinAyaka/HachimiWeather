@@ -39,6 +39,12 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     else setMarker(rows.at(-1), 'data-drop-after');
     const shiftX = x - drag.startX + drag.startLeft - bounds.left;
     const shiftY = y - drag.startY + drag.startTop - bounds.top + list.scrollTop - drag.startScroll;
+    const left = drag.row.offsetLeft + shiftX - list.scrollLeft;
+    const top = drag.row.offsetTop + shiftY - list.scrollTop;
+    const touchesEdge = left <= 0 || top <= 0 ||
+      left + drag.row.offsetWidth >= list.clientWidth ||
+      top + drag.row.offsetHeight >= list.clientHeight;
+    list.toggleAttribute('data-drag-edge', touchesEdge);
     drag.row.style.translate = `${shiftX}px ${shiftY}px`;
   }
 
@@ -56,7 +62,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
         const previous = list.scrollTop;
         const last = list.lastElementChild;
         // 拖起的行会扩大视觉溢出，但滚动范围仍以列表行的实际位置为准。
-        const limit = Math.max(0, last.offsetTop + last.offsetHeight - list.clientHeight);
+        const limit = Math.max(0, last.offsetTop + last.offsetHeight + drag.paddingBottom - list.clientHeight);
         list.scrollTop = Math.max(0, Math.min(previous + step, limit));
         if (list.scrollTop === previous) dialog.scrollTop += step;
       }
@@ -73,6 +79,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     setMarker(null, '');
     drag = null;
     list.removeAttribute('data-reordering-drag');
+    list.removeAttribute('data-drag-edge');
     list.removeAttribute('data-drop-axis');
     row.removeAttribute('data-dragging');
     row.style.removeProperty('translate');
@@ -91,7 +98,8 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     drag = {
       row, handle, pointerId: event.pointerId, x: event.clientX, y: event.clientY,
       startX: event.clientX, startY: event.clientY, startLeft: bounds.left,
-      startTop: bounds.top, startScroll: list.scrollTop, frame: 0, before: row.nextElementSibling,
+      startTop: bounds.top, startScroll: list.scrollTop, paddingBottom: parseFloat(getComputedStyle(list).paddingBottom),
+      frame: 0, before: row.nextElementSibling,
     };
     if (grip) event.preventDefault();
     handle.setPointerCapture(event.pointerId);

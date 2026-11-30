@@ -214,17 +214,19 @@
         <ul class="saved-cities" id="saved-cities"></ul>
         <p class="visually-hidden" id="city-list-status" role="status"></p>
       </section>
-      <section class="search-panel" id="search-panel" aria-labelledby="city-add-toggle" hidden>
-        <form class="search-form" id="city-form" role="search" aria-label="搜索城市" data-i18n-label="searchCities">
-          <label class="visually-hidden" for="city-query" data-i18n="cityName">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="city-query" type="search" placeholder="例如：北京、London" aria-describedby="search-hint" aria-errormessage="search-message" autocomplete="off" maxlength="100"><button type="submit" data-i18n="search">搜索</button>
-        </form>
-        <section class="search-results" aria-labelledby="search-results-title">
-          <h3 id="search-results-title" data-i18n="results">搜索结果</h3>
-          <p class="search-hint" id="search-hint" data-i18n="searchHint">输入至少 2 个字符开始搜索。支持简体、繁体、拼音和英文地名。</p>
-          <p class="search-message" id="search-message" role="status"></p>
-          <ul class="city-results" id="city-results" hidden></ul>
-        </section>
+      <section class="search-panel" id="search-panel" aria-labelledby="city-add-toggle" hidden inert>
+        <div class="search-panel-content">
+          <form class="search-form" id="city-form" role="search" aria-label="搜索城市" data-i18n-label="searchCities">
+            <label class="visually-hidden" for="city-query" data-i18n="cityName">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="city-query" type="search" placeholder="例如：北京、London" aria-describedby="search-hint" aria-errormessage="search-message" autocomplete="off" maxlength="100"><button type="submit" data-i18n="search">搜索</button>
+          </form>
+          <section class="search-results" aria-labelledby="search-results-title">
+            <h3 id="search-results-title" data-i18n="results">搜索结果</h3>
+            <p class="search-hint" id="search-hint" data-i18n="searchHint">输入至少 2 个字符开始搜索。支持简体、繁体、拼音和英文地名。</p>
+            <p class="search-message" id="search-message" role="status"></p>
+            <ul class="city-results" id="city-results" hidden></ul>
+          </section>
+        </div>
       </section>
     </div>
   </dialog>

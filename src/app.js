@@ -683,10 +683,13 @@ function showSavedCities() {
 
 function setSearchPanelOpen(open) {
   cityAddToggle.setAttribute('aria-expanded', String(open));
+  searchPanel.inert = !open;
   searchPanel.hidden = !open;
-  if (!open) {
+  if (open) {
     searchForm.reset();
     resetSearch();
+  } else {
+    searchRequest?.abort();
   }
 }
 
@@ -766,6 +769,11 @@ cityAddToggle.addEventListener('click', () => {
   const open = searchPanel.hidden;
   setSearchPanelOpen(open);
   (open ? cityQuery : cityAddToggle).focus();
+});
+searchPanel.addEventListener('transitionend', (event) => {
+  if (event.target === searchPanel && event.propertyName === 'translate' && !searchPanel.hidden && document.activeElement === cityQuery) {
+    cityQuery.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 });
 locationOption.addEventListener('click', () => {
   if (!locationCity) return;
