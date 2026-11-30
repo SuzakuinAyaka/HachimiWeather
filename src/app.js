@@ -232,6 +232,7 @@ let hideToolsTimer;
 let wakeLock;
 let requestingWakeLock = false;
 let heroVisible = true;
+const heroMotionScrollLimit = 24;
 let glassFrame = 0;
 let themeColorTimer;
 let glassPointer;
@@ -317,10 +318,13 @@ async function loadWeather() {
     status = data ? 'cached' : 'error';
   }
   render();
-  if (changed && !document.hidden) {
-    for (const node of document.querySelectorAll('#temperature-block, #quick-days, #quick-extra-days, #hourly-figure, #daily-list, .conditions-list, .daylight-times')) {
-      if (node.getClientRects().length) revealLoadedData(node);
-    }
+  if (changed && !document.hidden && motionAllowed.matches && !settings.performance) {
+    const viewportHeight = window.innerHeight;
+    const visible = [...document.querySelectorAll('#temperature-block, #quick-days, #quick-extra-days, #hourly-figure, #daily-list, .conditions-list, .daylight-times')].filter((node) => {
+      const { top, bottom, height } = node.getBoundingClientRect();
+      return height > 0 && bottom > 0 && top < viewportHeight;
+    });
+    for (const node of visible) revealLoadedData(node);
   }
 }
 
@@ -878,7 +882,8 @@ async function closeSaverEditor() {
 }
 
 function updateMotion() {
-  hero.toggleAttribute('data-paused', document.hidden || !heroVisible);
+  const leavingHero = !saver && window.scrollY > heroMotionScrollLimit;
+  hero.toggleAttribute('data-paused', document.hidden || !heroVisible || leavingHero);
 }
 
 function trackGlassEdge(event) {
@@ -1858,6 +1863,8 @@ let scrollingUp = false;
 window.addEventListener('scroll', () => {
   const scrollTop = window.scrollY;
   if (scrollTop !== lastScrollTop) {
+    // 封面还在退场时就暂停天气动效，回到顶部附近后恢复。
+    if ((scrollTop > heroMotionScrollLimit) !== (lastScrollTop > heroMotionScrollLimit)) updateMotion();
     scrollingUp = scrollTop < lastScrollTop; // 仅向上滚（朝封面方向）才提示
     lastScrollTop = scrollTop;
   }

@@ -223,7 +223,7 @@ a { color: inherit; }
 .scene-rain line { animation: rain-drop calc(var(--d, .8s) * var(--speed, 1)) linear infinite; animation-delay: var(--dl, 0s); }
 .scene-snow { animation: snow-drift 13s linear infinite; }
 [data-weather='storm'] .scene-rain { --speed: .62; }
-.hero[data-motion='off'] .motion, .hero[data-paused] .motion { animation-play-state: paused; }
+.hero:is([data-motion='off'], [data-paused]) :is(.motion, .scene-rain line) { animation-play-state: paused; }
 @keyframes cloud-drift { from { transform: translateX(-35px); } to { transform: translateX(48px); } }
 @keyframes water-drift { from { transform: translateX(-13px); opacity: .66; } to { transform: translateX(18px); opacity: .92; } }
 @keyframes rain-drop { from { transform: translate(0, -130px); } to { transform: translate(var(--dx, 0px), 1150px); } }
