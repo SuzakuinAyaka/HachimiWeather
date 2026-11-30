@@ -343,7 +343,7 @@ export function renderForecast({ data, status, unit = '°C', dateStyle }) {
   const high = degrees(today?.high);
   const low = degrees(today?.low);
   byId('today-range-full').textContent = t('range', { high, low });
-  byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')} ${unit}`;
+  byId('today-range-compact').textContent = `${high.replace('°', '')}/${low.replace('°', '')}`;
   byId('weather-message').textContent = status === 'cached' ? t('cachedWeather') : '';
   byId('retry-weather').hidden = status !== 'error' && status !== 'cached';
   byId('detail-update').textContent = current ? t(['cached', 'refreshing'].includes(status) ? 'cachedAt' : 'updatedAt', { time: clock(current.time) }) : '';
