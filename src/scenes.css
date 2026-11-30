@@ -271,14 +271,25 @@
 .scene-rotation-custom label { color: var(--muted); font-size: 13px; }
 .scene-row h3 { margin-block-end: 3px; color: var(--muted); font-size: 14px; }
 .scene-strip {
+  --scene-edge-width: clamp(14px, 5%, 22px);
   display: flex;
   gap: 8px;
   overflow-x: auto;
   padding: 4px 3px 7px;
-  scroll-padding-inline: 3px;
-  scroll-snap-type: x proximity;
+  padding-inline-end: 14px;
+  scroll-padding-inline: var(--scene-edge-width);
 }
-.scene-strip > label { flex: 0 0 clamp(118px, 30vw, 138px); scroll-snap-align: start; }
+.scene-strip > label { flex: 0 0 clamp(118px, 30vw, 138px); }
+@media (forced-colors: none) {
+  .scene-strip[data-more-left] { --scene-edge-left: var(--scene-edge-width); }
+  .scene-strip[data-more-right] { --scene-edge-right: var(--scene-edge-width); }
+  .scene-strip:is([data-more-left], [data-more-right]) {
+    /* 与逐小时数据区一致，在遮罩下方保留滚动条。 */
+    mask: linear-gradient(to right, transparent, #000 var(--scene-edge-left, 0px),
+        #000 calc(100% - var(--scene-edge-right, 0px)), transparent) top / 100% calc(100% - 9px) no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% 9px no-repeat;
+  }
+}
 :is(.scene-strip, .scene-playback) > label {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

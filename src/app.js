@@ -286,6 +286,12 @@ function showSelectedScene() {
   selected?.closest('label').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+function updateSceneStripEdges(strip) {
+  const { scrollLeft, clientWidth, scrollWidth } = strip;
+  strip.toggleAttribute('data-more-left', clientWidth > 0 && scrollLeft > 1);
+  strip.toggleAttribute('data-more-right', clientWidth > 0 && scrollLeft + clientWidth < scrollWidth - 1);
+}
+
 function syncSceneSelection(preference) {
   sceneRandom.checked = preference === 'random';
   for (const radio of sceneRadios) radio.checked = radio.value === preference;
@@ -1060,6 +1066,24 @@ sceneListToggle.addEventListener('click', () => {
   setSceneListExpanded(sceneList.inert);
   showSelectedScene();
 });
+const sceneStripResize = new ResizeObserver((entries) => {
+  for (const { target } of entries) updateSceneStripEdges(target);
+});
+for (const strip of sceneList.querySelectorAll('.scene-strip')) {
+  sceneStripResize.observe(strip);
+  strip.addEventListener('scroll', () => updateSceneStripEdges(strip), { passive: true });
+  strip.addEventListener('wheel', (event) => {
+    const { deltaMode, deltaX, deltaY } = event;
+    if (!event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || deltaX || !deltaY) return;
+    const { scrollLeft, clientWidth, scrollWidth } = strip;
+    const distanceToEdge = deltaY < 0 ? scrollLeft : scrollWidth - clientWidth - scrollLeft;
+    if (distanceToEdge <= 1) return;
+    const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : deltaMode === WheelEvent.DOM_DELTA_PAGE ? clientWidth : 1;
+    event.preventDefault();
+    strip.scrollLeft += deltaY * unit;
+  }, { passive: false });
+}
 sceneRotation.addEventListener('change', updateRotationFields);
 sceneRotationUnit.addEventListener('change', updateRotationFields);
 sceneRotationAmount.addEventListener('invalid', () => setSceneListExpanded(true));
