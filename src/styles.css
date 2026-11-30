@@ -504,12 +504,6 @@ body[data-saver] .forecast-toggle { display: none; }
 .city-drag-handle { cursor: grab; touch-action: none; user-select: none; }
 .saved-cities[data-reordering-drag], .saved-cities[data-reordering-drag] * { cursor: grabbing; }
 .saved-cities [data-dragging] { z-index: 1; background: var(--hover); box-shadow: 0 6px 16px var(--glass-shadow); }
-.saved-cities :is([data-drop-before], [data-drop-after])::after { position: absolute; z-index: 2; inset-inline: 0; height: 2px; border-radius: 2px; background: var(--green); content: ''; pointer-events: none; }
-.saved-cities [data-drop-before]::after { top: 0; }
-.saved-cities [data-drop-after]::after { bottom: 0; }
-.saved-cities[data-drop-axis='inline'] :is([data-drop-before], [data-drop-after])::after { inset: 0 auto; width: 2px; height: auto; }
-.saved-cities[data-drop-axis='inline'] [data-drop-before]::after { inset-inline-start: 0; }
-.saved-cities[data-drop-axis='inline'] [data-drop-after]::after { inset-inline-end: 0; }
 .settings-dialog { width: min(560px, calc(100% - 32px)); padding: clamp(14px, 4vw, 24px); background: var(--ground); }
 .settings-group { padding: 10px 14px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .settings-group + .settings-group { margin-top: 10px; }
@@ -607,7 +601,6 @@ body[data-saver] .forecast-toggle { display: none; }
   .setting input { appearance: auto; width: 19px; height: 19px; }
   .language-control select { appearance: auto; padding-inline-end: 8px; border-color: ButtonText; }
   .language-control .icon { display: none; }
-  .saved-cities :is([data-drop-before], [data-drop-after])::after { background: Highlight; forced-color-adjust: none; }
   .saved-cities[data-drag-edge] { border-color: Highlight; }
 }
 

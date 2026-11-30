@@ -583,20 +583,49 @@ async function loadCityRanges() {
   }
 }
 
-function moveSavedCity(row, before, button, releasedRect) {
-  if (before === row || before === row.nextElementSibling) return false;
+function settleRow(row, releasedRect) {
+  if (!motionAllowed.matches || !releasedRect) return;
+  const finish = row.getBoundingClientRect();
+  const x = releasedRect.left - finish.left;
+  const y = releasedRect.top - finish.top;
+  if (x || y) row.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 150, easing: 'ease-out' });
+}
+
+function moveSavedCity(row, before, button, releasedRect, committed = false) {
   const rows = [...savedCitiesList.children];
   const index = rows.indexOf(row);
-  const destination = before ? rows.indexOf(before) : rows.length;
-  const next = destination > index ? destination - 1 : destination;
+  let place;
+  let next;
+  if (committed) {
+    // 拖拽期间卡片已实时插入最终位置，这里只需同步数据顺序。
+    place = cities.find((item) => String(item.id) === row.dataset.cityId);
+    next = index;
+    if (!place) return false;
+    if (cities[next] === place) {
+      // 放回了原位置：只让卡片落回槽位，不改动数据。
+      settleRow(row, releasedRect);
+      return false;
+    }
+  } else {
+    if (before === row || before === row.nextElementSibling) return false;
+    const destination = before ? rows.indexOf(before) : rows.length;
+    next = destination > index ? destination - 1 : destination;
+    place = cities[index];
+  }
   const hadFocus = button === document.activeElement;
-  const positions = motionAllowed.matches ? rows.map((item) => item.getBoundingClientRect()) : [];
-  for (const item of rows) item.getAnimations().forEach((animation) => animation.cancel());
+  const positions = motionAllowed.matches && !committed ? rows.map((item) => item.getBoundingClientRect()) : [];
+  if (!committed) for (const item of rows) item.getAnimations().forEach((animation) => animation.cancel());
 
-  const [place] = cities.splice(index, 1);
-  cities.splice(next, 0, place);
-  if (typeof savedCitiesList.moveBefore === 'function') savedCitiesList.moveBefore(row, before);
-  else savedCitiesList.insertBefore(row, before);
+  if (committed) {
+    cities.splice(cities.indexOf(place), 1);
+    cities.splice(next, 0, place);
+    settleRow(row, releasedRect);
+  } else {
+    cities.splice(index, 1);
+    cities.splice(next, 0, place);
+    if (typeof savedCitiesList.moveBefore === 'function') savedCitiesList.moveBefore(row, before);
+    else savedCitiesList.insertBefore(row, before);
+  }
   row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (hadFocus) button.focus({ preventScroll: true });
   saveCities();

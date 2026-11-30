@@ -1,13 +1,53 @@
+const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
+
 export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) {
   let drag;
   let suppressCardClick = false;
 
-  function setMarker(row, edge) {
-    if (drag.marker === row && drag.edge === edge) return;
-    drag.marker?.removeAttribute(drag.edge);
-    drag.marker = row;
-    drag.edge = edge;
-    row?.setAttribute(edge, '');
+  function cancelAnimations(items) {
+    for (const item of items) item.getAnimations().forEach((animation) => animation.cancel());
+  }
+
+  // FLIP：记录移动前位置，重排后用反向补间让位移平滑过渡。
+  function flip(items, starts) {
+    if (!motionAllowed.matches) return;
+    items.forEach((item, index) => {
+      const { left, top } = item.getBoundingClientRect();
+      const x = starts[index].left - left;
+      const y = starts[index].top - top;
+      if (x || y) item.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 150, easing: 'ease-out' });
+    });
+  }
+
+  // 拖拽期间实时重排：被拖卡片移到哪里，其它卡片就立刻让位。
+  function reorder(before) {
+    drag.before = before;
+    const row = drag.row;
+    const siblings = [...list.children].filter((item) => item !== row);
+    const starts = siblings.map((item) => item.getBoundingClientRect());
+    cancelAnimations(siblings);
+    const left = row.offsetLeft;
+    const top = row.offsetTop;
+    if (typeof list.moveBefore === 'function') list.moveBefore(row, before);
+    else list.insertBefore(row, before);
+    // 行的布局位置变了，补正跟随指针的位移量，被拖卡片才不会跳。
+    drag.offsetX += left - row.offsetLeft;
+    drag.offsetY += top - row.offsetTop;
+    flip(siblings, starts);
+  }
+
+  // 取消拖拽时把卡片放回拖拽前的位置。
+  function restoreOrder() {
+    const row = drag.row;
+    if (row.nextElementSibling === drag.originalNext) return;
+    const siblings = [...list.children].filter((item) => item !== row);
+    const released = row.getBoundingClientRect();
+    const starts = siblings.map((item) => item.getBoundingClientRect());
+    cancelAnimations(siblings);
+    if (typeof list.moveBefore === 'function') list.moveBefore(row, drag.originalNext);
+    else list.insertBefore(row, drag.originalNext);
+    flip(siblings, starts);
+    flip([row], [released]);
   }
 
   function updateDrag() {
@@ -20,7 +60,6 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     const pinned = drag.row.hasAttribute('data-pinned');
     const rows = children.filter((row) => row !== drag.row && row.hasAttribute('data-pinned') === pinned);
     const multipleColumns = children.some((row) => row.offsetLeft !== children[0].offsetLeft);
-    list.dataset.dropAxis = multipleColumns ? 'inline' : 'block';
     let target;
     if (multipleColumns) {
       const line = rows.find((row) => layoutY < row.offsetTop + row.offsetHeight);
@@ -33,19 +72,17 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
       target = rows.find((row) => layoutY < row.offsetTop + row.offsetHeight / 2);
     }
     const groupEnd = pinned ? children.find((row) => !row.hasAttribute('data-pinned')) : null;
-    drag.before = target ?? groupEnd ?? null;
-    if (drag.before === drag.row.nextElementSibling) setMarker(null, '');
-    else if (target) setMarker(target, 'data-drop-before');
-    else setMarker(rows.at(-1), 'data-drop-after');
+    const before = target ?? groupEnd ?? null;
+    if (before !== drag.before) reorder(before);
     const shiftX = x - drag.startX + drag.startLeft - bounds.left;
     const shiftY = y - drag.startY + drag.startTop - bounds.top + list.scrollTop - drag.startScroll;
-    const left = drag.row.offsetLeft + shiftX - list.scrollLeft;
-    const top = drag.row.offsetTop + shiftY - list.scrollTop;
+    const left = drag.row.offsetLeft + shiftX + drag.offsetX - list.scrollLeft;
+    const top = drag.row.offsetTop + shiftY + drag.offsetY - list.scrollTop;
     const touchesEdge = left <= 0 || top <= 0 ||
       left + drag.row.offsetWidth >= list.clientWidth ||
       top + drag.row.offsetHeight >= list.clientHeight;
     list.toggleAttribute('data-drag-edge', touchesEdge);
-    drag.row.style.translate = `${shiftX}px ${shiftY}px`;
+    drag.row.style.translate = `${shiftX + drag.offsetX}px ${shiftY + drag.offsetY}px`;
   }
 
   function frame() {
@@ -71,16 +108,15 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     drag.frame = requestAnimationFrame(frame);
   }
 
-  function reset() {
+  function reset(restore = true) {
     if (!drag) return;
     const { row, handle, pointerId, frame: pending } = drag;
     if (pending && handle.matches('.city-card-select')) suppressCardClick = true;
     cancelAnimationFrame(pending);
-    setMarker(null, '');
+    if (restore) restoreOrder();
     drag = null;
     list.removeAttribute('data-reordering-drag');
     list.removeAttribute('data-drag-edge');
-    list.removeAttribute('data-drop-axis');
     row.removeAttribute('data-dragging');
     row.style.removeProperty('translate');
     if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
@@ -99,7 +135,8 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
       row, handle, pointerId: event.pointerId, x: event.clientX, y: event.clientY,
       startX: event.clientX, startY: event.clientY, startLeft: bounds.left,
       startTop: bounds.top, startScroll: list.scrollTop, paddingBottom: parseFloat(getComputedStyle(list).paddingBottom),
-      frame: 0, before: row.nextElementSibling,
+      frame: 0, before: row.nextElementSibling, originalNext: row.nextElementSibling,
+      offsetX: 0, offsetY: 0,
     };
     if (grip) event.preventDefault();
     handle.setPointerCapture(event.pointerId);
@@ -128,8 +165,9 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
       updateDrag();
       const { row, before } = drag;
       const releasedRect = row.getBoundingClientRect();
-      reset();
-      moveCity(row, before, null, releasedRect);
+      // 顺序已在拖拽中实时重排，松手只需提交数据，不再回滚。
+      reset(false);
+      moveCity(row, before, null, releasedRect, true);
     } else {
       reset();
     }
