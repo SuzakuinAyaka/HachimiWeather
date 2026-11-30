@@ -437,9 +437,31 @@ body[data-saver] .forecast-toggle { display: none; }
 .back-top .icon { width: 16px; height: 16px; }
 
 /* 滚动交给内层 .dialog-scroll：外层圆角容器 overflow hidden 裁掉滚动条超出圆角的部分。 */
+@property --fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
-.dialog-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: clamp(14px, 4vw, 24px); }
+.dialog-scroll {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(14px, 4vw, 24px);
+  /* 底部多留一段安全空间：滚到底时末行内容不会被渐隐遮罩盖住。 */
+  padding-block-end: calc(clamp(14px, 4vw, 24px) + 12px);
+  /* 上下渐隐遮罩由滚动进度驱动：在顶部时无上遮罩、到底部时无下遮罩，不可滚动时全部关闭。 */
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  animation: dialog-scroll-fade linear both;
+  animation-timeline: scroll(self);
+}
+@keyframes dialog-scroll-fade {
+  0% { --fade-top: 0px; --fade-bottom: 24px; }
+  2% { --fade-top: 24px; }
+  98% { --fade-bottom: 24px; }
+  100% { --fade-top: 24px; --fade-bottom: 0px; }
+}
 .dialog::backdrop { background: var(--scrim-strong); }
 @supports (transition-behavior: allow-discrete) {
   .dialog {
