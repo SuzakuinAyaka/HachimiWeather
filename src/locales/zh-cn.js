@@ -120,6 +120,7 @@ export default {
   scenePrevious: '上一个背景',
   sceneNext: '下一个背景',
   sceneApply: '应用',
+  sceneApplied: '已应用',
   sceneDiscardTitle: '放弃未应用的更改？',
   sceneDiscardDescription: '退出后会恢复之前的背景和切换设置。',
   sceneDiscard: '放弃更改',

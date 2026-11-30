@@ -46,6 +46,7 @@ const sceneRotationPool = byId('scene-rotation-pool');
 const sceneRotationCount = byId('scene-rotation-count');
 const sceneRotationChecks = byId('scene-rotation-checks');
 const sceneRotationNow = byId('scene-rotation-now');
+const sceneApplyStatus = byId('scene-apply-status');
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -125,6 +126,7 @@ let scenePreview = null;
 let sceneGhost;
 let sceneGhostCount = 0;
 let sceneRotationTimer;
+let sceneApplyStatusTimer;
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
   if (typeof savedSettings?.[key] === 'string') settings[key] = savedSettings[key];
@@ -1431,6 +1433,19 @@ byId('scene-form').addEventListener('submit', (event) => {
   activeScene = scenePreview.scene;
   save('settings', settings);
   sceneDialog.close();
+  clearTimeout(sceneApplyStatusTimer);
+  for (const animation of sceneApplyStatus.getAnimations()) animation.cancel();
+  sceneApplyStatus.textContent = t('sceneApplied');
+  const duration = 2400;
+  if (settings.motion && !settings.performance && motionAllowed.matches) {
+    sceneApplyStatus.animate([
+      { opacity: 0, translate: '0 -4px', easing: 'ease-out' },
+      { opacity: 1, translate: '0 0', offset: .08 },
+      { opacity: 1, translate: '0 0', offset: .9, easing: 'ease-in' },
+      { opacity: 0, translate: '0 -4px' },
+    ], { duration, fill: 'both' });
+  }
+  sceneApplyStatusTimer = setTimeout(() => { sceneApplyStatus.textContent = ''; }, duration);
 });
 languagePicker.addEventListener('change', () => {
   setLocale(languagePicker.value);

@@ -120,6 +120,7 @@ export default {
   scenePrevious: '上一個背景',
   sceneNext: '下一個背景',
   sceneApply: '套用',
+  sceneApplied: '已套用',
   sceneDiscardTitle: '放棄尚未套用的變更？',
   sceneDiscardDescription: '離開後會恢復先前的背景和切換設定。',
   sceneDiscard: '放棄變更',

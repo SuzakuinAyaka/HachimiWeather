@@ -251,6 +251,25 @@
 .scene-prev .icon { transform: rotate(180deg); }
 .scene-preview-buttons { display: flex; flex: none; gap: 8px; justify-content: flex-end; }
 .scene-apply { flex: none; }
+.scene-apply-status {
+  position: fixed;
+  z-index: 5;
+  inset: max(84px, calc(var(--safe-top) + 64px)) 0 auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 32px);
+  margin: 0 auto;
+  pointer-events: none;
+}
+.scene-apply-status:not(:empty) {
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 5px 18px var(--glass-shadow);
+  font-size: 14px;
+  text-align: center;
+}
 @media (max-width: 470px) {
   .scene-preview-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 }

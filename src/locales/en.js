@@ -120,6 +120,7 @@ export default {
   scenePrevious: 'Previous background',
   sceneNext: 'Next background',
   sceneApply: 'Apply',
+  sceneApplied: 'Applied',
   sceneDiscardTitle: 'Discard unapplied changes?',
   sceneDiscardDescription: 'Your previous background and rotation settings will be restored.',
   sceneDiscard: 'Discard changes',
