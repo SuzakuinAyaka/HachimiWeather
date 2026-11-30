@@ -133,6 +133,7 @@ export default {
   sceneRotation1Hour: '1 hour',
   sceneRotationCustom: 'Custom',
   sceneRotationAmount: 'Interval',
+  sceneRotationMinimum: 'Rotation interval must be at least 3 seconds',
   sceneRotationUnit: 'Unit',
   sceneRotationSeconds: 'Seconds',
   sceneRotationMinutes: 'Minutes',

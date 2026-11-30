@@ -133,6 +133,7 @@ export default {
   sceneRotation1Hour: '1 小時',
   sceneRotationCustom: '自訂',
   sceneRotationAmount: '間隔時間',
+  sceneRotationMinimum: '自動切換間隔不能少於 3 秒',
   sceneRotationUnit: '單位',
   sceneRotationSeconds: '秒',
   sceneRotationMinutes: '分鐘',

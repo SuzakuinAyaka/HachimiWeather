@@ -56,6 +56,7 @@ const defaults = { clock: true, date: true, city: true, temperature: true, forec
 const interval = 15 * 60 * 1000;
 // 浏览器计时器的延迟上限是 32 位有符号整数毫秒。
 const maxSceneRotationSeconds = 2_147_483;
+const minSceneRotationSeconds = 3;
 
 function read(key) {
   try {
@@ -89,7 +90,7 @@ if (['light', 'dark'].includes(savedSettings?.theme)) settings.theme = savedSett
 if (savedSettings?.scene === 'random' || sceneOptions.includes(savedSettings?.scene)) settings.scene = savedSettings.scene;
 const savedRotation = savedSettings?.sceneRotationSeconds;
 if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= maxSceneRotationSeconds) {
-  settings.sceneRotationSeconds = savedRotation;
+  settings.sceneRotationSeconds = Math.max(minSceneRotationSeconds, savedRotation);
 }
 let activeScene = resolveScene(settings.scene);
 let scenePreview = null;
@@ -376,6 +377,12 @@ function previewScene(preference, scene = resolveScene(preference)) {
   scenePreview = { preference, scene };
   syncSceneSelection(preference);
   scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].querySelector('[data-i18n]').textContent;
+  // 自动切换开启时，当前显示哪一张会随轮换变化，选中即应用。
+  if (settings.sceneRotationSeconds > 0) {
+    settings.scene = preference;
+    activeScene = scene;
+    save('settings', settings);
+  }
   applyAppearance();
 }
 
@@ -388,11 +395,20 @@ function currentScenePreference() {
   return settings.scene === 'random' ? 'random' : activeScene;
 }
 
+function updateRotationValidity() {
+  const tooShort = sceneRotation.value === 'custom'
+    && sceneRotationAmount.valueAsNumber * Number(sceneRotationUnit.value) < minSceneRotationSeconds;
+  sceneRotationAmount.setCustomValidity(tooShort ? t('sceneRotationMinimum') : '');
+}
+
 function updateRotationFields() {
   const custom = sceneRotation.value === 'custom';
   sceneRotationCustom.hidden = !custom;
   sceneRotationAmount.disabled = !custom;
-  sceneRotationAmount.max = Math.floor(maxSceneRotationSeconds / Number(sceneRotationUnit.value));
+  const unit = Number(sceneRotationUnit.value);
+  sceneRotationAmount.min = String(Math.ceil(minSceneRotationSeconds / unit));
+  sceneRotationAmount.max = String(Math.floor(maxSceneRotationSeconds / unit));
+  updateRotationValidity();
 }
 
 function openRotationFields() {
@@ -1195,6 +1211,8 @@ for (const strip of sceneList.querySelectorAll('.scene-strip')) {
 }
 sceneRotation.addEventListener('change', updateRotationFields);
 sceneRotationUnit.addEventListener('change', updateRotationFields);
+sceneRotationAmount.addEventListener('input', updateRotationValidity);
+sceneRotationAmount.addEventListener('change', updateRotationValidity);
 sceneRotationAmount.addEventListener('invalid', () => setSceneListExpanded(true));
 byId('scene-rotation-now').addEventListener('click', () => {
   const { preference, scene } = scenePreview;
