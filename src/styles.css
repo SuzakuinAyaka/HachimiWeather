@@ -794,9 +794,9 @@ body[data-saver] .quick-forecast { grid-column: 2; }
           radial-gradient(ellipse farthest-side at var(--glass-x, 50%) var(--glass-y, 50%), var(--glass-edge-bright), var(--glass-edge-soft) 55%, transparent 125%),
           linear-gradient(var(--glass-edge-base), var(--glass-edge-base));
       }
-      /* 封面与屏保右上角的按钮沿用卡片的鼠标边缘高亮。 */
-      :root:not([data-performance]) .hero-control { position: relative; }
-      :root:not([data-performance]) :is(.details .panel, .quick-forecast, .hero-control)::before {
+      /* 封面、屏保工具栏和背景切换按钮沿用卡片的鼠标边缘高亮。 */
+      :root:not([data-performance]) :is(.hero-control, .scene-rotation-now:enabled) { position: relative; }
+      :root:not([data-performance]) :is(.details .panel, .quick-forecast, .hero-control, .scene-rotation-now:enabled)::before {
         content: '';
         position: absolute;
         inset: -1px;
@@ -810,7 +810,7 @@ body[data-saver] .quick-forecast { grid-column: 2; }
         opacity: 0;
         transition: opacity .18s ease;
       }
-      :root:not([data-performance]) :is(.details .panel, .quick-forecast, .hero-control):hover::before { opacity: 1; }
+      :root:not([data-performance]) :is(.details .panel, .quick-forecast, .hero-control, .scene-rotation-now:enabled):hover::before { opacity: 1; }
     }
   }
 }
