@@ -70,14 +70,38 @@
   --hero-control-hover: hsl(0 0% 26% / .92);
 }
 :root[data-local-wallpaper] .hero-header { text-shadow: 0 1px 5px #000; }
+:root[data-local-wallpaper] :is(.quick-forecast, .scene-dialog) {
+  --wallpaper-glass: rgb(249 251 254 / .8);
+  --wallpaper-surface: #f5f7f9;
+  --wallpaper-ink: #22303e;
+  --wallpaper-muted: #414d5c;
+}
 :root[data-local-wallpaper] .quick-forecast {
-  --quick-background: #fff;
-  --hero-text: #22303e;
-  --hero-secondary: #536174;
+  --quick-background: var(--wallpaper-surface);
+  --quick-glass: var(--wallpaper-glass);
+  --hero-text: var(--wallpaper-ink);
+  --hero-secondary: var(--wallpaper-muted);
   --hero-emphasis: #365571;
-  --hero-border: #dce1e8;
-  --hero-rule: #dce1e8;
+  --hero-border: #ffffff8c;
+  --hero-rule: #22303e24;
   color: var(--hero-text);
+}
+:root[data-local-wallpaper] .scene-dialog {
+  color-scheme: light;
+  --ground: var(--wallpaper-surface);
+  --glass-dialog: var(--wallpaper-glass);
+  --glass-highlight: #ffffff8c;
+  --dialog-shadow: #22303e40;
+  --ink: var(--wallpaper-ink);
+  --muted: var(--wallpaper-muted);
+  --line: #22303e30;
+  --surface: #ffffff8c;
+  --hover: #ffffffb8;
+  --field-border: #657489;
+  --accent: #365571;
+  --accent-soft: #e3edf6;
+  --accent-strong: #355978;
+  --accent-strong-hover: #294661;
 }
 
 :root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) {
