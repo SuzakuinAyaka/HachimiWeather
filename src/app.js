@@ -948,6 +948,34 @@ setInterval(() => {
 }, 60_000);
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
+// 滚轮整页切换：首屏向下滚进详情，详情顶部向上滚回首屏。
+// 滚动动画走 CSS scroll-behavior 的原生平滑滚动，这里只判定锚点并合并滚轮连发。
+let snapHold = 0;
+let snapRelease;
+document.addEventListener('wheel', (event) => {
+  if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  if (Date.now() < snapHold) {
+    event.preventDefault();
+    return;
+  }
+  const limit = window.innerHeight / 4;
+  const heroTop = hero.getBoundingClientRect().top;
+  const detailsTop = detailsSection.getBoundingClientRect().top;
+  const target = Math.abs(heroTop) < limit && event.deltaY > 0 ? detailsSection :
+    Math.abs(detailsTop) < limit && event.deltaY < 0 ? hero : null;
+  if (!target) return;
+  event.preventDefault();
+  // 平滑滚动期间吞掉滚轮连发，落位（scrollend）或超时后放行。
+  snapHold = Date.now() + 1000;
+  clearTimeout(snapRelease);
+  snapRelease = setTimeout(() => { snapHold = 0; }, 1000);
+  window.addEventListener('scrollend', () => {
+    clearTimeout(snapRelease);
+    snapHold = 0;
+  }, { once: true });
+  target.scrollIntoView({ block: 'start' });
+}, { passive: false });
 createRainDrops();
 if (!followsLocation) {
   refreshCityName(city);

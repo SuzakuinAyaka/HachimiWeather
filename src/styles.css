@@ -56,8 +56,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scrollbar-width: none; }
+html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html:has(.dialog[open]) { overflow: clip; }
 :is(.dialog, .hourly-scroll, .saved-cities, .city-results) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 @supports selector(::-webkit-scrollbar-thumb) {
