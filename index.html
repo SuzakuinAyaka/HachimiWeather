@@ -17,6 +17,7 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5m-5 5 5-5 5 5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
     <symbol id="i-pushpin" viewBox="0 0 24 24"><path d="m16 3 5 5-3 1-3 4v3l-1 1-7-7 1-1h3l4-3 1-3ZM10.5 13.5 4 20"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -884,6 +885,11 @@
     <div class="dialog-heading">
       <h2 id="scene-label" data-i18n="backgroundTheme">背景</h2>
       <div class="scene-heading-actions">
+        <label class="scene-upload-label">
+          <input class="visually-hidden" id="scene-upload-input" type="file" accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.bmp,image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" aria-describedby="scene-upload-status">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+          <span data-i18n="sceneUpload">上传壁纸</span>
+        </label>
         <button class="scene-icon-button scene-list-toggle" id="scene-list-toggle" type="button" aria-label="背景列表" data-i18n-label="sceneList" aria-controls="scene-list" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <button class="close-button" type="button" aria-label="关闭" data-i18n-label="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
@@ -895,6 +901,7 @@
       <a id="scene-wallpaper-tab" role="tab" href="#scene-wallpaper-panel" aria-controls="scene-wallpaper-panel" aria-selected="true" data-i18n="sceneWallpapers">壁纸</a>
       <a id="scene-settings-tab" role="tab" href="#scene-settings-panel" aria-controls="scene-settings-panel" aria-selected="false" tabindex="-1" data-i18n="sceneSettings">设置</a>
     </div>
+    <p class="scene-upload-status" id="scene-upload-status" role="status"></p>
     <div class="dialog-scroll">
       <div class="scene-choices">
         <div id="scene-settings-panel" role="tabpanel" aria-labelledby="scene-settings-tab" hidden>
@@ -959,16 +966,7 @@
           </details>
         </fieldset>
         </div>
-        <div class="scene-wallpaper-panel" id="scene-wallpaper-panel" role="tabpanel" aria-labelledby="scene-wallpaper-tab">
-        <div class="scene-upload-tools">
-          <label class="scene-upload-label">
-            <input class="visually-hidden" id="scene-upload-input" type="file" accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.bmp,image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" aria-describedby="scene-upload-status">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
-            <span data-i18n="sceneUpload">上传壁纸</span>
-          </label>
-          <p class="scene-upload-status" id="scene-upload-status" role="status"></p>
-        </div>
-        <div class="scene-gallery">
+        <div class="scene-gallery" id="scene-wallpaper-panel" role="tabpanel" aria-labelledby="scene-wallpaper-tab">
         <div class="scene-row" role="group" aria-labelledby="scene-nature-title">
           <h3 id="scene-nature-title" data-i18n="sceneNature">自然风景</h3>
           <div class="scene-strip">
@@ -1027,7 +1025,6 @@
         <div class="scene-row" id="scene-uploaded-group" role="group" aria-labelledby="scene-uploaded-title" hidden>
           <h3 id="scene-uploaded-title" data-i18n="sceneUploaded">我的壁纸</h3>
           <div class="scene-strip" id="scene-uploaded-cards"></div>
-        </div>
         </div>
         </div>
       </div>
