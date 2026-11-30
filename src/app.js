@@ -29,6 +29,7 @@ const settingsDialog = byId('settings-dialog');
 const sceneDialog = byId('scene-dialog');
 const sceneDiscardDialog = byId('scene-discard-dialog');
 const sceneList = byId('scene-list');
+const sceneListScroll = sceneList.querySelector('.dialog-scroll');
 const sceneListToggle = byId('scene-list-toggle');
 const scenePreviewName = byId('scene-preview-name');
 const sceneRandom = byId('scene-random');
@@ -1199,6 +1200,12 @@ sceneListToggle.addEventListener('click', () => {
   setSceneListExpanded(sceneList.inert);
   showSelectedScene();
 });
+const sceneListResize = new ResizeObserver(() => {
+  const { clientHeight, scrollHeight } = sceneListScroll;
+  sceneListScroll.toggleAttribute('data-scrollable-y', clientHeight > 0 && scrollHeight - clientHeight > 1);
+});
+sceneListResize.observe(sceneListScroll);
+sceneListResize.observe(sceneListScroll.firstElementChild);
 const sceneStripResize = new ResizeObserver((entries) => {
   for (const { target } of entries) updateSceneStripEdges(target);
 });

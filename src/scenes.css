@@ -233,6 +233,10 @@
   gap: 13px;
   padding: clamp(14px, 4vw, 24px);
 }
+@media (any-hover: hover) and (any-pointer: fine) {
+  /* 纵向滚动条旁留出连续的滚轮区域，处于横向分组之外。 */
+  .scene-list .dialog-scroll[data-scrollable-y] .scene-choices { padding-inline-end: 40px; }
+}
 .scene-row { min-width: 0; }
 .scene-playback {
   --scene-playback-columns: minmax(0, .9fr) minmax(0, 1.1fr);
