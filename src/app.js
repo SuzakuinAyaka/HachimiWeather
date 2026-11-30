@@ -963,8 +963,7 @@ function snapTo(target) {
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
 }
-function snapTarget(down) {
-  if (Date.now() < snapHold || saver || cityDialog.open || settingsDialog.open) return null;
+function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
   const detailsTop = detailsSection.getBoundingClientRect().top;
@@ -974,21 +973,28 @@ function snapTarget(down) {
 let touchOrigin;
 document.addEventListener('touchstart', (event) => {
   const [touch] = event.touches;
-  touchOrigin = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, t: event.timeStamp } : null;
+  // 起手位置决定滑动意图：视口顶越过详情顶就算在详情页内。
+  touchOrigin = event.touches.length === 1 ? {
+    x: touch.clientX,
+    y: touch.clientY,
+    fromDetails: detailsSection.getBoundingClientRect().top <= 0,
+  } : null;
 }, { passive: true });
 document.addEventListener('touchcancel', () => { touchOrigin = null; }, { passive: true });
 document.addEventListener('touchend', (event) => {
-  // 只要明确地纵向划了一下就整页切换；轻点或横向滑动不触发。
+  // 起手在首屏：纵向划一下进详情；起手在详情页任意深度：向顶部方向划一下回首屏。
   const [touch] = event.changedTouches;
   if (!touchOrigin || !touch) return;
   const dx = touch.clientX - touchOrigin.x;
   const dy = touch.clientY - touchOrigin.y;
+  const { fromDetails } = touchOrigin;
   touchOrigin = null;
   if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
-  const target = snapTarget(dy < 0);
-  if (!target) return;
+  const deeper = dy < 0; // 手指上划 = 视口走向文档深处
+  if (deeper === fromDetails) return;
+  if (Date.now() < snapHold || saver || cityDialog.open || settingsDialog.open) return;
   event.preventDefault(); // 切页取代松手后的惯性滚动
-  snapTo(target);
+  snapTo(deeper ? detailsSection : hero);
 }, { passive: false });
 document.addEventListener('wheel', (event) => {
   if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
@@ -997,7 +1003,7 @@ document.addEventListener('wheel', (event) => {
     event.preventDefault();
     return;
   }
-  const target = snapTarget(event.deltaY > 0);
+  const target = snapAnchor(event.deltaY > 0);
   if (!target) return;
   event.preventDefault();
   snapTo(target);
