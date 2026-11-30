@@ -954,6 +954,8 @@ setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 let snapHold = 0;
 let snapRelease;
 function snapTo(target) {
+  boundaryAt = 0; // 任何整页滚动都结束越界会话
+  clearTimeout(boundaryIdleTimer);
   // 切页动画期间吞掉后续连发，落位（scrollend）或短暂超时后放行。
   snapHold = Date.now() + 500;
   clearTimeout(snapRelease);
@@ -964,31 +966,40 @@ function snapTo(target) {
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
 }
-let edgeGraceAt = 0; // 防抖吸附发生的时刻
-let lastUpAt = 0;    // 最近一次向上滚轮的时刻（吸附动画锁内的连滚也计入）
-function snapAnchor(down) {
-  const limit = window.innerHeight / 4;
-  const heroTop = hero.getBoundingClientRect().top;
-  const detailsTop = detailsSection.getBoundingClientRect().top;
-  const now = Date.now();
-  if (down) {
-    edgeGraceAt = 0;
-    return Math.abs(heroTop) < limit ? detailsSection : null;
+const edgeLimit = () => window.innerHeight / 4;
+let boundaryAt = 0;        // 视口越过详情页顶（封面露出）的时刻；0 = 未越界
+let boundaryIdleTimer = 0; // 越界后停手自动吸附回详情顶的定时器
+let lastUpAt = 0;          // 最近一次向上滚轮的时刻
+let prevUpAt = 0;          // 上上次向上滚轮的时刻
+let upInterval = 0;        // 向上滚轮的平均间隔（指数平滑，毫秒）
+function boundaryCheck() {
+  // 触摸拖拽中或用户仍在滚动（0.9 秒内滚过）时不吸附，稍后重查；
+  // 定时器时长自适应滚轮节奏（见 wheel 监听），用户的下一格总能先于吸附到达。
+  if (touchOrigin || Date.now() - lastUpAt < 900) {
+    boundaryIdleTimer = setTimeout(boundaryCheck, 500);
+    return;
   }
-  if (Math.abs(heroTop) < limit) return null; // 已在封面顶部：向上滚是越界甩动
-  if (detailsTop <= 0) return null; // 详情页内向上滚：普通滚动
-  // 越过详情页顶：第一次先吸附回详情顶部——用户可能只是想回详情顶。
-  // 吸附之后用户再次滚出边界（无论节奏快慢），都视为确认「继续向上」，整页回封面；
-  // 吸附后 0.4 秒内的连发尾仍按惯性继续吸附，8 秒未再越界则旧会话过期、重新防抖。
-  const sinceSnap = now - edgeGraceAt;
-  const continued = edgeGraceAt && sinceSnap < 8000 && lastUpAt > edgeGraceAt;
-  if (!continued || sinceSnap < 400) {
-    edgeGraceAt = now;
-    return detailsSection;
+  if (boundaryAt && detailsSection.getBoundingClientRect().top > 0 &&
+    Math.abs(hero.getBoundingClientRect().top) >= edgeLimit()) {
+    boundaryAt = 0;
+    snapTo(detailsSection);
   }
-  edgeGraceAt = 0; // 会话完成：回封面后重新进入防抖
-  return hero;
 }
+// 越界状态跟踪：滚出详情页顶（封面露出且不在封面顶邻域）即进入越界状态，启动
+// 「停手吸附」定时器——时长随用户的滚轮节奏自适应（间隔的 1.25 倍），保证下一格
+// 滚轮先于吸附到达；用户滚回详情内或封面顶则退出越界状态。
+window.addEventListener('scroll', () => {
+  const over = detailsSection.getBoundingClientRect().top > 0 &&
+    Math.abs(hero.getBoundingClientRect().top) >= edgeLimit();
+  if (over && !boundaryAt) {
+    boundaryAt = Date.now();
+    clearTimeout(boundaryIdleTimer);
+    boundaryIdleTimer = setTimeout(boundaryCheck, Math.min(6000, Math.max(1200, Math.round(upInterval * 1.25))));
+  } else if (!over && boundaryAt) {
+    boundaryAt = 0;
+    clearTimeout(boundaryIdleTimer);
+  }
+}, { passive: true });
 let touchOrigin;
 let snapHintActive = false;
 function setSnapHint(active) {
@@ -1056,15 +1067,30 @@ document.addEventListener('touchend', (event) => {
 document.addEventListener('wheel', (event) => {
   if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-  if (event.deltaY < 0) lastUpAt = Date.now(); // 吸附动画锁内的连滚也算持续向上滚
+  if (event.deltaY < 0) {
+    const now = Date.now();
+    const gap = Math.min(now - prevUpAt, 10000);
+    if (prevUpAt && gap > 0) upInterval = upInterval ? Math.round(upInterval * 0.6 + gap * 0.4) : gap;
+    prevUpAt = now;
+    lastUpAt = now;
+  }
   if (Date.now() < snapHold) {
     event.preventDefault();
     return;
   }
-  const target = snapAnchor(event.deltaY > 0);
-  if (!target) return;
-  event.preventDefault();
-  snapTo(target);
+  const detailsTop = detailsSection.getBoundingClientRect().top;
+  const heroTop = hero.getBoundingClientRect().top;
+  // 已滚出详情页顶（封面露出）仍向上滚：整页回封面。滚回详情内或封面顶邻域则普通滚动。
+  if (event.deltaY < 0 && detailsTop > 0 && Math.abs(heroTop) >= edgeLimit()) {
+    event.preventDefault();
+    snapTo(hero);
+    return;
+  }
+  // 首屏（封面顶）向下滚进详情。
+  if (event.deltaY > 0 && Math.abs(heroTop) < edgeLimit()) {
+    event.preventDefault();
+    snapTo(detailsSection);
+  }
 }, { passive: false });
 createRainDrops();
 if (!followsLocation) {
