@@ -13,6 +13,13 @@
   --track: #e6e8db;
   --field-border: #9caea1;
   --green: #2d6755;
+  --green-strong: #285946;
+  --green-strong-hover: #1b4435;
+  --switch-off: #7d8083;
+  --switch-knob: #fff;
+  --scrim: #12292366;
+  --scrim-strong: #12292388;
+  --quick-glass: #20473dd1;
   --temper: #b45e35;
   --temp-line: #3e544d;
   --cold: #356887;
@@ -44,6 +51,7 @@
   --track: #354940;
   --field-border: #708b7c;
   --green: #a6d9ba;
+  --switch-knob: #1e322b;
   --temper: #f0b188;
   --temp-line: #e7e7cf;
   --cold: #a9d4ef;
@@ -286,8 +294,8 @@ body[data-saver] .forecast-toggle { display: none; }
 }
 .saver-editor-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .saver-editor-header h2 { font-size: 17px; }
-.saver-editor-done { min-height: 44px; padding-inline: 15px; border: 0; border-radius: 999px; color: #fff; background: #285946; }
-.saver-editor-done:hover { background: #1b4435; }
+.saver-editor-done { min-height: 44px; padding-inline: 15px; border: 0; border-radius: 999px; color: #fff; background: var(--green-strong); }
+.saver-editor-done:hover { background: var(--green-strong-hover); }
 .saver-editor-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; min-width: 0; margin: 5px 0 0; padding: 0; border: 0; }
 .saver-editor-options .setting { font-size: 14px; }
 
@@ -427,7 +435,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .back-top .icon { width: 16px; height: 16px; }
 
 .dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); }
-.dialog::backdrop { background: #12292388; }
+.dialog::backdrop { background: var(--scrim-strong); }
 @supports (transition-behavior: allow-discrete) {
   .dialog {
     opacity: 0;
@@ -452,8 +460,8 @@ body[data-saver] .forecast-toggle { display: none; }
 .search-form:focus-within { border-color: var(--green); outline: 2px solid var(--green); outline-offset: 2px; }
 .search-form input { min-width: 0; flex: 1; min-height: 44px; border: 0; color: var(--ink); background: transparent; }
 .search-form input:focus-visible { outline: none; }
-.search-form button { min-height: 44px; padding: 0 15px; border: 0; border-radius: 8px; color: white; background: #285946; }
-.search-form button:hover { background: #1b4435; }
+.search-form button { min-height: 44px; padding: 0 15px; border: 0; border-radius: 8px; color: white; background: var(--green-strong); }
+.search-form button:hover { background: var(--green-strong-hover); }
 .search-hint, .search-message { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .search-hint { display: grid; align-content: center; min-height: 92px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); }
 .search-message { margin: 0 0 6px; }
@@ -577,8 +585,9 @@ body[data-saver] .forecast-toggle { display: none; }
 .settings-group h3 { margin-bottom: 2px; color: var(--muted); font-size: 14px; font-weight: 650; }
 .settings-group .setting:last-of-type { border-bottom: 0; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; border-bottom: 1px solid var(--line); cursor: pointer; }
-.setting input { appearance: none; flex: 0 0 auto; width: 44px; height: 25px; margin: 0 3px; border: 1px solid var(--field-border); border-radius: 999px; color: var(--ink); /* 关闭态用中性灰，避免与开启态的主题绿混淆。 */ background: #7d8083 radial-gradient(circle, #fff 0 7px, transparent 7.5px) no-repeat left center / 22px 22px; cursor: pointer; transition: background-color .18s ease, background-position .18s ease; }
-.setting input:checked { background-color: #22684c; background-position: right center; }
+.setting input { appearance: none; flex: 0 0 auto; width: 44px; height: 25px; margin: 0 3px; border: 1px solid var(--field-border); border-radius: 999px; color: var(--ink); /* 关闭态用中性灰白点，避免与开启态的主题绿混淆。 */ background: var(--switch-off) radial-gradient(circle, #fff 0 7px, transparent 7.5px) no-repeat left center / 22px 22px; cursor: pointer; transition: background-color .18s ease, background-position .18s ease; }
+/* 开启态走主题绿，圆点颜色随主题切换（浅色白点、深色深点保证对比）。 */
+.setting input:checked { background: var(--green) radial-gradient(circle, var(--switch-knob) 0 7px, transparent 7.5px) no-repeat right center / 22px 22px; }
 .setting-hint { margin: 0 0 7px; color: var(--muted); font-size: 12px; }
 .settings-choice-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); padding-block: 6px; cursor: default; }
 @container (width < 21rem) {
@@ -603,7 +612,8 @@ body[data-saver] .forecast-toggle { display: none; }
 .language-control option { color: var(--ink); background: var(--surface); }
 /* 支持 customizable select 的浏览器里，展开列表统一为与卡片一致的圆角样式。 */
 @supports selector(::picker(select)) {
-  .language-control select { appearance: base-select; }
+  /* base-select 会把 select 变成 inline-flex，显式居中文字避免行盒贴顶。 */
+  .language-control select { appearance: base-select; display: inline-flex; align-items: center; padding-block: 0; }
   .language-control select::picker-icon { display: none; }
   .language-control select::picker(select) {
     appearance: base-select;
@@ -612,11 +622,11 @@ body[data-saver] .forecast-toggle { display: none; }
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
-    box-shadow: 0 12px 30px -18px #12292366;
+    box-shadow: 0 12px 30px -18px var(--scrim);
   }
-  .language-control option { position: relative; min-height: 36px; padding: 6px 11px 6px 30px; margin: 2px; border-radius: 8px; }
-  /* 勾选标记绝对定位到左缘预留区，选中项的文字不再被挤偏。 */
-  .language-control option::checkmark { position: absolute; inset-inline-start: 10px; top: 50%; translate: 0 -50%; }
+  .language-control option { min-height: 36px; padding: 6px 11px; margin: 2px; border-radius: 8px; }
+  /* 隐藏勾选标记，所有选项文字位置完全一致；选中项以背景高亮标识（同分段选项）。 */
+  .language-control option::checkmark { display: none; }
   .language-control option:checked { background: var(--hover); }
 }
 .segmented { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
@@ -631,7 +641,7 @@ body[data-saver] .forecast-toggle { display: none; }
 
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }
-  :root:not([data-performance]) .quick-forecast { background: #20473dd1; backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px #fff2d42b; }
+  :root:not([data-performance]) .quick-forecast { background: var(--quick-glass); backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px #fff2d42b; }
   :root:not([data-performance]) .details {
     /* 磨砂档：多层冷暖光晕给面板提供有层次的可模糊内容。 */
     background:
@@ -644,7 +654,7 @@ body[data-saver] .forecast-toggle { display: none; }
   }
   :root:not([data-performance]) .panel { background: var(--glass-panel); backdrop-filter: blur(14px); box-shadow: inset 0 1px var(--glass-highlight); }
   :root:not([data-performance]) :is(.dialog, .saver-editor) { background: var(--glass-dialog); backdrop-filter: blur(18px) saturate(1.12); box-shadow: 0 18px 55px #10282440, inset 0 1px var(--glass-highlight); }
-  :root:not([data-performance]) .dialog::backdrop { background: #12292366; }
+  :root:not([data-performance]) .dialog::backdrop { background: var(--scrim); }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     :root:not([data-performance]) :is(.details .panel, .quick-forecast) { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
