@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#203e3b">
   <meta name="description" content="随天气变化的风景屏保，以及你所在城市的逐小时和七天预报。">
@@ -378,14 +378,14 @@
   <div class="snap-hint" id="snap-hint" aria-hidden="true"><svg class="snap-hint-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M7 0l7 8H0Z"/></svg><span data-i18n="snapToTop">松手返回封面</span></div>
 
   <dialog class="dialog city-dialog" id="city-dialog" closedby="any" aria-labelledby="city-dialog-title">
-    <div class="dialog-scroll">
     <div class="dialog-heading"><h2 id="city-dialog-title" data-i18n="manageCities">城市管理</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-scroll">
+    <button class="city-add-toggle" id="city-add-toggle" type="button" aria-expanded="false" aria-controls="search-panel" autofocus>
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addCityTitle">添加城市</span>
+      <svg class="icon city-add-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </button>
     <div class="city-columns">
       <section class="saved-city-section" aria-labelledby="saved-cities-title">
-        <button class="city-add-toggle" id="city-add-toggle" type="button" aria-expanded="false" aria-controls="search-panel" autofocus>
-          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="addCityTitle">添加城市</span>
-          <svg class="icon city-add-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-        </button>
         <div class="location-entry" id="location-entry">
           <label class="setting location-switch-row"><span data-i18n="enableLocation">启用定位</span><input type="checkbox" role="switch" name="location" data-setting aria-describedby="location-privacy"></label>
           <p class="setting-hint" id="location-privacy" data-i18n="locationPrivacy">开启后浏览器会请求定位权限，坐标仅用于查询地名和提供天气；关闭定位时会清除相关缓存。</p>
@@ -401,12 +401,11 @@
           </div>
         </div>
         <h3 id="saved-cities-title" data-i18n="savedCities">常用城市</h3>
-        <p class="visually-hidden" id="city-order-help" data-i18n="cityOrderHelp">在拖拽把柄上按方向键调整顺序。</p>
+        <p class="visually-hidden" id="city-order-help" data-i18n="cityOrderHelp">点按打开排序按钮，也可以拖动或使用方向键。</p>
         <ul class="saved-cities" id="saved-cities"></ul>
         <p class="visually-hidden" id="city-list-status" role="status"></p>
       </section>
-      <section class="search-panel" id="search-panel" aria-labelledby="city-add-toggle" hidden inert>
-        <div class="search-panel-content">
+      <section class="search-panel" id="search-panel" aria-labelledby="search-results-title" hidden inert>
           <form class="search-form" id="city-form" role="search" aria-label="搜索城市" data-i18n-label="searchCities">
             <label class="visually-hidden" for="city-query" data-i18n="cityName">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
             <input id="city-query" type="search" placeholder="例如：北京、London" aria-describedby="search-hint" aria-errormessage="search-message" autocomplete="off" maxlength="100"><button type="submit" data-i18n="search">搜索</button>
@@ -417,7 +416,6 @@
             <p class="search-message" id="search-message" role="status"></p>
             <ul class="city-results" id="city-results" hidden></ul>
           </section>
-        </div>
       </section>
     </div>
     </div>
@@ -452,7 +450,7 @@
       <h3 id="settings-motion-title" data-i18n="motionPerformance">动效与性能</h3>
       <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
       <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
-      <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">关闭面板的磨砂模糊。</p>
+      <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">关闭磨砂模糊和持续背景动效，简化页面切换动画。</p>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
       <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>

@@ -406,8 +406,11 @@
 }
 
 @media (max-aspect-ratio: 4/5) {
-  /* 新场景的地标画在中间，竖屏保留中心构图。 */
-  :root[data-scene]:not([data-scene='lake']) .scene { width: 100%; left: 0; }
+  /* 竖屏保留地标的中心裁切，单独把日月移进可见天空。 */
+  .scene :is(.scene-sun, .scene-moon) {
+    transform-origin: 1076px 330px;
+    transform: translate(-210px, -70px) scale(.68);
+  }
 }
 @media (forced-colors: active) {
   .scene-strip > label:has(:checked) { border-color: Highlight; }

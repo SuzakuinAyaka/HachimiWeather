@@ -12,7 +12,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
 
   // FLIP：记录移动前位置，重排后用反向补间让位移平滑过渡。
   function flip(items, starts) {
-    if (!motionAllowed.matches) return;
+    if (!motionAllowed.matches || document.documentElement.hasAttribute('data-performance')) return;
     items.forEach((item, index) => {
       const { left, top } = item.getBoundingClientRect();
       const x = starts[index].left - left;
@@ -113,7 +113,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
   function reset(restore = true) {
     if (!drag) return;
     const { row, handle, pointerId, frame: pending } = drag;
-    if (pending && handle.matches('.city-card-select')) suppressCardClick = true;
+    if (pending) suppressCardClick = true;
     cancelAnimationFrame(pending);
     if (restore) restoreOrder();
     drag = null;
@@ -144,7 +144,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
     handle.setPointerCapture(event.pointerId);
   });
   list.addEventListener('click', (event) => {
-    // 按住卡片拖动后的合成点击不应切换城市。
+    // 拖动产生的合成点击不应切换城市或打开排序按钮。
     if (!suppressCardClick || !event.detail) return;
     suppressCardClick = false;
     event.preventDefault();

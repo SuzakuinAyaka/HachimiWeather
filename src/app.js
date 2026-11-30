@@ -11,6 +11,7 @@ const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
 const snapHintLabel = snapHint.querySelector('span');
 const quickForecast = byId('quick-forecast');
+const forecastToggle = byId('forecast-toggle');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
 const cityAddToggle = byId('city-add-toggle');
@@ -133,7 +134,9 @@ let cityRangeRequest;
 const cityNames = new Map();
 const cityNameRequests = new Map();
 let saver = false;
+let forecastExpanded = settings.expandedForecast;
 let saverEntering = false;
+let saverAnimations = [];
 let previewOnly = false;
 let saverEditorOrigin = null;
 let usedFullscreen = false;
@@ -341,7 +344,7 @@ function applyAppearance() {
   const previousScene = root.dataset.scene;
   if (previousScene === scene && root.dataset.theme === theme) return;
   clearSceneGhost();
-  const ghost = previousScene && previousScene !== scene && settings.motion && motionAllowed.matches
+  const ghost = previousScene && previousScene !== scene && settings.motion && !settings.performance && motionAllowed.matches
     ? captureScene()
     : null;
   root.dataset.scene = scene;
@@ -350,7 +353,7 @@ function applyAppearance() {
     themeColor.content = getComputedStyle(root).backgroundColor;
   };
   updateThemeColor();
-  if (settings.motion && motionAllowed.matches) {
+  if (settings.motion && !settings.performance && motionAllowed.matches) {
     // --ground 还在渐变，等插值结束后再把地址栏主题色同步到最终值。
     clearTimeout(themeColorTimer);
     themeColorTimer = setTimeout(updateThemeColor, 560);
@@ -471,8 +474,9 @@ function requestSceneClose() {
 }
 
 function applySettings() {
-  applyAppearance();
   document.documentElement.toggleAttribute('data-performance', settings.performance);
+  if (settings.performance) clearSceneGhost();
+  applyAppearance();
   hero.dataset.motion = settings.motion ? 'on' : 'off';
   byId('city-button').hidden = saver;
   byId('saver-city-display').hidden = !saver || !settings.city;
@@ -480,9 +484,10 @@ function applySettings() {
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
   // 屏保与普通模式的默认展开互不影响。
-  setForecastExpanded(saver ? settings.saverExpanded : settings.expandedForecast);
+  setForecastExpanded(forecastExpanded);
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   quickForecast.hidden = saver && !settings.forecast;
+  saverEditor.querySelector('input[name="saverExpanded"]').disabled = !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
   byId('clock-date').hidden = !settings.date;
@@ -520,10 +525,12 @@ async function keepScreenAwake() {
 
 function setSaver(active) {
   saver = active;
+  forecastExpanded = active ? settings.saverExpanded : settings.expandedForecast;
   document.body.toggleAttribute('data-saver', active);
   saverTools.hidden = !active;
   detailsSection.hidden = active;
   applySettings();
+  hero.scrollTop = 0;
 
   if (active) {
     hero.scrollIntoView({ behavior: 'instant' });
@@ -546,20 +553,29 @@ function setSaver(active) {
 }
 
 function transitionSaver(active) {
-  if (!settings.motion || !motionAllowed.matches || !document.startViewTransition) {
-    setSaver(active);
-    return Promise.resolve();
-  }
-  return document.startViewTransition(() => setSaver(active)).updateCallbackDone;
+  for (const animation of saverAnimations) animation.cancel();
+  saverAnimations = [];
+  setSaver(active);
+  if (!settings.motion || !motionAllowed.matches) return;
+  const weather = hero.querySelector('.hero-bottom');
+  // 只补间可见的前景，背景持续显示，切换时仍可点按控件。
+  const moving = settings.performance ? [weather] :
+    [weather, ...(active ? [saverTools, byId('saver-clock')] : [hero.querySelector('.hero-header')])];
+  const frames = settings.performance
+    ? [{ opacity: .55 }, { opacity: 1 }]
+    : [{ opacity: .25, translate: '0 8px' }, { opacity: 1, translate: '0 0' }];
+  const timing = { duration: settings.performance ? 140 : 230, easing: 'cubic-bezier(.22, .68, .27, 1)' };
+  saverAnimations = moving.filter((element) => !element.hidden).map((element) => element.animate(frames, timing));
 }
 
 async function enterSaver() {
+  if (saverEntering || saver) return;
   saverEntering = true;
   try {
     if (document.fullscreenEnabled) {
       await document.documentElement.requestFullscreen().catch(() => {});
     }
-    await transitionSaver(true);
+    transitionSaver(true);
     void keepScreenAwake();
   } finally {
     saverEntering = false;
@@ -568,7 +584,7 @@ async function enterSaver() {
 
 function exitSaver() {
   if (document.fullscreenElement === document.documentElement) {
-    document.exitFullscreen().catch(() => {});
+    document.exitFullscreen().catch(() => transitionSaver(false));
     return;
   }
   transitionSaver(false);
@@ -582,7 +598,7 @@ function openSaverEditor(event) {
   if (previewOnly) setSaver(true);
   saverTools.hidden = true;
   saverEditor.hidden = false;
-  saverEditor.querySelector('input').focus({ preventScroll: true });
+  byId('saver-edit-done').focus({ preventScroll: true });
 }
 
 async function closeSaverEditor() {
@@ -901,7 +917,7 @@ async function loadCityRanges() {
 }
 
 function settleRow(row, releasedRect) {
-  if (!motionAllowed.matches || !releasedRect) return;
+  if (!motionAllowed.matches || settings.performance || !releasedRect) return;
   const finish = row.getBoundingClientRect();
   const x = releasedRect.left - finish.left;
   const y = releasedRect.top - finish.top;
@@ -930,7 +946,7 @@ function moveSavedCity(row, before, button, releasedRect, committed = false) {
     place = cities[index];
   }
   const hadFocus = button === document.activeElement;
-  const positions = motionAllowed.matches && !committed ? rows.map((item) => item.getBoundingClientRect()) : [];
+  const positions = motionAllowed.matches && !settings.performance && !committed ? rows.map((item) => item.getBoundingClientRect()) : [];
   if (!committed) for (const item of rows) item.getAnimations().forEach((animation) => animation.cancel());
 
   if (committed) {
@@ -945,6 +961,7 @@ function moveSavedCity(row, before, button, releasedRect, committed = false) {
   }
   row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (hadFocus) button.focus({ preventScroll: true });
+  updateCityOrderButtons();
   saveCities();
   cityListStatus.textContent = t('movedPlace', { place: cityForDisplay(place).name, position: next + 1, count: cities.length });
   positions.forEach((rect, oldIndex) => {
@@ -972,8 +989,36 @@ function toggleCityPin(place, row, button) {
   if (pinned) pinnedCityIds.add(place.id);
   else pinnedCityIds.delete(place.id);
   setPinButton(row, button, pinned);
-  if (!moveSavedCity(row, before, button)) saveCities();
+  if (!moveSavedCity(row, before, button)) {
+    updateCityOrderButtons();
+    saveCities();
+  }
   cityListStatus.textContent = t(pinned ? 'pinnedPlace' : 'unpinnedPlace', { place: cityForDisplay(place).name });
+}
+
+function cityOrderNeighbor(row, backwards) {
+  const neighbor = backwards ? row.previousElementSibling : row.nextElementSibling;
+  return neighbor?.hasAttribute('data-pinned') === row.hasAttribute('data-pinned') ? neighbor : null;
+}
+
+function updateCityOrderButtons() {
+  for (const row of savedCitiesList.children) {
+    const handle = row.querySelector('.city-drag-handle');
+    const controls = row.querySelector('.city-order-buttons');
+    const [up, down] = controls.children;
+    const focused = controls.contains(document.activeElement) ? document.activeElement : null;
+    up.disabled = !cityOrderNeighbor(row, true);
+    down.disabled = !cityOrderNeighbor(row, false);
+    handle.disabled = up.disabled && down.disabled;
+    if (handle.disabled) {
+      controls.hidden = true;
+      handle.setAttribute('aria-expanded', 'false');
+    }
+    if (focused?.disabled) {
+      const fallback = handle.disabled ? row.querySelector('.city-card-select') : up.disabled ? down : up;
+      fallback.focus({ preventScroll: true });
+    }
+  }
 }
 
 function showSavedCities() {
@@ -995,18 +1040,40 @@ function showSavedCities() {
     const handle = element('button', 'city-drag-handle');
     handle.type = 'button';
     handle.dataset.cityAction = 'reorderPlace';
-    handle.title = t('dragToReorder');
-    handle.disabled = cities.length === 1;
+    handle.title = t('reorderPlace', { place: display.name });
     handle.setAttribute('aria-describedby', 'city-order-help');
+    handle.setAttribute('aria-controls', `city-order-${place.id}`);
+    handle.setAttribute('aria-expanded', 'false');
     handle.append(icon('grip'));
+    const orderButtons = element('div', 'city-order-buttons');
+    orderButtons.id = `city-order-${place.id}`;
+    orderButtons.hidden = true;
+    const moveByOne = (backward, button) => {
+      cancelCityDrag();
+      const neighbor = cityOrderNeighbor(row, backward);
+      if (neighbor) moveSavedCity(row, backward ? neighbor : neighbor.nextElementSibling, button);
+    };
+    for (const [backward, label] of [[true, 'moveCityUp'], [false, 'moveCityDown']]) {
+      const step = element('button', '', t(label));
+      step.type = 'button';
+      step.dataset.i18n = label;
+      step.addEventListener('click', () => moveByOne(backward, step));
+      orderButtons.append(step);
+    }
+    handle.addEventListener('click', () => {
+      const open = orderButtons.hidden;
+      for (const other of savedCitiesList.querySelectorAll('.city-order-buttons:not([hidden])')) {
+        other.hidden = true;
+        other.previousElementSibling.querySelector('.city-drag-handle').setAttribute('aria-expanded', 'false');
+      }
+      orderButtons.hidden = !open;
+      handle.setAttribute('aria-expanded', String(open));
+    });
     handle.addEventListener('keydown', (event) => {
       const backward = ['ArrowUp', 'ArrowLeft'].includes(event.key);
       if (!backward && !['ArrowDown', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
-      const neighbor = backward ? row.previousElementSibling : row.nextElementSibling;
-      if (!neighbor || neighbor.hasAttribute('data-pinned') !== row.hasAttribute('data-pinned')) return;
-      cancelCityDrag();
-      moveSavedCity(row, backward ? neighbor : neighbor.nextElementSibling, handle);
+      moveByOne(backward, handle);
     });
     const pin = element('button', 'city-pin');
     pin.type = 'button';
@@ -1039,14 +1106,19 @@ function showSavedCities() {
       cityListStatus.textContent = t('removedPlace', { place: cityForDisplay(place).name });
     });
     actions.append(handle, pin, remove);
-    row.append(choice, actions);
+    row.append(choice, actions, orderButtons);
     labelCityActions(row, display);
     return row;
   }));
+  updateCityOrderButtons();
 }
 
 function setSearchPanelOpen(open) {
+  if (open) cancelCityDrag();
   cityAddToggle.setAttribute('aria-expanded', String(open));
+  const label = cityAddToggle.querySelector('[data-i18n]');
+  label.dataset.i18n = open ? 'closeCitySearch' : 'addCityTitle';
+  label.textContent = t(label.dataset.i18n);
   searchPanel.inert = !open;
   searchPanel.hidden = !open;
   if (open) {
@@ -1133,12 +1205,8 @@ byId('city-button').addEventListener('click', () => {
 cityAddToggle.addEventListener('click', () => {
   const open = searchPanel.hidden;
   setSearchPanelOpen(open);
-  (open ? cityQuery : cityAddToggle).focus();
-});
-searchPanel.addEventListener('transitionend', (event) => {
-  if (event.target === searchPanel && event.propertyName === 'translate' && !searchPanel.hidden && document.activeElement === cityQuery) {
-    cityQuery.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
+  cityDialog.querySelector('.dialog-scroll').scrollTop = 0;
+  (open ? cityQuery : cityAddToggle).focus({ preventScroll: true });
 });
 locationOption.addEventListener('click', () => {
   const previous = weatherCity();
@@ -1307,6 +1375,7 @@ for (const input of settingInputs) {
   input.checked = settings[input.name];
   input.addEventListener('change', () => {
     settings[input.name] = input.checked;
+    if (input.name === (saver ? 'saverExpanded' : 'expandedForecast')) forecastExpanded = input.checked;
     save('settings', settings);
     if (input.name === 'location') updateLocationSetting();
     if (input.name === 'datePadZero') render();
@@ -1373,7 +1442,6 @@ byId('retry-weather').addEventListener('click', () => {
   if (followsLocation && !locationCity) void refreshLocation();
   else void loadWeather();
 });
-const forecastToggle = byId('forecast-toggle');
 function setForecastExpanded(expanded) {
   byId('quick-more').inert = !expanded;
   forecastToggle.setAttribute('aria-expanded', String(expanded));
@@ -1381,11 +1449,9 @@ function setForecastExpanded(expanded) {
   byId('quick-title').textContent = t(expanded ? 'next7' : 'next3');
 }
 forecastToggle.addEventListener('click', () => {
-  // 展开按钮在封面与屏保中分别记忆各自状态；屏保下标题栏隐藏，正常不可达。
-  const key = saver ? 'saverExpanded' : 'expandedForecast';
-  settings[key] = !settings[key];
-  save('settings', settings);
-  applySettings();
+  // 点按只改变当前视图，默认值由封面设置与屏保编辑器分别控制。
+  forecastExpanded = !forecastExpanded;
+  setForecastExpanded(forecastExpanded);
 });
 byId('enter-saver').addEventListener('click', enterSaver);
 byId('exit-saver').addEventListener('click', exitSaver);
@@ -1523,7 +1589,7 @@ function setSnapHint(active, labelKey = 'snapToTop') {
 document.addEventListener('touchstart', (event) => {
   const [touch] = event.touches;
   setSnapHint(false);
-  touchOrigin = event.touches.length === 1 ? {
+  touchOrigin = !saver && !event.target.closest('dialog, .hourly-scroll') && event.touches.length === 1 ? {
     x: touch.clientX,
     y: touch.clientY,
     detailsTop: detailsSection.getBoundingClientRect().top,
