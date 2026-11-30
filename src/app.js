@@ -948,25 +948,12 @@ setInterval(() => {
 }, 60_000);
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
-// 滚轮整页切换：首屏向下滚进详情，详情顶部向上滚回首屏。
-// 滚动动画走 CSS scroll-behavior 的原生平滑滚动，这里只判定锚点并合并滚轮连发。
+// 滚轮与触摸滑屏的整页切换：首屏向下滚进详情，详情顶部向上滚回首屏。
+// 滚动动画走 CSS scroll-behavior 的原生平滑滚动，这里只判定手势并合并连发。
 let snapHold = 0;
 let snapRelease;
-document.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
-  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-  if (Date.now() < snapHold) {
-    event.preventDefault();
-    return;
-  }
-  const limit = window.innerHeight / 4;
-  const heroTop = hero.getBoundingClientRect().top;
-  const detailsTop = detailsSection.getBoundingClientRect().top;
-  const target = Math.abs(heroTop) < limit && event.deltaY > 0 ? detailsSection :
-    Math.abs(detailsTop) < limit && event.deltaY < 0 ? hero : null;
-  if (!target) return;
-  event.preventDefault();
-  // 平滑滚动期间吞掉滚轮连发，落位（scrollend）或超时后放行。
+function snapTo(target) {
+  // 切页动画期间吞掉后续连发，落位（scrollend）或超时后放行。
   snapHold = Date.now() + 1000;
   clearTimeout(snapRelease);
   snapRelease = setTimeout(() => { snapHold = 0; }, 1000);
@@ -975,6 +962,45 @@ document.addEventListener('wheel', (event) => {
     snapHold = 0;
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
+}
+function snapTarget(down) {
+  if (Date.now() < snapHold || saver || cityDialog.open || settingsDialog.open) return null;
+  const limit = window.innerHeight / 4;
+  const heroTop = hero.getBoundingClientRect().top;
+  const detailsTop = detailsSection.getBoundingClientRect().top;
+  return down && Math.abs(heroTop) < limit ? detailsSection :
+    !down && Math.abs(detailsTop) < limit ? hero : null;
+}
+let touchOrigin;
+document.addEventListener('touchstart', (event) => {
+  const [touch] = event.touches;
+  touchOrigin = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, t: event.timeStamp } : null;
+}, { passive: true });
+document.addEventListener('touchcancel', () => { touchOrigin = null; }, { passive: true });
+document.addEventListener('touchend', (event) => {
+  // 只要明确地纵向划了一下就整页切换；轻点或横向滑动不触发。
+  const [touch] = event.changedTouches;
+  if (!touchOrigin || !touch) return;
+  const dx = touch.clientX - touchOrigin.x;
+  const dy = touch.clientY - touchOrigin.y;
+  touchOrigin = null;
+  if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
+  const target = snapTarget(dy < 0);
+  if (!target) return;
+  event.preventDefault(); // 切页取代松手后的惯性滚动
+  snapTo(target);
+}, { passive: false });
+document.addEventListener('wheel', (event) => {
+  if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  if (Date.now() < snapHold) {
+    event.preventDefault();
+    return;
+  }
+  const target = snapTarget(event.deltaY > 0);
+  if (!target) return;
+  event.preventDefault();
+  snapTo(target);
 }, { passive: false });
 createRainDrops();
 if (!followsLocation) {
