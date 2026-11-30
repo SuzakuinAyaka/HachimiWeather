@@ -7,7 +7,6 @@ import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
-const detailsCityName = detailsSection.querySelector('.detail-location');
 const snapHint = byId('snap-hint');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
@@ -968,10 +967,10 @@ function snapTo(target) {
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
-  // 城市名还看得见，才算停在详情顶部（标题在它下方，只看标题会漏掉滚出去的城市名）。
-  const cityNameVisible = detailsCityName.getBoundingClientRect().bottom >= 0;
+  // 视口顶越过详情页顶（封面露出）才算站到了回封面这一侧。
+  const detailsTop = detailsSection.getBoundingClientRect().top;
   return down && Math.abs(heroTop) < limit ? detailsSection :
-    !down && cityNameVisible ? hero : null;
+    !down && detailsTop > 0 ? hero : null;
 }
 let touchOrigin;
 let snapHintActive = false;
@@ -986,9 +985,7 @@ document.addEventListener('touchstart', (event) => {
   touchOrigin = event.touches.length === 1 ? {
     x: touch.clientX,
     y: touch.clientY,
-    t: event.timeStamp,
     detailsTop: detailsSection.getBoundingClientRect().top,
-    cityNameVisible: detailsCityName.getBoundingClientRect().bottom >= 0,
     everConfirmed: false,
   } : null;
 }, { passive: true });
@@ -1001,13 +998,11 @@ document.addEventListener('touchmove', (event) => {
   const [touch] = event.touches;
   const dy = touch.clientY - touchOrigin.y;
   const dx = touch.clientX - touchOrigin.x;
-  // 拖动中实时判定：城市名还看得见，或用力一甩，就亮出「松手回到顶部」；
-  // 拖回去（不足 40px 或横向）提示立刻熄灭，松手吸附回详情顶部而不停在半路。
-  const toward = dy >= 40 && Math.abs(dy) > Math.abs(dx) && touchOrigin.detailsTop <= 0;
-  const fling = Math.abs(dy) / Math.max(1, event.timeStamp - touchOrigin.t) >= 0.6;
-  const active = toward && (touchOrigin.cityNameVisible || fling);
-  if (active) touchOrigin.everConfirmed = true;
-  setSnapHint(active);
+  // 把页面拖出详情页顶（封面露出）才亮「松手返回封面」；拖回详情页内立即熄灭。
+  const overTop = detailsSection.getBoundingClientRect().top > 0;
+  const toward = dy >= 40 && Math.abs(dy) > Math.abs(dx) && overTop;
+  if (toward) touchOrigin.everConfirmed = true;
+  setSnapHint(toward);
 }, { passive: true });
 document.addEventListener('touchend', (event) => {
   const [touch] = event.changedTouches;
@@ -1020,7 +1015,7 @@ document.addEventListener('touchend', (event) => {
   const dx = touch.clientX - origin.x;
   const dy = touch.clientY - origin.y;
   if (cancelled) {
-    // 曾亮过提示又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
+    // 拖出过详情页又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
     if (saver || cityDialog.open || settingsDialog.open) return;
     event.preventDefault();
     snapTo(detailsSection);
@@ -1033,12 +1028,10 @@ document.addEventListener('touchend', (event) => {
   if (deeper) {
     if (origin.detailsTop <= 0) return; // 详情页内向深处划：没有切换目标
     target = detailsSection;
-  } else if (origin.detailsTop <= 0) {
-    // 提示还亮着 → 确认回首屏；否则（提示从未亮起）普通滚动。
-    if (!confirmed) return;
-    target = hero;
+  } else if (confirmed) {
+    target = hero; // 松手时封面仍露着 → 确认回封面
   } else {
-    return; // 首屏内向下滑：已在顶部
+    return; // 未拖出详情页：普通滚动
   }
   event.preventDefault(); // 切页取代松手后的惯性滚动
   snapTo(target);
