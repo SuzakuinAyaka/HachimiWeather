@@ -9,6 +9,7 @@ const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
 const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
+const snapHintLabel = snapHint.querySelector('span');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
@@ -43,6 +44,8 @@ const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const urlTheme = new URLSearchParams(location.search).get('theme');
 const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+// 桌面端（鼠标/触控板）走滚轮提示，触屏设备仍用「松手返回封面」。
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
@@ -1294,9 +1297,21 @@ function boundaryCheck() {
 // 越界状态跟踪：滚出详情页顶（封面露出且不在封面顶邻域）即进入越界状态，启动
 // 「停手吸附」定时器——时长随用户的滚轮节奏自适应（间隔的 1.25 倍），保证下一格
 // 滚轮先于吸附到达；用户滚回详情内或封面顶则退出越界状态。
+let lastScrollTop = window.scrollY;
+let scrollingUp = false;
 window.addEventListener('scroll', () => {
-  const over = detailsSection.getBoundingClientRect().top > 0 &&
-    Math.abs(hero.getBoundingClientRect().top) >= edgeLimit();
+  const scrollTop = window.scrollY;
+  if (scrollTop !== lastScrollTop) {
+    scrollingUp = scrollTop < lastScrollTop; // 仅向上滚（朝封面方向）才提示
+    lastScrollTop = scrollTop;
+  }
+  const detailsTop = detailsSection.getBoundingClientRect().top;
+  const heroTop = hero.getBoundingClientRect().top;
+  const over = detailsTop > 0 && Math.abs(heroTop) >= edgeLimit();
+  // 桌面端向上滚出详情页顶即亮「继续滚动返回封面」，再滚一格就吸附回封面。
+  if (!touchOrigin && finePointer.matches) {
+    setSnapHint(scrollingUp && heroTop < 0 && detailsTop > 0, 'snapToTopWheel');
+  }
   if (over && !boundaryAt) {
     boundaryAt = Date.now();
     clearTimeout(boundaryIdleTimer);
@@ -1308,7 +1323,13 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 let touchOrigin;
 let snapHintActive = false;
-function setSnapHint(active) {
+let snapHintKey = '';
+function setSnapHint(active, labelKey = 'snapToTop') {
+  if (active && snapHintKey !== labelKey) {
+    snapHintKey = labelKey;
+    snapHintLabel.dataset.i18n = labelKey;
+    snapHintLabel.textContent = t(labelKey);
+  }
   if (snapHintActive === active) return;
   snapHintActive = active;
   snapHint.toggleAttribute('data-active', active);

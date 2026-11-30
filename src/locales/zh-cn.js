@@ -21,6 +21,7 @@ export default {
   retry: '重新获取',
   details: '天气详情',
   snapToTop: '松手返回封面',
+  snapToTopWheel: '继续滚动返回封面',
   next3: '未来 3 天',
   next7: '未来 7 天',
   show7: '展开 7 天',
