@@ -20,7 +20,7 @@ export default {
   cachedWeather: 'Couldn’t update. Showing cached weather.',
   retry: 'Try again',
   details: 'Weather details',
-  snapToTop: 'Release to go to top',
+  snapToTop: 'Release to go back',
   next3: 'Next 3 days',
   next7: 'Next 7 days',
   show7: 'Show 7 days',
