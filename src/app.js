@@ -8,6 +8,9 @@ const detailsSection = byId('details');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const cityColumns = byId('city-columns');
+const savedCitiesList = byId('saved-cities');
+const cityOrderToggle = byId('city-order-toggle');
+const cityListStatus = byId('city-list-status');
 const cityQuery = byId('city-query');
 const searchMessage = byId('search-message');
 const settingsDialog = byId('settings-dialog');
@@ -66,6 +69,7 @@ let lastRequest = 0;
 let forecastRequest;
 let searchRequest;
 let displayedSearchResults = [];
+let reorderingCities = false;
 const cityNames = new Map();
 const cityNameRequests = new Map();
 let saver = false;
@@ -280,9 +284,11 @@ function refreshCityName(place) {
     if (language !== locale()) return;
     if (city.id === place.id) renderCity(translated);
     if (!cityDialog.open) return;
-    const row = byId('saved-cities').querySelector(`[data-city-id="${place.id}"]`);
-    row?.querySelector('.city-location').replaceWith(cityLocation(translated));
-    row?.querySelector('.city-remove').setAttribute('aria-label', t('removePlace', { place: placeLabel(translated) }));
+    const row = savedCitiesList.querySelector(`[data-city-id="${place.id}"]`);
+    if (row) {
+      row.querySelector('.city-location').replaceWith(cityLocation(translated));
+      labelCityActions(row, translated);
+    }
   }).catch(() => {
     // 无法取得翻译时保留已有地名和天气。
   }).finally(() => cityNameRequests.delete(key));
@@ -320,25 +326,76 @@ function placeLabel(place) {
   return [place.name, place.region].filter(Boolean).join(' · ');
 }
 
+function labelCityActions(row, place) {
+  for (const button of row.querySelectorAll('[data-city-action]')) {
+    button.setAttribute('aria-label', t(button.dataset.cityAction, { place: placeLabel(place) }));
+  }
+}
+
+function updateMoveButtons(row, index) {
+  const [up, down] = row.querySelectorAll('.city-order-button');
+  up.disabled = index === 0;
+  down.disabled = index === cities.length - 1;
+}
+
+function moveSavedCity(place, row, offset, button) {
+  const index = cities.indexOf(place);
+  const next = index + offset;
+  if (index < 0 || next < 0 || next >= cities.length) return;
+
+  const neighbor = savedCitiesList.children[next];
+  const before = offset < 0 ? neighbor : neighbor.nextElementSibling;
+  const hadFocus = document.activeElement === button;
+  [cities[index], cities[next]] = [cities[next], cities[index]];
+  if (typeof savedCitiesList.moveBefore === 'function') savedCitiesList.moveBefore(row, before);
+  else savedCitiesList.insertBefore(row, before);
+  updateMoveButtons(row, next);
+  updateMoveButtons(neighbor, index);
+  if (hadFocus) (button.disabled ? row.querySelector('.city-order-button:not(:disabled)') : button).focus();
+  saveCities();
+  cityListStatus.textContent = t('movedPlace', { place: cityForDisplay(place).name, position: next + 1, count: cities.length });
+}
+
+function cityOrderActions(place, row) {
+  const actions = element('div', 'city-order-actions');
+  for (const [offset, label] of [[-1, 'moveUp'], [1, 'moveDown']]) {
+    const button = element('button', 'city-order-button');
+    button.type = 'button';
+    button.dataset.cityAction = `${label}Place`;
+    button.title = t(label);
+    button.append(icon('up'));
+    button.addEventListener('click', () => moveSavedCity(place, row, offset, button));
+    actions.append(button);
+  }
+  return actions;
+}
+
 function showSavedCities() {
-  const list = byId('saved-cities');
-  list.replaceChildren(...cities.map((place, index) => {
+  cityOrderToggle.disabled = cities.length < 2;
+  cityOrderToggle.textContent = t(reorderingCities ? 'finishReorder' : 'reorderCities');
+  savedCitiesList.replaceChildren(...cities.map((place, index) => {
     const row = element('li');
     row.dataset.cityId = place.id;
     const display = cityForDisplay(place);
-    const choice = element('button', 'city-choice');
-    choice.type = 'button';
+    const choice = element(reorderingCities ? 'span' : 'button', 'city-choice');
     choice.append(cityLocation(display));
     if (place.id === city.id) {
       choice.setAttribute('aria-current', 'true');
       choice.append(element('span', 'city-action-label', t('active')));
-    } else {
+    } else if (!reorderingCities) {
       choice.append(icon('chevron'));
     }
+    if (reorderingCities) {
+      row.append(choice, cityOrderActions(place, row));
+      updateMoveButtons(row, index);
+      labelCityActions(row, display);
+      return row;
+    }
+    choice.type = 'button';
     choice.addEventListener('click', () => selectCity(place));
     const remove = element('button', 'city-remove');
     remove.type = 'button';
-    remove.setAttribute('aria-label', t('removePlace', { place: placeLabel(display) }));
+    remove.dataset.cityAction = 'removePlace';
     remove.title = t('removeCity');
     remove.disabled = cities.length === 1;
     remove.append(icon('close'));
@@ -347,13 +404,13 @@ function showSavedCities() {
       changeCity(place.id === city.id ? cities[0] : city);
       showSavedCities();
       showSearchResults(displayedSearchResults);
-      list.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
-      byId('city-list-status').textContent = t('removedPlace', { place: cityForDisplay(place).name });
+      savedCitiesList.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
+      cityListStatus.textContent = t('removedPlace', { place: cityForDisplay(place).name });
     });
     row.append(choice, remove);
+    labelCityActions(row, display);
     return row;
   }));
-  cities.forEach(refreshCityName);
 }
 
 function setPanelOpen(open) {
@@ -422,9 +479,15 @@ for (const dialog of [cityDialog, settingsDialog]) {
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
   resetSearch();
-  byId('city-list-status').textContent = '';
+  cityListStatus.textContent = '';
+  reorderingCities = false;
   showSavedCities();
   cityDialog.showModal();
+  cities.forEach(refreshCityName);
+});
+cityOrderToggle.addEventListener('click', () => {
+  reorderingCities = !reorderingCities;
+  showSavedCities();
 });
 byId('city-form').addEventListener('submit', handleSearch);
 cityQuery.addEventListener('input', resetSearch);

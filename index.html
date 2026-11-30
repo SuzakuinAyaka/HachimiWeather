@@ -196,7 +196,10 @@
     <p class="search-message" id="search-message" role="status"></p>
     <div class="city-columns" id="city-columns">
       <section class="saved-city-section" aria-labelledby="saved-cities-title">
-        <h3 id="saved-cities-title" data-i18n="savedCities">常用城市</h3>
+        <div class="saved-city-heading">
+          <h3 id="saved-cities-title" data-i18n="savedCities">常用城市</h3>
+          <button class="city-order-toggle" id="city-order-toggle" type="button" aria-controls="saved-cities" data-i18n="reorderCities" disabled>调整顺序</button>
+        </div>
         <ul class="saved-cities" id="saved-cities"></ul>
         <p class="visually-hidden" id="city-list-status" role="status"></p>
       </section>
