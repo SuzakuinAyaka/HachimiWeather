@@ -102,6 +102,8 @@ export default {
   sceneParis: 'Paris',
   sceneNature: 'Natural landscapes',
   sceneEastAsian: 'Hills and Hidden Gardens',
+  sceneWallpapers: 'Wallpapers',
+  sceneSettings: 'Settings',
   sceneHongKong: 'Hong Kong',
   sceneTaipei: 'Taipei',
   sceneSuzhouGarden: 'Suzhou Garden',

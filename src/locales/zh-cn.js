@@ -102,6 +102,8 @@ export default {
   sceneParis: '巴黎',
   sceneNature: '自然风景',
   sceneEastAsian: '山色庭深',
+  sceneWallpapers: '壁纸',
+  sceneSettings: '设置',
   sceneHongKong: '香港',
   sceneTaipei: '台北',
   sceneSuzhouGarden: '苏州园林',

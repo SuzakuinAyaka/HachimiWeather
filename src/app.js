@@ -36,7 +36,9 @@ const sceneListToggle = byId('scene-list-toggle');
 const scenePreviewName = byId('scene-preview-name');
 const sceneRandom = byId('scene-random');
 const sceneShuffle = byId('scene-shuffle');
-const scenePlaybackToggle = byId('scene-playback-toggle');
+const sceneWallpaperTab = byId('scene-wallpaper-tab');
+const sceneSettingsTab = byId('scene-settings-tab');
+const sceneTabs = [sceneWallpaperTab, sceneSettingsTab];
 const sceneRotation = byId('scene-rotation');
 const sceneRotationCustom = byId('scene-rotation-custom');
 const sceneRotationAmount = byId('scene-rotation-amount');
@@ -404,7 +406,7 @@ function applyAppearance() {
 }
 
 function showSelectedScene() {
-  if (sceneList.inert || sceneDialog.hasAttribute('data-playback')) return;
+  if (sceneList.inert || sceneWallpaperTab.getAttribute('aria-selected') !== 'true') return;
   const selected = sceneRadios.find((radio) => radio.value === scenePreview?.scene);
   selected?.closest('label').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -1285,7 +1287,8 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
   button.addEventListener('click', () => {
     previewScene(currentScenePreference(), activeScene);
     openRotationFields();
-    setScenePlaybackExpanded(false);
+    selectSceneTab(sceneWallpaperTab);
+    setSceneListExpanded(true);
     sceneDialog.showModal();
     scheduleSceneRotation();
     showSelectedScene();
@@ -1313,20 +1316,49 @@ function setSceneListExpanded(expanded) {
   sceneList.inert = !expanded;
   sceneListToggle.setAttribute('aria-expanded', String(expanded));
 }
-function setScenePlaybackExpanded(expanded) {
-  if (sceneDialog.hasAttribute('data-playback') === expanded) return;
-  if (expanded) sceneGalleryScrollTop = sceneListScroll.scrollTop;
-  sceneDialog.toggleAttribute('data-playback', expanded);
-  scenePlaybackToggle.setAttribute('aria-expanded', String(expanded));
-  sceneListScroll.scrollTop = expanded ? 0 : sceneGalleryScrollTop;
+function selectSceneTab(tab) {
+  if (tab.getAttribute('aria-selected') === 'true') return;
+  const settingsTab = tab === sceneSettingsTab;
+  if (settingsTab) sceneGalleryScrollTop = sceneListScroll.scrollTop;
+  for (const option of sceneTabs) {
+    const selected = option === tab;
+    option.setAttribute('aria-selected', String(selected));
+    option.tabIndex = selected ? 0 : -1;
+    byId(option.getAttribute('aria-controls')).hidden = !selected;
+  }
+  sceneListScroll.scrollTop = settingsTab ? 0 : sceneGalleryScrollTop;
+  if (sceneDialog.open && settings.motion && !settings.performance && motionAllowed.matches) {
+    const panel = byId(tab.getAttribute('aria-controls'));
+    for (const animation of panel.getAnimations()) animation.cancel();
+    panel.animate([
+      { opacity: 0, translate: settingsTab ? '6px 0' : '-6px 0' },
+      { opacity: 1, translate: '0 0' },
+    ], { duration: 180, easing: 'ease-out' });
+  }
 }
-scenePlaybackToggle.addEventListener('click', () => {
-  setSceneListExpanded(true);
-  setScenePlaybackExpanded(!sceneDialog.hasAttribute('data-playback'));
-});
+for (const tab of sceneTabs) {
+  tab.addEventListener('click', (event) => {
+    event.preventDefault();
+    selectSceneTab(tab);
+  });
+  tab.addEventListener('keydown', (event) => {
+    let target;
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': target = tab === sceneWallpaperTab ? sceneSettingsTab : sceneWallpaperTab; break;
+      case 'Home': target = sceneWallpaperTab; break;
+      case 'End': target = sceneSettingsTab; break;
+      case ' ': target = tab; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectSceneTab(target);
+    target.focus();
+  });
+}
 sceneListToggle.addEventListener('click', () => {
   setSceneListExpanded(sceneList.inert);
-  if (!sceneList.inert) setScenePlaybackExpanded(false);
+  if (!sceneList.inert) selectSceneTab(sceneWallpaperTab);
   showSelectedScene();
 });
 sceneRotation.addEventListener('change', updateRotationFields);
@@ -1337,12 +1369,13 @@ sceneRotationAmount.addEventListener('invalid', (event) => {
   // 用行内提示替代浏览器的原生气泡，与页面其它消息保持一致。
   event.preventDefault();
   setSceneListExpanded(true);
-  setScenePlaybackExpanded(true);
+  selectSceneTab(sceneSettingsTab);
   if (!sceneRotationError.textContent) {
     sceneRotationError.textContent = t('sceneRotationMinimum');
     sceneRotationError.hidden = false;
   }
   sceneRotationError.scrollIntoView({ block: 'nearest' });
+  sceneRotationAmount.focus({ preventScroll: true });
   flashRotationError();
 });
 sceneRotationError.addEventListener('animationend', (event) => {
