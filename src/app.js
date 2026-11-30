@@ -1075,13 +1075,13 @@ const sceneStripResize = new ResizeObserver((entries) => {
 for (const strip of sceneList.querySelectorAll('.scene-strip')) {
   let wheelTarget = null;
   let wheelDirection;
+  let lastWheelAt = -Infinity;
   const resetWheelTarget = () => { wheelTarget = null; };
   sceneStripResize.observe(strip);
   strip.addEventListener('scroll', () => {
     updateSceneStripEdges(strip);
     if (wheelTarget !== null && Math.abs(strip.scrollLeft - wheelTarget) <= 1) resetWheelTarget();
   }, { passive: true });
-  strip.addEventListener('scrollend', resetWheelTarget);
   strip.addEventListener('pointerdown', resetWheelTarget);
   strip.addEventListener('focusin', resetWheelTarget);
   strip.addEventListener('wheel', (event) => {
@@ -1096,6 +1096,9 @@ for (const strip of sceneList.querySelectorAll('.scene-strip')) {
     if (maxScroll <= 1) return;
     // 分组有横向内容时始终接管滚轮，滚到边缘也不把操作交给外层面板。
     event.preventDefault();
+    const now = performance.now();
+    const rapid = now - lastWheelAt <= 80;
+    lastWheelAt = now;
     const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
       : deltaMode === WheelEvent.DOM_DELTA_PAGE ? clientWidth : 1;
     const direction = Math.sign(deltaY);
@@ -1110,6 +1113,11 @@ for (const strip of sceneList.querySelectorAll('.scene-strip')) {
     }
     wheelTarget = next;
     wheelDirection = direction;
+    // 连拨时立即跟进大部分距离，避免每个滚轮事件重启完整动画。
+    const remaining = next - scrollLeft;
+    if (rapid && Math.abs(remaining) > 16) {
+      strip.scrollLeft = next - Math.sign(remaining) * 16;
+    }
     strip.scrollTo({ left: next, behavior: 'smooth' });
   }, { passive: false });
 }
