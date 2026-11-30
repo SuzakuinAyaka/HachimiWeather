@@ -4,15 +4,13 @@
 
 打开页面就能看当前城市的气温和未来几天的天气。想知道几点可能下雨，向下滚动就能看逐小时曲线。把页面留在副屏上时，可以切换到屏保，让风景、当地时间和天气一起显示。
 
-[功能](#功能) · [本地运行](#本地运行) · [静态部署](#静态部署) · [数据与隐私](#数据与隐私)
-
 ![天气首页。山湖风景前显示北京当前气温和未来三天预报](docs/screenshots/weather.jpg)
 
 ## 界面预览
 
 | 全屏屏保 | 壁纸选择 |
 | --- | --- |
-| [![深色屏保显示星空草原、当地时间和气温](docs/screenshots/screensaver.jpg)](docs/screenshots/screensaver.jpg) | [![背景面板中选中苏州园林并立即预览](docs/screenshots/wallpapers.jpg)](docs/screenshots/wallpapers.jpg) |
+| ![深色屏保显示星空草原、当地时间和气温](docs/screenshots/screensaver.jpg) | ![背景面板中选中苏州园林并立即预览](docs/screenshots/wallpapers.jpg) |
 
 ![天气详情。逐小时气温和降水概率图、七天预报、当前状况和日出日落](docs/screenshots/forecast.jpg)
 
@@ -34,7 +32,7 @@
 npm start
 ```
 
-打开 [http://127.0.0.1:43173/](http://127.0.0.1:43173/) 查看页面。运行 `npm test` 执行测试。
+在浏览器打开 `http://127.0.0.1:43173/` 查看页面。运行 `npm test` 执行测试。
 
 ### 调试
 
@@ -46,19 +44,19 @@ npm start
 | `weather` | `clear`、`partly`、`cloudy`、`fog`、`rain`、`storm`、`snow` |
 | `period` | `day`、`night` |
 
-启动本地预览后，可直接打开[深色雪夜示例](http://127.0.0.1:43173/?weather=snow&period=night&theme=dark)，或查看[全部场景组合](debug-urls.md)。
+例如，在本地预览地址后加上 `?weather=snow&period=night&theme=dark`，即可查看深色雪夜。全部场景组合见 `debug-urls.md`。
 
-要添加界面语言，可参考 [现有翻译字典](src/locales/) 新建语言文件，再到 [src/i18n.js](src/i18n.js) 的 `catalogs` 中注册。
+要添加界面语言，可参考 `src/locales/` 下的翻译字典新建语言文件，再到 `src/i18n.js` 的 `catalogs` 中注册。
 
 ## 静态部署
 
-在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。推送默认分支后，[工作流](.github/workflows/pages.yml)会先跑测试，再部署到 Pages。也可以在 **Actions → 测试与部署 GitHub Pages** 中选默认分支手动运行。其他分支和拉取请求只运行测试。
+在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。推送默认分支后，`.github/workflows/pages.yml` 会先跑测试，再部署到 Pages。也可以在 **Actions → 测试与部署 GitHub Pages** 中选默认分支手动运行。其他分支和拉取请求只运行测试。
 
 部署到其他静态托管服务时，一起发布 `index.html`、`assets/` 和 `src/` 即可。页面支持部署在仓库子路径，访客的浏览器需要能访问 Open-Meteo。
 
 ## 数据与隐私
 
-- 天气和城市搜索来自 Open-Meteo，城市地名数据来自 GeoNames。Open-Meteo 的免费接口适用于非商业用途。[Open-Meteo 接口与用量](https://open-meteo.com/en/pricing) · [GeoNames](https://www.geonames.org/)
+- 天气和城市搜索来自 Open-Meteo，城市地名数据来自 GeoNames。Open-Meteo 的免费接口适用于非商业用途，用量说明见 `open-meteo.com/en/pricing`。
 - 浏览器按城市缓存最近一次预报。打开页面或切换城市时，如果缓存属于该城市的当地当天且在三小时内，会先显示缓存，同时请求最新数据。天气每 15 分钟更新，更新失败时会标记仍在使用的缓存。
-- 定位默认关闭，需要 HTTPS 或本地预览。开启并获得浏览器授权后，设备坐标会发给 BigDataCloud 查询地名。选用当前位置查天气时，保留到小数点后三位的坐标会发给 Open-Meteo。定位缓存只保留最近一次预报和用于匹配的大致区域，关闭定位会清除这份缓存。[BigDataCloud 客户端接口说明](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free)
-- 简繁地名字符映射取自 OpenCC 1.4.2。[上游字表](https://github.com/BYVoid/OpenCC/tree/ver.1.4.2/data/dictionary) · [OpenCC 的 Apache-2.0 许可证](assets/opencc-license.txt)
+- 定位默认关闭，需要 HTTPS 或本地预览。开启并获得浏览器授权后，设备坐标会发给 BigDataCloud 查询地名。选用当前位置查天气时，保留到小数点后三位的坐标会发给 Open-Meteo。定位缓存只保留最近一次预报和用于匹配的大致区域，关闭定位会清除这份缓存。接口说明见 BigDataCloud 文档中的《Why is BigDataCloud's Reverse Geocoding API Free?》。
+- 简繁地名字符映射取自 OpenCC 1.4.2 的 `data/dictionary`。OpenCC 的 Apache-2.0 许可证副本位于 `assets/opencc-license.txt`。
