@@ -536,7 +536,7 @@
             <div class="scene-rotation-custom" id="scene-rotation-custom" hidden>
               <label for="scene-rotation-amount" data-i18n="sceneRotationAmount">间隔时长</label>
               <label for="scene-rotation-unit" data-i18n="sceneRotationUnit">单位</label>
-              <input id="scene-rotation-amount" name="sceneRotationAmount" type="number" min="1" step="1" value="10" inputmode="numeric" required disabled>
+              <input id="scene-rotation-amount" name="sceneRotationAmount" type="number" min="1" step="1" value="10" inputmode="numeric" required disabled aria-errormessage="scene-rotation-error">
               <div class="select-control">
                 <select id="scene-rotation-unit" name="sceneRotationUnit">
                   <option value="1" data-i18n="sceneRotationSeconds">秒</option>
@@ -546,6 +546,7 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
               </div>
             </div>
+            <p class="scene-rotation-error" id="scene-rotation-error" role="alert" hidden></p>
           </div>
         </fieldset>
         <div class="scene-row" role="group" aria-labelledby="scene-nature-title">

@@ -36,6 +36,7 @@ const sceneRotation = byId('scene-rotation');
 const sceneRotationCustom = byId('scene-rotation-custom');
 const sceneRotationAmount = byId('scene-rotation-amount');
 const sceneRotationUnit = byId('scene-rotation-unit');
+const sceneRotationError = byId('scene-rotation-error');
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -131,6 +132,7 @@ let cityRangeRequest;
 const cityNames = new Map();
 const cityNameRequests = new Map();
 let saver = false;
+let saverEntering = false;
 let previewOnly = false;
 let saverEditorOrigin = null;
 let usedFullscreen = false;
@@ -139,6 +141,7 @@ let wakeLock;
 let requestingWakeLock = false;
 let heroVisible = true;
 let glassFrame = 0;
+let themeColorTimer;
 let glassPointer;
 
 function weatherCity() {
@@ -342,7 +345,15 @@ function applyAppearance() {
     : null;
   root.dataset.scene = scene;
   root.dataset.theme = theme;
-  themeColor.content = getComputedStyle(root).backgroundColor;
+  const updateThemeColor = () => {
+    themeColor.content = getComputedStyle(root).backgroundColor;
+  };
+  updateThemeColor();
+  if (settings.motion && motionAllowed.matches) {
+    // --ground 还在渐变，等插值结束后再把地址栏主题色同步到最终值。
+    clearTimeout(themeColorTimer);
+    themeColorTimer = setTimeout(updateThemeColor, 560);
+  }
   if (ghost) {
     sceneArt.after(ghost);
     sceneGhost = ghost;
@@ -398,7 +409,12 @@ function currentScenePreference() {
 function updateRotationValidity() {
   const tooShort = sceneRotation.value === 'custom'
     && sceneRotationAmount.valueAsNumber * Number(sceneRotationUnit.value) < minSceneRotationSeconds;
-  sceneRotationAmount.setCustomValidity(tooShort ? t('sceneRotationMinimum') : '');
+  const message = tooShort ? t('sceneRotationMinimum') : '';
+  sceneRotationAmount.setCustomValidity(message);
+  if (tooShort) sceneRotationAmount.setAttribute('aria-invalid', 'true');
+  else sceneRotationAmount.removeAttribute('aria-invalid');
+  sceneRotationError.textContent = message;
+  sceneRotationError.hidden = !message;
 }
 
 function updateRotationFields() {
@@ -520,15 +536,33 @@ function setSaver(active) {
   byId('enter-saver').focus({ preventScroll: true });
 }
 
-function enterSaver() {
-  setSaver(true);
-  if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
-  void keepScreenAwake();
+function transitionSaver(active) {
+  if (!settings.motion || !motionAllowed.matches || !document.startViewTransition) {
+    setSaver(active);
+    return Promise.resolve();
+  }
+  return document.startViewTransition(() => setSaver(active)).updateCallbackDone;
+}
+
+async function enterSaver() {
+  saverEntering = true;
+  try {
+    if (document.fullscreenEnabled) {
+      await document.documentElement.requestFullscreen().catch(() => {});
+    }
+    await transitionSaver(true);
+    void keepScreenAwake();
+  } finally {
+    saverEntering = false;
+  }
 }
 
 function exitSaver() {
-  setSaver(false);
-  if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
+  if (document.fullscreenElement === document.documentElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+  transitionSaver(false);
 }
 
 function openSaverEditor(event) {
@@ -1213,7 +1247,16 @@ sceneRotation.addEventListener('change', updateRotationFields);
 sceneRotationUnit.addEventListener('change', updateRotationFields);
 sceneRotationAmount.addEventListener('input', updateRotationValidity);
 sceneRotationAmount.addEventListener('change', updateRotationValidity);
-sceneRotationAmount.addEventListener('invalid', () => setSceneListExpanded(true));
+sceneRotationAmount.addEventListener('invalid', (event) => {
+  // 用行内提示替代浏览器的原生气泡，与页面其它消息保持一致。
+  event.preventDefault();
+  setSceneListExpanded(true);
+  if (!sceneRotationError.textContent) {
+    sceneRotationError.textContent = t('sceneRotationMinimum');
+    sceneRotationError.hidden = false;
+  }
+  sceneRotationError.scrollIntoView({ block: 'nearest' });
+});
 byId('scene-rotation-now').addEventListener('click', () => {
   const { preference, scene } = scenePreview;
   const next = nextRotationScene(preference, scene);
@@ -1341,11 +1384,11 @@ document.addEventListener('keydown', (event) => {
 });
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement === document.documentElement) {
-    if (saver) usedFullscreen = true;
+    if (saver || saverEntering) usedFullscreen = true;
     else document.exitFullscreen().catch(() => {});
   } else if (usedFullscreen) {
     usedFullscreen = false;
-    if (saver) setSaver(false);
+    if (saver) transitionSaver(false);
   }
 });
 document.addEventListener('visibilitychange', () => {

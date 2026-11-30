@@ -1,3 +1,21 @@
+/* 注册主题色，切换背景时详情区与玻璃面板的颜色能平滑过渡。 */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-warm { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-panel { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-highlight { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-shadow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-edge-bright { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass-edge-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --field-border { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
 :root {
   color: var(--ink);
   background: var(--ground);
@@ -80,6 +98,19 @@
   --glass-edge-bright: #e0fff5d9;
   --glass-edge-soft: #9bcab48c;
   --scroll-thumb: #8fa99aa6;
+}
+
+/* 背景轮换或主题变化时，让继承这些变量的详情区、面板一起渐变。 */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(#top[data-motion='on']) {
+    transition:
+      --ground .5s ease, --glass-glow .5s ease, --glass-warm .5s ease,
+      --glass-panel .5s ease, --glass-highlight .5s ease, --glass-shadow .5s ease,
+      --glass-edge-bright .5s ease, --glass-edge-soft .5s ease,
+      --line .5s ease, --ink .5s ease, --muted .5s ease,
+      --accent .5s ease, --accent-soft .5s ease,
+      --surface .5s ease, --hover .5s ease, --field-border .5s ease;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -283,6 +314,11 @@ a { color: inherit; }
 .quick-more .range { font-size: 12px; text-align: center; white-space: normal; }
 .quick-day .low { color: var(--hero-text); }
 
+/* 进入或退出屏保时，对整页做交叉淡化（View Transitions）。 */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation-duration: .25s; }
+  ::view-transition-new(root) { animation-duration: .4s; }
+}
 body[data-saver] { overflow: hidden; }
 body[data-saver] .hero { height: 100dvh; min-height: 0; justify-content: end; }
 body[data-saver] :is(.hero-header, .details-cue, .retry-button) { display: none; }
@@ -518,7 +554,7 @@ body[data-saver] .quick-header { display: none; }
 .search-form input:focus-visible { outline: none; }
 .search-form button { min-height: 44px; padding: 0 15px; border: 0; border-radius: 8px; color: white; background: var(--accent-strong); }
 .search-form button:hover { background: var(--accent-strong-hover); }
-.search-hint, .search-message { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.search-hint, .search-message, .scene-rotation-error { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .search-hint { display: grid; align-content: center; min-height: 92px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); }
 .search-message { margin: 0 0 6px; }
 .search-message:empty { margin: 0; }
