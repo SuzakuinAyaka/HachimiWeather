@@ -95,14 +95,14 @@
       <header class="hero-header">
         <a class="brand" href="#top">Hachimi <span class="brand-type">Weather</span></a>
         <div class="hero-actions">
-          <button class="hero-control settings-trigger" type="button" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
-          <button class="hero-control saver-trigger" id="enter-saver" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>屏保</span></button>
+          <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button class="hero-control saver-trigger" id="enter-saver" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="screensaver">屏保</span></button>
         </div>
       </header>
 
       <div class="saver-tools" id="saver-tools" hidden>
-        <button class="hero-control settings-trigger" type="button" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
-        <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span>退出</span></button>
+        <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保" data-i18n-label="exitSaver"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span data-i18n="exit">退出</span></button>
       </div>
       <div class="saver-clock" id="saver-clock" hidden>
         <time id="clock"></time>
@@ -111,16 +111,16 @@
 
       <section class="saver-editor" id="saver-editor" aria-labelledby="saver-editor-title" hidden>
         <header class="saver-editor-header">
-          <h2 id="saver-editor-title">编辑屏保</h2>
-          <button class="saver-editor-done" id="saver-edit-done" type="button">完成</button>
+          <h2 id="saver-editor-title" data-i18n="editSaver">编辑屏保</h2>
+          <button class="saver-editor-done" id="saver-edit-done" type="button" data-i18n="done">完成</button>
         </header>
         <fieldset class="saver-editor-options">
-          <legend class="visually-hidden">屏保组件</legend>
-          <label class="setting">时间<input type="checkbox" role="switch" name="clock" data-setting checked></label>
-          <label class="setting">日期<input type="checkbox" role="switch" name="date" data-setting checked></label>
-          <label class="setting">城市<input type="checkbox" role="switch" name="city" data-setting checked></label>
-          <label class="setting">气温和天气<input type="checkbox" role="switch" name="temperature" data-setting checked></label>
-          <label class="setting">未来预报<input type="checkbox" role="switch" name="forecast" data-setting></label>
+          <legend class="visually-hidden" data-i18n="saverWidgets">屏保组件</legend>
+          <label class="setting"><span data-i18n="time">时间</span><input type="checkbox" role="switch" name="clock" data-setting checked></label>
+          <label class="setting"><span data-i18n="date">日期</span><input type="checkbox" role="switch" name="date" data-setting checked></label>
+          <label class="setting"><span data-i18n="city">城市</span><input type="checkbox" role="switch" name="city" data-setting checked></label>
+          <label class="setting"><span data-i18n="temperatureWeather">气温和天气</span><input type="checkbox" role="switch" name="temperature" data-setting checked></label>
+          <label class="setting"><span data-i18n="upcoming">未来预报</span><input type="checkbox" role="switch" name="forecast" data-setting></label>
         </fieldset>
       </section>
 
@@ -131,11 +131,11 @@
             <div class="today-summary"><span id="current-condition" aria-live="polite">正在获取天气</span><span class="today-range" id="today-range" hidden><span id="today-range-full"></span><span id="today-range-compact" aria-hidden="true" hidden></span></span></div>
           </div>
           <p class="weather-message" id="weather-message" role="status" hidden></p>
-          <button class="retry-button" type="button" id="retry-weather" hidden>重新获取</button>
+          <button class="retry-button" type="button" id="retry-weather" hidden data-i18n="retry">重新获取</button>
           <h1 id="city-name"><button class="city-button" id="city-button" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="city-label">北京</span><svg class="icon city-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><span id="saver-city" hidden></span></h1>
         </div>
 
-        <div class="details-cue"><a class="details-link" href="#details"><span>天气详情</span><svg class="details-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M0 0h14L7 8Z"/></svg></a></div>
+        <div class="details-cue"><a class="details-link" href="#details"><span data-i18n="details">天气详情</span><svg class="details-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M0 0h14L7 8Z"/></svg></a></div>
 
         <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
           <div class="quick-header"><h2 id="quick-title">未来 3 天</h2><button class="forecast-toggle" id="forecast-toggle" type="button" aria-expanded="false" aria-controls="quick-more"><span>展开 7 天</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
@@ -148,60 +148,61 @@
     <section class="details" id="details" aria-labelledby="details-title" tabindex="-1">
       <div class="details-inner">
         <header class="details-header">
-          <div><p class="detail-location" id="detail-location">北京</p><h2 id="details-title">天气详情</h2></div>
+          <div><p class="detail-location" id="detail-location">北京</p><h2 id="details-title" data-i18n="details">天气详情</h2></div>
           <p class="detail-update" id="detail-update" role="status"></p>
         </header>
         <div class="detail-grid">
           <div class="detail-column">
             <section class="panel hourly-panel" aria-labelledby="hourly-title">
-              <div class="panel-header"><h3 id="hourly-title">未来 24 小时</h3><p class="chart-key"><span class="key-temp">气温</span><span class="key-rain">降水概率</span></p></div>
+              <div class="panel-header"><h3 id="hourly-title" data-i18n="next24">未来 24 小时</h3><p class="chart-key"><span class="key-temp" data-i18n="temperature">气温</span><span class="key-rain" data-i18n="precipitation">降水概率</span></p></div>
               <p class="empty" id="hourly-empty">正在获取逐小时预报</p>
               <figure id="hourly-figure" hidden></figure>
             </section>
             <section class="panel daily-panel" aria-labelledby="daily-title">
-              <div class="panel-header"><h3 id="daily-title">7 天预报</h3></div>
+              <div class="panel-header"><h3 id="daily-title" data-i18n="days7">7 天预报</h3></div>
               <p class="empty" id="daily-empty">正在获取每日预报</p>
               <ul class="daily-list" id="daily-list" hidden></ul>
             </section>
           </div>
           <div class="detail-column">
             <section class="panel conditions-panel" aria-labelledby="conditions-title">
-              <div class="panel-header"><h3 id="conditions-title">当前状况</h3></div>
+              <div class="panel-header"><h3 id="conditions-title" data-i18n="conditions">当前状况</h3></div>
               <dl class="conditions-list">
-                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-thermometer"/></svg>体感温度</dt><dd id="feels-like">—</dd></div>
-                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>相对湿度</dt><dd id="humidity">—</dd></div>
-                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>风速</dt><dd id="wind">—</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-thermometer"/></svg><span data-i18n="feelsLike">体感温度</span></dt><dd id="feels-like">—</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg><span data-i18n="humidity">相对湿度</span></dt><dd id="humidity">—</dd></div>
+                <div><dt><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg><span data-i18n="wind">风速</span></dt><dd id="wind">—</dd></div>
               </dl>
             </section>
             <section class="panel daylight-panel" aria-labelledby="daylight-title">
-              <div class="panel-header"><h3 id="daylight-title">日出与日落</h3><svg class="icon" aria-hidden="true"><use href="#i-horizon"/></svg></div>
+              <div class="panel-header"><h3 id="daylight-title" data-i18n="daylight">日出与日落</h3><svg class="icon" aria-hidden="true"><use href="#i-horizon"/></svg></div>
               <svg class="daylight-arc" viewBox="0 0 280 85" aria-hidden="true"><path d="M8 76h264" class="daylight-baseline"/><path id="daylight-path" d="M22 76C64-10 216-10 258 76" class="daylight-path"/><circle cx="22" cy="76" r="3"/><circle cx="258" cy="76" r="3"/><circle id="daylight-sun" r="7" class="daylight-sun" hidden=""/></svg>
-              <dl class="daylight-times"><div><dt>日出</dt><dd id="sunrise">—</dd></div><div><dt>日落</dt><dd id="sunset">—</dd></div></dl>
+              <dl class="daylight-times"><div><dt data-i18n="sunrise">日出</dt><dd id="sunrise">—</dd></div><div><dt data-i18n="sunset">日落</dt><dd id="sunset">—</dd></div></dl>
               <p id="daylight-status" class="visually-hidden"></p>
             </section>
           </div>
         </div>
-        <footer class="footer"><p>天气数据 <a href="https://open-meteo.com/">Open-Meteo</a><span aria-hidden="true"> · </span>地名数据 <a href="https://www.geonames.org/">GeoNames</a></p><a class="back-top" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
+        <footer class="footer"><p><span data-i18n="weatherSource">天气数据</span> <a href="https://open-meteo.com/">Open-Meteo</a><span aria-hidden="true"> · </span><span data-i18n="citySource">地名数据</span> <a href="https://www.geonames.org/">GeoNames</a></p><a class="back-top" href="#top"><span data-i18n="toTop">回到顶部</span><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
       </div>
     </section>
   </main>
 
   <dialog class="dialog city-dialog" id="city-dialog" aria-labelledby="city-dialog-title">
-    <div class="dialog-heading"><h2 id="city-dialog-title">城市管理</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <form class="search-form" id="city-form" role="search" aria-label="搜索城市">
-      <label class="visually-hidden" for="city-query">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="city-query" type="search" placeholder="输入城市名称" autocomplete="off" maxlength="100" autofocus><button type="submit">搜索</button>
+    <div class="dialog-heading"><h2 id="city-dialog-title" data-i18n="manageCities">城市管理</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="search-hint" id="search-hint" data-i18n="searchHint">至少输入 2 个字符。可用简体、繁体、拼音或英文地名。</p>
+    <form class="search-form" id="city-form" role="search" aria-label="搜索城市" data-i18n-label="searchCities">
+      <label class="visually-hidden" for="city-query" data-i18n="cityName">城市名称</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="city-query" type="search" placeholder="例如：北京、臺北、London" aria-describedby="search-hint" aria-errormessage="search-message" autocomplete="off" maxlength="100" autofocus><button type="submit" data-i18n="search">搜索</button>
     </form>
-    <p class="search-message" id="search-message" role="status">输入至少 2 个字符搜索城市</p>
+    <p class="search-message" id="search-message" role="status"></p>
     <div class="city-columns" id="city-columns">
       <section class="saved-city-section" aria-labelledby="saved-cities-title">
-        <h3 id="saved-cities-title">常用城市</h3>
+        <h3 id="saved-cities-title" data-i18n="savedCities">常用城市</h3>
         <ul class="saved-cities" id="saved-cities"></ul>
         <p class="visually-hidden" id="city-list-status" role="status"></p>
       </section>
       <div class="search-panel" id="search-panel">
         <section class="search-panel-inner" aria-labelledby="search-results-title">
-          <h3 id="search-results-title">搜索结果</h3>
+          <h3 id="search-results-title" data-i18n="results">搜索结果</h3>
           <ul class="city-results" id="city-results"></ul>
         </section>
       </div>
@@ -209,32 +210,40 @@
   </dialog>
 
   <dialog class="dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
-    <div class="dialog-heading"><h2 id="settings-title">显示设置</h2><button class="close-button" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-heading"><h2 id="settings-title" data-i18n="settings">显示设置</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="settings-group" role="group" aria-labelledby="settings-appearance-title">
-      <h3 id="settings-appearance-title">外观</h3>
+      <h3 id="settings-appearance-title" data-i18n="appearance">外观</h3>
+      <div class="setting language-row">
+        <label for="language" data-i18n="language">语言</label>
+        <select id="language">
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="zh-TW" lang="zh-TW">繁體中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </div>
       <div class="setting theme-row">
-        <span id="theme-label">主题</span>
+        <span id="theme-label" data-i18n="theme">主题</span>
         <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
-          <label><input type="radio" name="theme" value="system"><span>跟随系统</span></label>
-          <label><input type="radio" name="theme" value="light"><span>浅色</span></label>
-          <label><input type="radio" name="theme" value="dark"><span>深色</span></label>
+          <label><input type="radio" name="theme" value="system"><span data-i18n="system">跟随系统</span></label>
+          <label><input type="radio" name="theme" value="light"><span data-i18n="light">浅色</span></label>
+          <label><input type="radio" name="theme" value="dark"><span data-i18n="dark">深色</span></label>
         </div>
       </div>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-forecast-title">
-      <h3 id="settings-forecast-title">天气显示</h3>
-      <label class="setting">简化今日高低温<input type="checkbox" role="switch" name="compactRange" data-setting></label>
-      <label class="setting">默认展开 7 天预报<input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
+      <h3 id="settings-forecast-title" data-i18n="weatherDisplay">天气显示</h3>
+      <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" role="switch" name="compactRange" data-setting></label>
+      <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-motion-title">
-      <h3 id="settings-motion-title">动效与性能</h3>
-      <label class="setting">背景动效<input type="checkbox" role="switch" name="motion" data-setting checked></label>
-      <label class="setting">性能兼容模式<input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
-      <p id="performance-hint" class="setting-hint">使用原有配色面板，关闭磨砂模糊。</p>
+      <h3 id="settings-motion-title" data-i18n="motionPerformance">动效与性能</h3>
+      <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
+      <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
+      <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">使用原有配色面板，关闭磨砂模糊。</p>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
-      <h3 id="settings-saver-title">屏保</h3>
-      <button class="setting saver-edit-trigger" id="saver-edit-trigger" type="button" aria-controls="saver-editor">编辑屏保<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
+      <button class="setting saver-edit-trigger" id="saver-edit-trigger" type="button" aria-controls="saver-editor"><span data-i18n="editSaver">编辑屏保</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     </div>
   </dialog>
 </body>

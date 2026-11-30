@@ -1,46 +1,51 @@
+import { cityNameInLocale, cityQueries } from './city-names.js';
+import { localized } from './i18n.js';
+
 export const defaultCity = {
   id: 1816670,
   name: '北京',
   region: '中国',
+  locale: 'zh-CN',
   latitude: 39.9042,
   longitude: 116.4074,
   timezone: 'Asia/Shanghai',
 };
 
 const weatherCodes = {
-  0: ['晴', 'clear', 'sun'],
-  1: ['大致晴朗', 'clear', 'sun'],
-  2: ['局部多云', 'partly', 'partly'],
-  3: ['阴', 'cloudy', 'cloud'],
-  45: ['雾', 'fog', 'fog'],
-  48: ['雾凇', 'fog', 'fog'],
-  51: ['微量毛毛雨', 'rain', 'rain'],
-  53: ['毛毛雨', 'rain', 'rain'],
-  55: ['密集毛毛雨', 'rain', 'rain'],
-  56: ['轻度冻毛毛雨', 'rain', 'rain'],
-  57: ['冻毛毛雨', 'rain', 'rain'],
-  61: ['小雨', 'rain', 'rain'],
-  63: ['中雨', 'rain', 'rain'],
-  65: ['大雨', 'rain', 'rain'],
-  66: ['小冻雨', 'rain', 'rain'],
-  67: ['冻雨', 'rain', 'rain'],
-  71: ['小雪', 'snow', 'snow'],
-  73: ['中雪', 'snow', 'snow'],
-  75: ['大雪', 'snow', 'snow'],
-  77: ['雪粒', 'snow', 'snow'],
-  80: ['小阵雨', 'rain', 'rain'],
-  81: ['阵雨', 'rain', 'rain'],
-  82: ['强阵雨', 'rain', 'rain'],
-  85: ['小阵雪', 'snow', 'snow'],
-  86: ['强阵雪', 'snow', 'snow'],
-  95: ['雷暴', 'storm', 'storm'],
-  96: ['雷暴伴小冰雹', 'storm', 'storm'],
-  97: ['强雷暴', 'storm', 'storm'],
-  99: ['雷暴伴强冰雹', 'storm', 'storm'],
+  0: ['clear', 'sun', ['晴', '晴', 'Clear']],
+  1: ['clear', 'sun', ['大致晴朗', '大致晴朗', 'Mostly clear']],
+  2: ['partly', 'partly', ['局部多云', '局部多雲', 'Partly cloudy']],
+  3: ['cloudy', 'cloud', ['阴', '陰', 'Overcast']],
+  45: ['fog', 'fog', ['雾', '霧', 'Fog']],
+  48: ['fog', 'fog', ['雾凇', '霧淞', 'Rime fog']],
+  51: ['rain', 'rain', ['微量毛毛雨', '微量毛毛雨', 'Light drizzle']],
+  53: ['rain', 'rain', ['毛毛雨', '毛毛雨', 'Drizzle']],
+  55: ['rain', 'rain', ['密集毛毛雨', '密集毛毛雨', 'Heavy drizzle']],
+  56: ['rain', 'rain', ['轻度冻毛毛雨', '輕度凍毛毛雨', 'Light freezing drizzle']],
+  57: ['rain', 'rain', ['冻毛毛雨', '凍毛毛雨', 'Freezing drizzle']],
+  61: ['rain', 'rain', ['小雨', '小雨', 'Light rain']],
+  63: ['rain', 'rain', ['中雨', '中雨', 'Moderate rain']],
+  65: ['rain', 'rain', ['大雨', '大雨', 'Heavy rain']],
+  66: ['rain', 'rain', ['小冻雨', '小凍雨', 'Light freezing rain']],
+  67: ['rain', 'rain', ['冻雨', '凍雨', 'Freezing rain']],
+  71: ['snow', 'snow', ['小雪', '小雪', 'Light snow']],
+  73: ['snow', 'snow', ['中雪', '中雪', 'Moderate snow']],
+  75: ['snow', 'snow', ['大雪', '大雪', 'Heavy snow']],
+  77: ['snow', 'snow', ['雪粒', '雪粒', 'Snow grains']],
+  80: ['rain', 'rain', ['小阵雨', '小陣雨', 'Light showers']],
+  81: ['rain', 'rain', ['阵雨', '陣雨', 'Showers']],
+  82: ['rain', 'rain', ['强阵雨', '強陣雨', 'Heavy showers']],
+  85: ['snow', 'snow', ['小阵雪', '小陣雪', 'Light snow showers']],
+  86: ['snow', 'snow', ['强阵雪', '強陣雪', 'Heavy snow showers']],
+  95: ['storm', 'storm', ['雷暴', '雷暴', 'Thunderstorm']],
+  96: ['storm', 'storm', ['雷暴伴小冰雹', '雷暴伴小冰雹', 'Thunderstorm with light hail']],
+  97: ['storm', 'storm', ['强雷暴', '強雷暴', 'Severe thunderstorm']],
+  99: ['storm', 'storm', ['雷暴伴强冰雹', '雷暴伴強冰雹', 'Thunderstorm with heavy hail']],
 };
 
-export function condition(code, night = false) {
-  const [label, scene, icon] = weatherCodes[code] ?? ['天气未知', 'clear', 'unknown'];
+export function condition(code, night = false, locale = 'zh-CN') {
+  const [scene, icon, labels] = weatherCodes[code] ?? ['clear', 'unknown', ['天气未知', '天氣未知', 'Unknown weather']];
+  const label = localized(labels, locale);
   return { label, scene, icon: night && icon === 'sun' ? 'moon' : night && icon === 'partly' ? 'cloud' : icon };
 }
 
@@ -158,14 +163,63 @@ export function isCity(city) {
     Number.isFinite(city.longitude) && Math.abs(city.longitude) <= 180;
 }
 
-export async function searchCities(query, { signal, fetcher = fetch } = {}) {
-  const name = query.trim();
-  if (Array.from(name).length < 2) return [];
-  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
-  url.search = new URLSearchParams({ name, language: 'zh', count: '8' });
-  const data = await getJson(url, signal, fetcher);
-  return (data.results ?? []).filter(isCity).map(({ id, name, latitude, longitude, timezone, admin1, country }) => ({
-    id, name, latitude, longitude, timezone,
-    region: [...new Set([admin1, country])].filter((part) => part && part !== name).join(' · '),
-  }));
+function geocodingUrl(endpoint, locale, params) {
+  const url = new URL(`https://geocoding-api.open-meteo.com/v1/${endpoint}`);
+  // 上游的 zh 地名覆盖比 zh-TW 完整，两种中文界面共享该结果再统一字形。
+  url.search = new URLSearchParams({ ...params, language: locale === 'en' ? 'en' : 'zh' });
+  return url;
+}
+
+function normalizeCity(place, locale) {
+  const { id, name, latitude, longitude, timezone, country, admin1 } = place;
+  const displayName = cityNameInLocale(name, locale);
+  const parts = [admin1, country].filter(Boolean).map((part) => {
+    // 部分上游行政区包含并列别名，字形转换后合并重复名称。
+    return [...new Set(part.split(' or ').map((alias) => cityNameInLocale(alias, locale)))].join(' or ');
+  });
+  return {
+    id, name: displayName, latitude, longitude, timezone, locale,
+    region: [...new Set(parts)].filter((part) => part !== displayName).join(' · '),
+  };
+}
+
+export async function searchCities(query, { locale = 'zh-CN', signal, fetcher = fetch } = {}) {
+  if (Array.from(query.trim()).length < 2) return [];
+  // 中文地名可能只在中文索引中有记录，匹配后按 ID 获取英文显示名。
+  const matchingLocale = locale === 'en' && /\p{Script=Han}/u.test(query) ? 'zh-CN' : locale;
+  const count = 8;
+  const responses = await Promise.allSettled(cityQueries(query).map((name) =>
+    getJson(geocodingUrl('search', matchingLocale, { name, count }), signal, fetcher)));
+  signal?.throwIfAborted();
+  const cities = new Map();
+  for (const response of responses) {
+    if (response.status !== 'fulfilled') continue;
+    for (const place of response.value.results ?? []) {
+      if (cities.size >= count) break;
+      if (isCity(place) && !cities.has(place.id)) cities.set(place.id, normalizeCity(place, matchingLocale));
+    }
+  }
+  const failure = responses.find((response) => response.status === 'rejected');
+  if (!cities.size && failure) throw failure.reason;
+  const matches = [...cities.values()];
+  if (matchingLocale === locale) return matches;
+  const translated = await Promise.all(matches.map((place) =>
+    localizeCity(place, locale, { signal, fetcher }).catch(() => place)));
+  signal?.throwIfAborted();
+  return translated;
+}
+
+export async function localizeCity(city, locale, { signal, fetcher = fetch } = {}) {
+  if (city.locale === locale) return city;
+  if (city.id === defaultCity.id) {
+    const name = localized(['北京', '北京', 'Beijing'], locale);
+    const region = localized(['中国', '中國', 'China'], locale);
+    return { ...city, name, region, locale };
+  }
+  const data = await getJson(geocodingUrl('get', locale, { id: city.id }), signal, fetcher);
+  if (data?.id !== city.id || typeof data.name !== 'string' || !data.name.trim()) {
+    throw new Error('地名响应缺少城市信息');
+  }
+  const { name, region } = normalizeCity(data, locale);
+  return { ...city, name, region, locale };
 }

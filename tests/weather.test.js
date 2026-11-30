@@ -55,6 +55,72 @@ test('城市搜索保留同名城市的地点信息并过滤不完整记录', as
   assert.deepEqual(results.map(({ id, region }) => [id, region]), [[1, '法兰西岛 · 法国'], [2, '得克萨斯州 · 美国']]);
 });
 
+test('繁体查询同时匹配简体别名，结果显示为繁体并按 ID 去重', async () => {
+  const { searchCities } = await import('../src/weather.js');
+  const queries = [];
+  const results = await searchCities('蘇州', { locale: 'zh-TW', fetcher: async (url) => {
+    const name = url.searchParams.get('name');
+    queries.push(name);
+    assert.equal(url.searchParams.get('language'), 'zh');
+    return { ok: true, json: async () => ({ results: name === '苏州' ? [
+      { id: 1886760, name: '苏州', latitude: 31.3, longitude: 120.6, admin1: '江苏', country: '中国' },
+      { id: 1886760, name: '蘇州', latitude: 31.3, longitude: 120.6 },
+    ] : [] }) };
+  } });
+  assert.deepEqual(queries, ['蘇州', '苏州']);
+  assert.deepEqual(results.map(({ id, name, region }) => [id, name, region]), [[1886760, '蘇州', '江蘇 · 中國']]);
+});
+
+test('台北别名命中正确地点，保留原始查询与网络失败的区分', async () => {
+  const { searchCities } = await import('../src/weather.js');
+  const taipei = { id: 1668341, name: 'Taipei', latitude: 25, longitude: 121 };
+  const results = await searchCities('臺北市', { locale: 'en', fetcher: async (url) => {
+    if (url.pathname.endsWith('/get')) return { ok: true, json: async () => taipei };
+    return { ok: true, json: async () => ({ results: url.searchParams.get('name') === 'Taipei' ? [taipei] : [] }) };
+  } });
+  assert.equal(results[0]?.id, 1668341);
+  await assert.rejects(searchCities('臺北市', { fetcher: async () => { throw new Error('offline'); } }), /offline/);
+});
+
+test('英文界面的中文查询可使用中文索引匹配，再取回英文地名', async () => {
+  const { searchCities } = await import('../src/weather.js');
+  const place = { id: 1814906, name: '重庆', latitude: 29.56, longitude: 106.55 };
+  const results = await searchCities('重慶', { locale: 'en', fetcher: async (url) => {
+    const language = url.searchParams.get('language');
+    if (url.pathname.endsWith('/get')) {
+      assert.equal(language, 'en');
+      return { ok: true, json: async () => ({ ...place, name: 'Chongqing' }) };
+    }
+    const results = language === 'zh' && url.searchParams.get('name') === '重庆' ? [place] : [];
+    return { ok: true, json: async () => ({ results }) };
+  } });
+  assert.equal(results[0]?.name, 'Chongqing');
+  assert.equal(results[0]?.latitude, place.latitude);
+});
+
+test('旧城市可按 ID 获取英文地名，保留原来的坐标和时区', async () => {
+  const { localizeCity } = await import('../src/weather.js');
+  const place = { id: 1, name: '巴黎', region: '法国', latitude: 48.86, longitude: 2.35, timezone: 'Europe/Paris' };
+  const translated = await localizeCity(place, 'en', { fetcher: async (url) => {
+    assert.equal(url.pathname, '/v1/get');
+    assert.equal(url.searchParams.get('id'), '1');
+    assert.equal(url.searchParams.get('language'), 'en');
+    return { ok: true, json: async () => ({ id: 1, name: 'Paris', latitude: 49, longitude: 2, country: 'France' }) };
+  } });
+  assert.deepEqual(translated, { ...place, name: 'Paris', region: 'France', locale: 'en' });
+});
+
+test('按浏览器语言选择简中、繁中或英文，天气状态同步翻译', async () => {
+  const { resolveLocale } = await import('../src/i18n.js');
+  const { condition } = await import('../src/weather.js');
+  assert.equal(resolveLocale(null, ['fr', 'zh-HK', 'en-US']), 'zh-TW');
+  assert.equal(resolveLocale(null, ['zh-Hans-TW']), 'zh-CN');
+  assert.equal(resolveLocale('en', ['zh-CN']), 'en');
+  assert.equal(resolveLocale(null, ['fr']), 'zh-CN');
+  assert.equal(condition(63, false, 'en').label, 'Moderate rain');
+  assert.equal(condition(95, false, 'zh-TW').label, '雷暴');
+});
+
 test('时钟和缓存日期使用城市时区，午夜不显示上一日缓存', async () => {
   const { cityTime, cacheIsUsable } = await import('../src/weather.js');
   const midnight = new Date('2026-11-29T16:02:00Z');

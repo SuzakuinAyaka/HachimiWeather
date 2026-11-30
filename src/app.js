@@ -1,11 +1,15 @@
-import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, searchCities } from './weather.js';
-import { byId, createRainDrops, element, icon, renderDaylight, renderForecast } from './render.js';
+import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, localizeCity, searchCities } from './weather.js';
+import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
+import { formatDate, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
+import { cityNameInLocale } from './city-names.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const cityColumns = byId('city-columns');
+const cityQuery = byId('city-query');
+const searchMessage = byId('search-message');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -37,6 +41,10 @@ function save(key, value) {
 
 const savedSettings = read('settings');
 const settings = { ...defaults };
+const languagePicker = byId('language');
+setLocale(resolveLocale(read('locale'), navigator.languages));
+languagePicker.value = locale();
+translatePage(document);
 // 旧版用 clock 同时控制时间和日期。
 if (typeof savedSettings?.clock === 'boolean') settings.date = savedSettings.clock;
 for (const input of settingInputs) {
@@ -58,6 +66,8 @@ let lastRequest = 0;
 let forecastRequest;
 let searchRequest;
 let displayedSearchResults = [];
+const cityNames = new Map();
+const cityNameRequests = new Map();
 let saver = false;
 let previewOnly = false;
 let usedFullscreen = false;
@@ -69,7 +79,8 @@ let glassFrame = 0;
 let glassPointer;
 
 function render() {
-  renderForecast({ city, data, status });
+  renderCity(cityForDisplay(city));
+  renderForecast({ data, status });
   updateDaylight();
   applySettings();
 }
@@ -112,17 +123,16 @@ async function loadWeather() {
   render();
 }
 
-const longDate = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' });
-
 function updateClock() {
   if (!saver || (!settings.clock && !settings.date)) return;
   const { date, clock } = cityTime(new Date(), data?.timezone || city.timezone);
   const node = byId('clock');
   const datetime = `${date}T${clock}`;
-  if (node.dateTime === datetime) return;
+  if (node.dateTime === datetime && node.lang === locale()) return;
   node.dateTime = datetime;
+  node.lang = locale();
   node.textContent = clock;
-  byId('clock-date').textContent = longDate.format(new Date(`${date}T12:00:00Z`));
+  byId('clock-date').textContent = formatDate(date, 'full');
 }
 
 function applySettings() {
@@ -253,11 +263,41 @@ function saveCities() {
   save('city-list', { cities, activeId: city.id });
 }
 
+function cityForDisplay(place) {
+  const language = locale();
+  const translated = cityNames.get(`${language}.${place.id}`);
+  if (translated) return translated;
+  if (place.locale === language || language === 'en' || place.locale === 'en') return place;
+  return { ...place, name: cityNameInLocale(place.name, language), region: cityNameInLocale(place.region ?? '', language) };
+}
+
+function refreshCityName(place) {
+  const language = locale();
+  const key = `${language}.${place.id}`;
+  if (place.locale === language || cityNames.has(key) || cityNameRequests.has(key)) return;
+  const request = localizeCity(place, language).then((translated) => {
+    cityNames.set(key, translated);
+    if (language !== locale()) return;
+    if (city.id === place.id) renderCity(translated);
+    if (!cityDialog.open) return;
+    const row = byId('saved-cities').querySelector(`[data-city-id="${place.id}"]`);
+    row?.querySelector('.city-location').replaceWith(cityLocation(translated));
+    row?.querySelector('.city-remove').setAttribute('aria-label', t('removePlace', { place: placeLabel(translated) }));
+  }).catch(() => {
+    // 无法取得翻译时保留已有地名和天气。
+  }).finally(() => cityNameRequests.delete(key));
+  cityNameRequests.set(key, request);
+}
+
 function changeCity(nextCity) {
   const changed = city.id !== nextCity.id;
   city = nextCity;
   saveCities();
-  if (!changed) return;
+  if (!changed) {
+    renderCity(cityForDisplay(city));
+    return;
+  }
+  refreshCityName(city);
   data = null;
   void loadWeather();
 }
@@ -265,6 +305,7 @@ function changeCity(nextCity) {
 function selectCity(nextCity) {
   const saved = cities.find(({ id }) => id === nextCity.id);
   if (!saved) cities.push(nextCity);
+  else if (nextCity.locale === locale()) cityNames.set(`${locale()}.${nextCity.id}`, nextCity);
   changeCity(saved ?? nextCity);
   cityDialog.close();
 }
@@ -275,24 +316,30 @@ function cityLocation(place) {
   return location;
 }
 
+function placeLabel(place) {
+  return [place.name, place.region].filter(Boolean).join(' · ');
+}
+
 function showSavedCities() {
   const list = byId('saved-cities');
   list.replaceChildren(...cities.map((place, index) => {
     const row = element('li');
+    row.dataset.cityId = place.id;
+    const display = cityForDisplay(place);
     const choice = element('button', 'city-choice');
     choice.type = 'button';
-    choice.append(cityLocation(place));
+    choice.append(cityLocation(display));
     if (place.id === city.id) {
       choice.setAttribute('aria-current', 'true');
-      choice.append(element('span', 'city-action-label', '当前'));
+      choice.append(element('span', 'city-action-label', t('active')));
     } else {
       choice.append(icon('chevron'));
     }
     choice.addEventListener('click', () => selectCity(place));
     const remove = element('button', 'city-remove');
     remove.type = 'button';
-    remove.setAttribute('aria-label', `移除${[place.name, place.region].filter(Boolean).join('，')}`);
-    remove.title = '移除城市';
+    remove.setAttribute('aria-label', t('removePlace', { place: placeLabel(display) }));
+    remove.title = t('removeCity');
     remove.disabled = cities.length === 1;
     remove.append(icon('close'));
     remove.addEventListener('click', () => {
@@ -301,21 +348,16 @@ function showSavedCities() {
       showSavedCities();
       showSearchResults(displayedSearchResults);
       list.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
-      byId('city-list-status').textContent = `已移除${place.name}`;
+      byId('city-list-status').textContent = t('removedPlace', { place: cityForDisplay(place).name });
     });
     row.append(choice, remove);
     return row;
   }));
+  cities.forEach(refreshCityName);
 }
 
 function setPanelOpen(open) {
   cityColumns.classList.toggle('open', open);
-}
-
-function showSearchEmpty(text) {
-  const empty = element('li', 'search-empty', text);
-  empty.setAttribute('aria-hidden', 'true');
-  byId('city-results').replaceChildren(empty);
 }
 
 function showSearchResults(results) {
@@ -324,7 +366,7 @@ function showSearchResults(results) {
     const row = element('li');
     const button = element('button');
     button.type = 'button';
-    const action = cities.some(({ id }) => id === result.id) ? '切换' : '添加并切换';
+    const action = t(cities.some(({ id }) => id === result.id) ? 'switchCity' : 'addCity');
     button.append(cityLocation(result), element('span', 'city-action-label', action));
     button.addEventListener('click', () => selectCity(result));
     row.append(button);
@@ -333,33 +375,36 @@ function showSearchResults(results) {
   byId('city-results').replaceChildren(...rows);
 }
 
+function resetSearch() {
+  searchRequest?.abort();
+  setPanelOpen(false);
+  showSearchResults([]);
+  cityQuery.removeAttribute('aria-invalid');
+  searchMessage.textContent = '';
+}
+
 async function handleSearch(event) {
   event.preventDefault();
-  searchRequest?.abort();
-  const query = byId('city-query').value.trim();
-  const message = byId('search-message');
+  resetSearch();
+  const query = cityQuery.value.trim();
   if (Array.from(query).length < 2) {
-    setPanelOpen(false);
-    showSearchResults([]);
-    message.textContent = '输入至少 2 个字符搜索城市';
+    cityQuery.setAttribute('aria-invalid', 'true');
+    searchMessage.textContent = t('searchTooShort');
     return;
   }
   const request = new AbortController();
   searchRequest = request;
-  setPanelOpen(true);
-  showSearchResults([]);
-  message.textContent = '正在搜索…';
+  searchMessage.textContent = t('searching');
   try {
-    const results = await searchCities(query, { signal: request.signal });
+    const results = await searchCities(query, { locale: locale(), signal: request.signal });
     if (request.signal.aborted) return;
-    if (results.length) showSearchResults(results);
-    else showSearchEmpty('试试英文城市名');
-    message.textContent = results.length ? `找到 ${results.length} 个地点` : '没有找到城市，试试英文城市名';
+    showSearchResults(results);
+    setPanelOpen(Boolean(results.length));
+    searchMessage.textContent = results.length
+      ? t(results.length === 1 ? 'foundOne' : 'foundMany', { count: results.length })
+      : t('searchNoResults', { query });
   } catch {
-    if (!request.signal.aborted) {
-      showSearchEmpty('搜索失败');
-      message.textContent = '暂时无法搜索城市，请重试';
-    }
+    if (!request.signal.aborted) searchMessage.textContent = t('searchError');
   }
 }
 
@@ -372,26 +417,26 @@ for (const dialog of [cityDialog, settingsDialog]) {
 }
 byId('city-button').addEventListener('click', () => {
   byId('city-form').reset();
-  setPanelOpen(false);
-  byId('search-message').textContent = '输入至少 2 个字符搜索城市';
+  resetSearch();
   byId('city-list-status').textContent = '';
-  showSearchResults([]);
   showSavedCities();
   cityDialog.showModal();
 });
 byId('city-form').addEventListener('submit', handleSearch);
-byId('city-query').addEventListener('input', () => {
-  searchRequest?.abort();
-  setPanelOpen(false);
-  showSearchResults([]);
-  byId('search-message').textContent = '输入至少 2 个字符搜索城市';
-});
+cityQuery.addEventListener('input', resetSearch);
 cityDialog.addEventListener('close', () => searchRequest?.abort());
 
 document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());
 });
 settingsDialog.addEventListener('close', revealTools);
+languagePicker.addEventListener('change', () => {
+  setLocale(languagePicker.value);
+  save('locale', locale());
+  translatePage(document);
+  render();
+  refreshCityName(city);
+});
 byId('saver-edit-trigger').addEventListener('click', openSaverEditor);
 byId('saver-edit-done').addEventListener('click', closeSaverEditor);
 for (const input of settingInputs) {
@@ -423,8 +468,8 @@ const forecastToggle = byId('forecast-toggle');
 function setForecastExpanded(expanded) {
   byId('quick-more').inert = !expanded;
   forecastToggle.setAttribute('aria-expanded', String(expanded));
-  forecastToggle.querySelector('span').textContent = expanded ? '收起' : '展开 7 天';
-  byId('quick-title').textContent = expanded ? '未来 7 天' : '未来 3 天';
+  forecastToggle.querySelector('span').textContent = t(expanded ? 'collapse' : 'show7');
+  byId('quick-title').textContent = t(expanded ? 'next7' : 'next3');
 }
 forecastToggle.addEventListener('click', () => {
   settings.expandedForecast = !settings.expandedForecast;
@@ -475,4 +520,5 @@ setInterval(() => {
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 createRainDrops();
+refreshCityName(city);
 void loadWeather();
