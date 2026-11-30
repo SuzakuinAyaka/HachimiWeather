@@ -133,6 +133,8 @@ export default {
   sceneLondon: '英伦风情',
   sceneManhattan: '曼哈顿',
   sceneRandom: '随机背景',
+  sceneShuffle: '随机播放',
+  sceneShuffleHint: '最近 3 张不重复',
   scenePlayback: '背景播放设置',
   sceneRotation: '自动切换',
   sceneRotationNever: '永不切换',

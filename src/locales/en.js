@@ -133,6 +133,8 @@ export default {
   sceneLondon: 'London',
   sceneManhattan: 'Manhattan',
   sceneRandom: 'Random background',
+  sceneShuffle: 'Shuffle playback',
+  sceneShuffleHint: 'Skips the last 3 wallpapers',
   scenePlayback: 'Background playback settings',
   sceneRotation: 'Auto-rotate',
   sceneRotationNever: 'Never',
