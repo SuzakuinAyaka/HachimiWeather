@@ -7,6 +7,7 @@ import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
+const detailsCityName = detailsSection.querySelector('.detail-location');
 const snapHint = byId('snap-hint');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
@@ -964,13 +965,22 @@ function snapTo(target) {
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
 }
+let lastUpCityTop = null;
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
-  // 视口顶越过详情页顶（封面露出）才算站到了回封面这一侧。
-  const detailsTop = detailsSection.getBoundingClientRect().top;
-  return down && Math.abs(heroTop) < limit ? detailsSection :
-    !down && detailsTop > 0 ? hero : null;
+  if (down) {
+    lastUpCityTop = null;
+    return Math.abs(heroTop) < limit ? detailsSection : null;
+  }
+  // 详情页自己的城市名行贴到视口顶，再向上滚才算要回封面；滚出超过一格（96px）
+  // 视作已深入详情，只做普通滚动。大步长或快速滚动可能整格跳过窗口，因此补一条
+  // 跨越判定：城市名行相对视口顶的位置在两次滚轮间翻转（无论方向）即视为经过边界。
+  const cityTop = detailsCityName.getBoundingClientRect().top;
+  const crossed = lastUpCityTop !== null && lastUpCityTop > 0 !== (cityTop > 0);
+  const hit = crossed || (cityTop <= 0 && cityTop > -96);
+  lastUpCityTop = cityTop;
+  return hit ? hero : null;
 }
 let touchOrigin;
 let snapHintActive = false;

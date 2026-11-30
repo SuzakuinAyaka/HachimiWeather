@@ -27,6 +27,10 @@
   --glass-edge-bright: #fff;
   --glass-edge-soft: #acd9c5ad;
   --scroll-thumb: #6d8277;
+  /* 封面控件的基础墨色与磨砂底，供封面外的浮层（如回封面提示）沿用设置按钮观感；
+     封面内仍由 .hero 按天气与昼夜覆盖。 */
+  --hero-ink: #143831;
+  --hero-control: #f3f4e4b8;
 }
 
 :root[data-theme='dark'] {
@@ -298,6 +302,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .details h2 { font-size: clamp(36px, 5vw, 61px); font-weight: 650; line-height: 1.08; letter-spacing: -.035em; }
 .detail-update { color: var(--muted); font-size: 14px; }
 /* 向顶拖动时的「松手回到顶部」浮层：跟随手指亮起，拖回即熄灭。 */
+/* 浮层配色沿用封面设置按钮的磨砂玻璃配方（基础变量见 :root）。 */
 .snap-hint {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
@@ -307,13 +312,13 @@ body[data-saver] .forecast-toggle { display: none; }
   align-items: center;
   gap: 7px;
   padding: 9px 16px;
-  color: var(--ground);
-  background: var(--green);
+  color: var(--hero-ink);
+  background: var(--hero-control);
+  border: 1px solid #fdfae75c;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 8px 22px -10px var(--glass-shadow);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -322,6 +327,7 @@ body[data-saver] .forecast-toggle { display: none; }
 }
 .snap-hint[data-active] { opacity: 1; visibility: visible; translate: -50% 0; }
 .snap-hint-arrow { width: 12px; height: 8px; fill: currentColor; }
+:root:not([data-performance]) .snap-hint { backdrop-filter: blur(12px); }
 @media (prefers-reduced-motion: reduce) { .snap-hint { transition-duration: 0s; } }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 16px; }
 .detail-column { display: grid; min-width: 0; gap: 16px; }
