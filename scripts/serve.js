@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 
 const port = Number(process.env.PORT ?? 43173);
 const mimeTypes = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
-const route = /^\/(?:index\.html|(?:src|assets)\/[a-z][a-z0-9-]*\.(?:css|js|svg))$/i;
+const route = /^\/(?:index\.html|(?:src|assets)\/[a-z][a-z0-9-]*\.(?:css|js|svg)|src\/locales\/[a-z][a-z0-9-]*\.js)$/i;
 
 createServer(async (request, response) => {
   const { pathname } = new URL(request.url, 'http://localhost');

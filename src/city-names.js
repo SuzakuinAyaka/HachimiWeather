@@ -56,7 +56,7 @@ export function cityQueries(query) {
 }
 
 export function cityNameInLocale(name, locale) {
-  if (locale === 'en') return name;
+  if (!locale.startsWith('zh')) return name;
   const simple = convert(name, simplified);
   if (locale !== 'zh-TW') return simple;
   // 以简体名称为共同底稿，统一同一个地名的简繁字符。

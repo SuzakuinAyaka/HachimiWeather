@@ -1,6 +1,6 @@
 import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, searchCities } from './weather.js';
 import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
-import { formatDate, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
+import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
@@ -56,7 +56,7 @@ const savedSettings = read('settings');
 const settings = { ...defaults };
 const languagePicker = byId('language');
 setLocale(resolveLocale(read('locale'), navigator.languages));
-languagePicker.value = locale();
+initializeLanguagePicker(languagePicker);
 translatePage(document);
 // 旧版用 clock 同时控制时间和日期。
 if (typeof savedSettings?.clock === 'boolean') settings.date = savedSettings.clock;
@@ -317,7 +317,7 @@ function cityForDisplay(place) {
   const language = locale();
   const translated = cityNames.get(`${language}.${place.id}`);
   if (translated) return translated;
-  if (place.locale === language || language === 'en' || place.locale === 'en') return place;
+  if (place.locale === language || !language.startsWith('zh') || (place.locale && !place.locale.startsWith('zh'))) return place;
   return { ...place, name: cityNameInLocale(place.name, language), region: cityNameInLocale(place.region ?? '', language) };
 }
 

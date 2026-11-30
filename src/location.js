@@ -23,7 +23,7 @@ export async function lookupLocationName(coords, locale, { signal, fetcher = fet
   url.search = new URLSearchParams({
     latitude: coords.latitude,
     longitude: coords.longitude,
-    localityLanguage: locale === 'en' ? 'en' : 'zh',
+    localityLanguage: locale.split('-')[0],
   });
   const timeout = AbortSignal.timeout(8_000);
   const response = await fetcher(url, {

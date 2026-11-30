@@ -501,7 +501,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .setting input:checked { background-color: #22684c; background-position: right center; }
 .setting-hint { margin: 0 0 7px; color: var(--muted); font-size: 12px; }
 .settings-choice-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); padding-block: 6px; cursor: default; }
-@container (width < 17rem) {
+@container (width < 21rem) {
   .settings-choice-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
 .language-control { position: relative; min-width: 0; }
