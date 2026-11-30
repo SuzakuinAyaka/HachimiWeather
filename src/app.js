@@ -7,6 +7,7 @@ import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
+const detailsHeader = detailsSection.querySelector('.details-header');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
@@ -966,35 +967,49 @@ function snapTo(target) {
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
-  const detailsTop = detailsSection.getBoundingClientRect().top;
+  // 城市名和详情标题还看得见，才算停在详情顶部。
+  const headerVisible = detailsHeader.getBoundingClientRect().bottom >= 0;
   return down && Math.abs(heroTop) < limit ? detailsSection :
-    !down && Math.abs(detailsTop) < limit ? hero : null;
+    !down && headerVisible ? hero : null;
 }
 let touchOrigin;
 document.addEventListener('touchstart', (event) => {
   const [touch] = event.touches;
-  // 起手位置决定滑动意图：视口顶越过详情顶就算在详情页内。
   touchOrigin = event.touches.length === 1 ? {
     x: touch.clientX,
     y: touch.clientY,
-    fromDetails: detailsSection.getBoundingClientRect().top <= 0,
+    t: event.timeStamp,
+    detailsTop: detailsSection.getBoundingClientRect().top,
+    headerVisible: detailsHeader.getBoundingClientRect().bottom >= 0,
   } : null;
 }, { passive: true });
 document.addEventListener('touchcancel', () => { touchOrigin = null; }, { passive: true });
 document.addEventListener('touchend', (event) => {
-  // 起手在首屏：纵向划一下进详情；起手在详情页任意深度：向顶部方向划一下回首屏。
+  // 首屏下滑即进详情；详情页向顶回滚要区分意图：城市名和标题还看得见就
+  // 一划即回，已经滚进深处则要用力一甩，避免想翻回顶部的慢滑被误触成整页切换。
   const [touch] = event.changedTouches;
   if (!touchOrigin || !touch) return;
   const dx = touch.clientX - touchOrigin.x;
   const dy = touch.clientY - touchOrigin.y;
-  const { fromDetails } = touchOrigin;
+  const elapsed = Math.max(1, event.timeStamp - touchOrigin.t);
+  const { detailsTop, headerVisible } = touchOrigin;
   touchOrigin = null;
   if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
+  if (saver || cityDialog.open || settingsDialog.open) return;
   const deeper = dy < 0; // 手指上划 = 视口走向文档深处
-  if (deeper === fromDetails) return;
-  if (Date.now() < snapHold || saver || cityDialog.open || settingsDialog.open) return;
+  let target;
+  if (deeper) {
+    if (detailsTop <= 0) return; // 详情页内向深处划：没有切换目标
+    target = detailsSection;
+  } else if (detailsTop <= 0) {
+    const fling = Math.abs(dy) / elapsed >= 0.6;
+    if (!headerVisible && !fling) return;
+    target = hero;
+  } else {
+    return; // 首屏内向下滑：已在顶部
+  }
   event.preventDefault(); // 切页取代松手后的惯性滚动
-  snapTo(deeper ? detailsSection : hero);
+  snapTo(target);
 }, { passive: false });
 document.addEventListener('wheel', (event) => {
   if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
