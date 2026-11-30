@@ -127,6 +127,7 @@ let sceneGhost;
 let sceneGhostCount = 0;
 let sceneRotationTimer;
 let sceneApplyStatusTimer;
+let sceneGalleryScrollTop = 0;
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
   if (typeof savedSettings?.[key] === 'string') settings[key] = savedSettings[key];
@@ -403,15 +404,9 @@ function applyAppearance() {
 }
 
 function showSelectedScene() {
-  if (sceneList.inert) return;
-  const selected = sceneRandom.checked ? sceneRandom : sceneRadios.find((radio) => radio.checked);
+  if (sceneList.inert || sceneDialog.hasAttribute('data-playback')) return;
+  const selected = sceneRadios.find((radio) => radio.value === scenePreview?.scene);
   selected?.closest('label').scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-
-function updateSceneStripEdges(strip) {
-  const { scrollLeft, clientWidth, scrollWidth } = strip;
-  strip.toggleAttribute('data-more-left', clientWidth > 0 && scrollLeft > 1);
-  strip.toggleAttribute('data-more-right', clientWidth > 0 && scrollLeft + clientWidth < scrollWidth - 1);
 }
 
 function syncSceneSelection(preference) {
@@ -1319,8 +1314,11 @@ function setSceneListExpanded(expanded) {
   sceneListToggle.setAttribute('aria-expanded', String(expanded));
 }
 function setScenePlaybackExpanded(expanded) {
+  if (sceneDialog.hasAttribute('data-playback') === expanded) return;
+  if (expanded) sceneGalleryScrollTop = sceneListScroll.scrollTop;
   sceneDialog.toggleAttribute('data-playback', expanded);
   scenePlaybackToggle.setAttribute('aria-expanded', String(expanded));
+  sceneListScroll.scrollTop = expanded ? 0 : sceneGalleryScrollTop;
 }
 scenePlaybackToggle.addEventListener('click', () => {
   setSceneListExpanded(true);
@@ -1328,66 +1326,9 @@ scenePlaybackToggle.addEventListener('click', () => {
 });
 sceneListToggle.addEventListener('click', () => {
   setSceneListExpanded(sceneList.inert);
+  if (!sceneList.inert) setScenePlaybackExpanded(false);
   showSelectedScene();
 });
-const sceneListResize = new ResizeObserver(() => {
-  const { clientHeight, scrollHeight } = sceneListScroll;
-  sceneListScroll.toggleAttribute('data-scrollable-y', clientHeight > 0 && scrollHeight - clientHeight > 1);
-});
-sceneListResize.observe(sceneListScroll);
-sceneListResize.observe(sceneListScroll.firstElementChild);
-const sceneStripResize = new ResizeObserver((entries) => {
-  for (const { target } of entries) updateSceneStripEdges(target);
-});
-for (const strip of sceneList.querySelectorAll('.scene-strip')) {
-  let wheelTarget = null;
-  let wheelDirection;
-  let lastWheelAt = -Infinity;
-  const resetWheelTarget = () => { wheelTarget = null; };
-  sceneStripResize.observe(strip);
-  strip.addEventListener('scroll', () => {
-    updateSceneStripEdges(strip);
-    if (wheelTarget !== null && Math.abs(strip.scrollLeft - wheelTarget) <= 1) resetWheelTarget();
-  }, { passive: true });
-  strip.addEventListener('pointerdown', resetWheelTarget);
-  strip.addEventListener('focusin', resetWheelTarget);
-  strip.addEventListener('wheel', (event) => {
-    const { deltaMode, deltaX, deltaY } = event;
-    if (!event.cancelable || event.ctrlKey || event.metaKey) return;
-    if (event.shiftKey || deltaX || !deltaY) {
-      resetWheelTarget();
-      return;
-    }
-    const { scrollLeft, clientWidth, scrollWidth } = strip;
-    const maxScroll = scrollWidth - clientWidth;
-    if (maxScroll <= 1) return;
-    // 分组有横向内容时始终接管滚轮，滚到边缘也不把操作交给外层面板。
-    event.preventDefault();
-    const now = performance.now();
-    const rapid = now - lastWheelAt <= 80;
-    lastWheelAt = now;
-    const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
-      : deltaMode === WheelEvent.DOM_DELTA_PAGE ? clientWidth : 1;
-    const direction = Math.sign(deltaY);
-    // 连续滚轮累加目标位置，反向滚动则从卡片当前的位置开始。
-    const base = wheelTarget !== null && direction === wheelDirection ? wheelTarget : scrollLeft;
-    const next = Math.min(maxScroll, Math.max(0, base + deltaY * unit));
-    if (next === wheelTarget) return;
-    if (!motionAllowed.matches) {
-      resetWheelTarget();
-      strip.scrollLeft = next;
-      return;
-    }
-    wheelTarget = next;
-    wheelDirection = direction;
-    // 连拨时立即跟进大部分距离，避免每个滚轮事件重启完整动画。
-    const remaining = next - scrollLeft;
-    if (rapid && Math.abs(remaining) > 16) {
-      strip.scrollLeft = next - Math.sign(remaining) * 16;
-    }
-    strip.scrollTo({ left: next, behavior: 'smooth' });
-  }, { passive: false });
-}
 sceneRotation.addEventListener('change', updateRotationFields);
 sceneRotationUnit.addEventListener('change', updateRotationFields);
 sceneRotationAmount.addEventListener('input', updateRotationValidity);
