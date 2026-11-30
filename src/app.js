@@ -417,6 +417,14 @@ function updateRotationValidity() {
   sceneRotationError.hidden = !message;
 }
 
+function flashRotationError() {
+  if (!settings.motion || !motionAllowed.matches) return;
+  sceneRotationError.removeAttribute('data-flash');
+  // 强制重排，让连续点击时也能重新播放高亮动画。
+  void sceneRotationError.offsetWidth;
+  sceneRotationError.setAttribute('data-flash', '');
+}
+
 function updateRotationFields() {
   const custom = sceneRotation.value === 'custom';
   sceneRotationCustom.hidden = !custom;
@@ -1256,6 +1264,10 @@ sceneRotationAmount.addEventListener('invalid', (event) => {
     sceneRotationError.hidden = false;
   }
   sceneRotationError.scrollIntoView({ block: 'nearest' });
+  flashRotationError();
+});
+sceneRotationError.addEventListener('animationend', (event) => {
+  if (event.target === sceneRotationError) sceneRotationError.removeAttribute('data-flash');
 });
 byId('scene-rotation-now').addEventListener('click', () => {
   const { preference, scene } = scenePreview;

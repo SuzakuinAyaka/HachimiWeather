@@ -269,7 +269,21 @@
   gap: 5px 12px;
 }
 .scene-rotation-custom label { color: var(--muted); font-size: 13px; }
-.scene-rotation-error { grid-column: 1 / -1; margin: 0; color: var(--temper); }
+.scene-rotation-error {
+  grid-column: 1 / -1;
+  margin: 0 -5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--temper);
+}
+/* 点「应用」但间隔过短时，提示底色闪一下，给出明确的反馈。 */
+@keyframes scene-rotation-error-flash {
+  0%, 100% { background-color: transparent; }
+  35% { background-color: color-mix(in srgb, var(--temper) 16%, transparent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-rotation-error[data-flash] { animation: scene-rotation-error-flash .5s ease-out; }
+}
 .scene-row h3 { margin-block-end: 3px; color: var(--muted); font-size: 14px; }
 .scene-strip {
   --scene-edge-width: clamp(14px, 5%, 22px);
