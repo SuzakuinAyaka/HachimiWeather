@@ -136,7 +136,10 @@
           <p class="weather-message" id="weather-message" role="status" hidden></p>
           <p class="weather-message" id="location-weather-status" role="status" hidden></p>
           <button class="retry-button" type="button" id="retry-weather" hidden data-i18n="retry">重新获取</button>
-          <h1 id="city-name"><button class="city-button" id="city-button" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="city-label">北京</span><svg class="icon city-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button><span id="saver-city" hidden></span></h1>
+          <h1 id="city-name">
+            <button class="city-button" id="city-button" type="button" aria-haspopup="dialog"><svg class="icon city-pin-icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="city-label">北京</span><svg class="icon city-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <span class="saver-city-display" id="saver-city-display" hidden><svg class="icon city-pin-icon" id="saver-location-pin" aria-hidden="true" hidden><use href="#i-pin"/></svg><span id="saver-city"></span></span>
+          </h1>
         </div>
 
         <div class="details-cue"><a class="details-link" href="#details"><span data-i18n="details">天气详情</span><svg class="details-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M0 0h14L7 8Z"/></svg></a></div>

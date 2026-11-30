@@ -189,7 +189,7 @@ function applySettings() {
   document.documentElement.toggleAttribute('data-performance', settings.performance);
   hero.dataset.motion = settings.motion ? 'on' : 'off';
   byId('city-button').hidden = saver;
-  byId('saver-city').hidden = !saver || !settings.city;
+  byId('saver-city-display').hidden = !saver || !settings.city;
   byId('temperature-block').hidden = saver && !settings.temperature;
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
@@ -360,6 +360,9 @@ function changeWeatherTarget(previous) {
 function renderLocation() {
   const message = locationStatus ? t(locationStatus) : '';
   const locating = ['locating', 'namingLocation'].includes(locationStatus);
+  const locationPending = followsLocation && locating;
+  hero.toggleAttribute('data-location-pending', locationPending);
+  byId('saver-location-pin').toggleAttribute('hidden', !locationPending);
   byId('location-entry').hidden = !settings.location;
   const name = locationCity?.name ? cityForDisplay(locationCity).name : '';
   const nameNode = byId('location-name');
@@ -380,6 +383,7 @@ function renderLocation() {
   byId('current-condition').toggleAttribute('data-loading', loadingWeather && !locating);
   if (weatherWasLoading && followsLocation && data) revealLoadedData(temperatureBlock);
   const weatherStatus = byId('location-weather-status');
+  weatherStatus.classList.toggle('visually-hidden', locating);
   weatherStatus.hidden = !activeMessage;
   for (const [node, text] of [
     [weatherStatus, activeMessage],
@@ -387,7 +391,7 @@ function renderLocation() {
     [byId('location-settings-status'), message],
   ]) {
     if (node.textContent !== text) node.textContent = text;
-    node.toggleAttribute('data-loading', Boolean(text) && locating);
+    node.toggleAttribute('data-loading', node !== weatherStatus && Boolean(text) && locating);
   }
 }
 
