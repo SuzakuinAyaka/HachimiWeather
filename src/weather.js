@@ -157,6 +157,30 @@ export async function fetchForecast(city, { signal, fetcher = fetch, cache } = {
   return normalizeForecast(await getJson(forecastUrl(city), signal, fetcher, cache));
 }
 
+export async function fetchCityRanges(cities, { signal, fetcher = fetch } = {}) {
+  if (!cities.length) return new Map();
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.search = new URLSearchParams({
+    latitude: cities.map(({ latitude }) => latitude).join(','),
+    longitude: cities.map(({ longitude }) => longitude).join(','),
+    daily: 'temperature_2m_max,temperature_2m_min',
+    timezone: 'auto',
+    forecast_days: '1',
+  });
+  const payload = await getJson(url, signal, fetcher);
+  const forecasts = Array.isArray(payload) ? payload : [payload];
+  if (forecasts.length !== cities.length) throw new Error('城市天气响应数量与请求不符');
+  return new Map(cities.map(({ id }, index) => {
+    const item = forecasts[index];
+    return [id, {
+      date: item?.daily?.time?.[0],
+      high: number(item?.daily?.temperature_2m_max?.[0]),
+      low: number(item?.daily?.temperature_2m_min?.[0]),
+      timezone: item?.timezone,
+    }];
+  }));
+}
+
 export function isCity(city) {
   return Number.isInteger(city?.id) && typeof city.name === 'string' && city.name.trim() !== '' &&
     Number.isFinite(city.latitude) && Math.abs(city.latitude) <= 90 &&

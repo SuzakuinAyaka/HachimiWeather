@@ -1,4 +1,4 @@
-import { cacheIsUsable, cityTime, defaultCity, fetchForecast, isCity, localizeCity, searchCities } from './weather.js';
+import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, searchCities } from './weather.js';
 import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
@@ -9,16 +9,19 @@ const hero = byId('top');
 const detailsSection = byId('details');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
-const cityColumns = byId('city-columns');
 const savedCitiesList = byId('saved-cities');
-const cityOrderToggle = byId('city-order-toggle');
+const cityAddToggle = byId('city-add-toggle');
 const cityListStatus = byId('city-list-status');
 const cancelCityDrag = bindCityOrderDrag(savedCitiesList, cityDialog, moveSavedCity, () => {
   cityListStatus.textContent = t('reorderCancelled');
 });
 const locationOption = byId('location-choice');
+const searchPanel = byId('search-panel');
+const searchForm = byId('city-form');
 const cityQuery = byId('city-query');
+const searchHint = byId('search-hint');
 const searchMessage = byId('search-message');
+const cityResults = byId('city-results');
 const settingsDialog = byId('settings-dialog');
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -27,7 +30,7 @@ const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const urlTheme = new URLSearchParams(location.search).get('theme');
 const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-const reorderMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
 const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, theme: 'system' };
@@ -70,6 +73,10 @@ const cities = Array.isArray(savedCityList?.cities)
 let city = cities.find((place) => place.id === savedCityList?.activeId) ?? cities[0] ??
   (isCity(legacyCity) ? legacyCity : defaultCity);
 if (!cities.length) cities.push(city);
+const pinnedCityIds = new Set(Array.isArray(savedCityList?.pinnedIds)
+  ? cities.filter(({ id }) => savedCityList.pinnedIds.includes(id)).map(({ id }) => id)
+  : []);
+cities.sort((a, b) => Number(pinnedCityIds.has(b.id)) - Number(pinnedCityIds.has(a.id)));
 let followsLocation = settings.location && savedCityList?.followsLocation === true;
 let locationCity = null;
 let locationStatus = settings.location ? 'locating' : '';
@@ -81,7 +88,8 @@ let lastRequest = 0;
 let forecastRequest;
 let searchRequest;
 let displayedSearchResults = [];
-let reorderingCities = false;
+const cityRanges = new Map();
+let cityRangeRequest;
 const cityNames = new Map();
 const cityNameRequests = new Map();
 let saver = false;
@@ -98,9 +106,21 @@ function weatherCity() {
   return followsLocation ? locationCity : city;
 }
 
+function revealLoadedData(node) {
+  if (motionAllowed.matches) {
+    node.animate([{ opacity: .45, translate: '0 3px' }, { opacity: 1, translate: '0 0' }], {
+      duration: 180, easing: 'ease-out',
+    });
+  }
+}
+
 function renderWeatherCity() {
   const target = weatherCity();
-  renderCity(target?.name ? cityForDisplay(target) : { name: t('currentLocation') });
+  const display = target?.name ? cityForDisplay(target) : { name: t('currentLocation') };
+  const cityLabel = byId(saver ? 'saver-city' : 'city-label');
+  const revealedName = followsLocation && target?.name && cityLabel.textContent !== display.name;
+  renderCity(display);
+  if (revealedName) revealLoadedData(cityLabel);
 }
 
 function render() {
@@ -290,7 +310,7 @@ function trackGlassEdge(event) {
 }
 
 function saveCities() {
-  save('city-list', { cities, activeId: city.id, followsLocation });
+  save('city-list', { cities, activeId: city.id, followsLocation, pinnedIds: [...pinnedCityIds] });
 }
 
 function cityForDisplay(place) {
@@ -339,14 +359,26 @@ function changeWeatherTarget(previous) {
 
 function renderLocation() {
   const message = locationStatus ? t(locationStatus) : '';
+  const locating = ['locating', 'namingLocation'].includes(locationStatus);
   byId('location-entry').hidden = !settings.location;
-  byId('location-name').textContent = locationCity?.name ? cityForDisplay(locationCity).name : '';
+  const name = locationCity?.name ? cityForDisplay(locationCity).name : '';
+  const nameNode = byId('location-name');
+  if (nameNode.textContent !== name) {
+    nameNode.textContent = name;
+    if (name && cityDialog.open) revealLoadedData(nameNode);
+  }
   locationOption.disabled = !locationCity;
   if (followsLocation) locationOption.setAttribute('aria-current', 'true');
   else locationOption.removeAttribute('aria-current');
   byId('location-choice-active').hidden = !followsLocation;
 
   const activeMessage = followsLocation && (!saver || settings.city) ? message : '';
+  const temperatureBlock = byId('temperature-block');
+  const loadingWeather = followsLocation && !data && status === 'loading';
+  const weatherWasLoading = temperatureBlock.hasAttribute('data-location-loading');
+  temperatureBlock.toggleAttribute('data-location-loading', loadingWeather);
+  byId('current-condition').toggleAttribute('data-loading', loadingWeather && !locating);
+  if (weatherWasLoading && followsLocation && data) revealLoadedData(temperatureBlock);
   const weatherStatus = byId('location-weather-status');
   weatherStatus.hidden = !activeMessage;
   for (const [node, text] of [
@@ -355,6 +387,7 @@ function renderLocation() {
     [byId('location-settings-status'), message],
   ]) {
     if (node.textContent !== text) node.textContent = text;
+    node.toggleAttribute('data-loading', Boolean(text) && locating);
   }
 }
 
@@ -388,14 +421,16 @@ async function refreshLocation() {
     const id = `location:${latitude},${longitude}`;
     const previous = weatherCity();
     if (locationCity?.id !== id) locationCity = { id, latitude, longitude, name: '' };
+    const language = locale();
+    const needsName = !locationCity.name || locationCity.locale !== language;
+    locationStatus = needsName ? 'namingLocation' : '';
     if (followsLocation) {
       changeWeatherTarget(previous);
       if (Date.now() - lastRequest >= interval) void loadWeather();
     }
     renderLocation();
 
-    const language = locale();
-    if (!locationCity.name || locationCity.locale !== language) {
+    if (needsName) {
       const name = await lookupLocationName(coords, language, { signal: request.signal }).catch(() => null);
       request.signal.throwIfAborted();
       if (name) locationCity = { ...locationCity, ...name };
@@ -464,89 +499,154 @@ function labelCityActions(row, place) {
   }
 }
 
-function updateMoveButtons(row, index) {
-  const [up, down, top] = row.querySelectorAll('.city-order-button');
-  up.disabled = top.disabled = index === 0;
-  down.disabled = index === cities.length - 1;
+function currentCityRange(id) {
+  const range = cityRanges.get(id);
+  const now = new Date();
+  return range && now.getTime() - range.savedAt < interval && range.date === cityTime(now, range.timezone).date
+    ? range
+    : null;
 }
 
-function moveSavedCity(row, before, button, releaseTop) {
-  if (before === row || before === row.nextElementSibling) return;
+function renderCityRange(node, id) {
+  const range = currentCityRange(id);
+  const wasLoading = node.hasAttribute('data-loading');
+  const loading = !range && Boolean(cityRangeRequest);
+  node.toggleAttribute('data-loading', loading);
+  if (!range || (!Number.isFinite(range.high) && !Number.isFinite(range.low))) {
+    node.textContent = t(loading ? 'loadingCityRange' : 'noCityRange');
+    return;
+  }
+  const high = degrees(range.high);
+  const low = degrees(range.low);
+  const values = element('span', 'city-card-range-values');
+  values.setAttribute('aria-hidden', 'true');
+  values.append(element('strong', null, high), ' / ', element('span', 'low', low));
+  node.replaceChildren(values, element('span', 'visually-hidden', t('range', { high, low })));
+  if (wasLoading) revealLoadedData(node);
+}
+
+function renderCityRanges() {
+  for (const row of savedCitiesList.children) {
+    renderCityRange(row.querySelector('.city-card-range'), Number(row.dataset.cityId));
+  }
+}
+
+async function loadCityRanges() {
+  cityRangeRequest?.abort();
+  const missing = cities.filter(({ id }) => !currentCityRange(id));
+  if (!missing.length) return;
+  const request = new AbortController();
+  cityRangeRequest = request;
+  renderCityRanges();
+  try {
+    for (let offset = 0; offset < missing.length; offset += 24) {
+      const batch = missing.slice(offset, offset + 24);
+      try {
+        const ranges = await fetchCityRanges(batch, { signal: request.signal });
+        request.signal.throwIfAborted();
+        for (const [id, range] of ranges) {
+          if (cities.some((place) => place.id === id)) cityRanges.set(id, { ...range, savedAt: Date.now() });
+        }
+        renderCityRanges();
+      } catch {
+        if (request.signal.aborted) return;
+        // 其余批次仍可加载，失败项收尾时显示暂不可用。
+      }
+    }
+  } finally {
+    if (cityRangeRequest === request) {
+      cityRangeRequest = null;
+      if (cityDialog.open) renderCityRanges();
+    }
+  }
+}
+
+function moveSavedCity(row, before, button, releasedRect) {
+  if (before === row || before === row.nextElementSibling) return false;
   const rows = [...savedCitiesList.children];
   const index = rows.indexOf(row);
   const destination = before ? rows.indexOf(before) : rows.length;
   const next = destination > index ? destination - 1 : destination;
   const hadFocus = button === document.activeElement;
-  const positions = reorderMotion.matches ? rows.map((item) => item.getBoundingClientRect().top) : [];
+  const positions = motionAllowed.matches ? rows.map((item) => item.getBoundingClientRect()) : [];
   for (const item of rows) item.getAnimations().forEach((animation) => animation.cancel());
 
   const [place] = cities.splice(index, 1);
   cities.splice(next, 0, place);
   if (typeof savedCitiesList.moveBefore === 'function') savedCitiesList.moveBefore(row, before);
   else savedCitiesList.insertBefore(row, before);
-  [...savedCitiesList.children].forEach(updateMoveButtons);
   row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (hadFocus) (button.disabled ? row.querySelector('.city-order-button:not(:disabled)') : button).focus({ preventScroll: true });
+  if (hadFocus) button.focus({ preventScroll: true });
   saveCities();
   cityListStatus.textContent = t('movedPlace', { place: cityForDisplay(place).name, position: next + 1, count: cities.length });
-  positions.forEach((top, oldIndex) => {
+  positions.forEach((rect, oldIndex) => {
     const item = rows[oldIndex];
-    const start = item === row && releaseTop !== undefined ? releaseTop : top;
-    const shift = start - item.getBoundingClientRect().top;
-    if (shift) item.animate([{ translate: `0 ${shift}px` }, { translate: '0 0' }], { duration: 150, easing: 'ease-out' });
+    const start = item === row && releasedRect ? releasedRect : rect;
+    const finish = item.getBoundingClientRect();
+    const x = start.left - finish.left;
+    const y = start.top - finish.top;
+    if (x || y) item.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 150, easing: 'ease-out' });
   });
+  return true;
 }
 
-function cityOrderActions(row) {
-  const actions = element('div', 'city-order-actions');
-  const controls = [
-    ['moveUp', 'up', () => row.previousElementSibling],
-    ['moveDown', 'up', () => row.nextElementSibling.nextElementSibling],
-    ['moveTop', 'move-top', () => savedCitiesList.firstElementChild],
-  ];
-  for (const [label, symbol, destination] of controls) {
-    const button = element('button', 'city-order-button');
-    button.type = 'button';
-    button.dataset.cityAction = `${label}Place`;
-    button.title = t(label);
-    button.append(icon(symbol));
-    button.addEventListener('click', () => {
-      cancelCityDrag();
-      moveSavedCity(row, destination(), button);
-    });
-    actions.append(button);
-  }
-  return actions;
+function setPinButton(row, button, pinned) {
+  row.toggleAttribute('data-pinned', pinned);
+  button.setAttribute('aria-pressed', String(pinned));
+  button.title = t(pinned ? 'unpinCity' : 'pinCity');
+}
+
+function toggleCityPin(place, row, button) {
+  cancelCityDrag();
+  const pinned = !pinnedCityIds.has(place.id);
+  const before = pinned ? savedCitiesList.firstElementChild :
+    [...savedCitiesList.children].find((item) => item !== row && !item.hasAttribute('data-pinned')) ?? null;
+  if (pinned) pinnedCityIds.add(place.id);
+  else pinnedCityIds.delete(place.id);
+  setPinButton(row, button, pinned);
+  if (!moveSavedCity(row, before, button)) saveCities();
+  cityListStatus.textContent = t(pinned ? 'pinnedPlace' : 'unpinnedPlace', { place: cityForDisplay(place).name });
 }
 
 function showSavedCities() {
   cancelCityDrag();
-  cityOrderToggle.disabled = cities.length < 2;
-  cityOrderToggle.textContent = t(reorderingCities ? 'finishReorder' : 'reorderCities');
-  savedCitiesList.replaceChildren(...cities.map((place, index) => {
+  savedCitiesList.replaceChildren(...cities.map((place) => {
     const row = element('li');
     row.dataset.cityId = place.id;
     const display = cityForDisplay(place);
-    const choice = element(reorderingCities ? 'span' : 'button', 'city-choice');
-    choice.append(cityLocation(display));
-    if (!followsLocation && place.id === city.id) {
-      choice.setAttribute('aria-current', 'true');
-      choice.append(element('span', 'city-action-label', t('active')));
-    } else if (!reorderingCities) {
-      choice.append(icon('chevron'));
-    }
-    if (reorderingCities) {
-      const handle = element('span', 'city-drag-handle');
-      handle.setAttribute('aria-hidden', 'true');
-      handle.title = t('dragToReorder');
-      handle.append(icon('grip'));
-      row.append(handle, choice, cityOrderActions(row));
-      updateMoveButtons(row, index);
-      labelCityActions(row, display);
-      return row;
-    }
+    const choice = element('button', 'city-card-select');
     choice.type = 'button';
+    choice.append(cityLocation(display));
+    if (!followsLocation && place.id === city.id) choice.setAttribute('aria-current', 'true');
+    const range = element('span', 'city-card-range');
+    renderCityRange(range, place.id);
+    choice.append(range);
     choice.addEventListener('click', () => selectCity(place));
+
+    const actions = element('div', 'city-card-actions');
+    const handle = element('button', 'city-drag-handle');
+    handle.type = 'button';
+    handle.dataset.cityAction = 'reorderPlace';
+    handle.title = t('dragToReorder');
+    handle.disabled = cities.length === 1;
+    handle.setAttribute('aria-describedby', 'city-order-help');
+    handle.append(icon('grip'));
+    handle.addEventListener('keydown', (event) => {
+      const backward = ['ArrowUp', 'ArrowLeft'].includes(event.key);
+      if (!backward && !['ArrowDown', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const neighbor = backward ? row.previousElementSibling : row.nextElementSibling;
+      if (!neighbor || neighbor.hasAttribute('data-pinned') !== row.hasAttribute('data-pinned')) return;
+      cancelCityDrag();
+      moveSavedCity(row, backward ? neighbor : neighbor.nextElementSibling, handle);
+    });
+    const pin = element('button', 'city-pin');
+    pin.type = 'button';
+    pin.dataset.cityAction = 'pinPlace';
+    pin.append(icon('pushpin'));
+    setPinButton(row, pin, pinnedCityIds.has(place.id));
+    pin.addEventListener('click', () => toggleCityPin(place, row, pin));
+
     const remove = element('button', 'city-remove');
     remove.type = 'button';
     remove.dataset.cityAction = 'removePlace';
@@ -555,7 +655,10 @@ function showSavedCities() {
     remove.append(icon('close'));
     remove.addEventListener('click', () => {
       const previous = weatherCity();
+      const index = cities.indexOf(place);
       cities.splice(index, 1);
+      pinnedCityIds.delete(place.id);
+      cityRanges.delete(place.id);
       if (place.id === city.id) city = cities[0];
       saveCities();
       if (!followsLocation) {
@@ -564,17 +667,23 @@ function showSavedCities() {
       }
       showSavedCities();
       showSearchResults(displayedSearchResults);
-      savedCitiesList.querySelectorAll('.city-choice')[Math.min(index, cities.length - 1)].focus();
+      savedCitiesList.children[Math.min(index, cities.length - 1)].querySelector('.city-card-select').focus();
       cityListStatus.textContent = t('removedPlace', { place: cityForDisplay(place).name });
     });
-    row.append(choice, remove);
+    actions.append(handle, pin, remove);
+    row.append(choice, actions);
     labelCityActions(row, display);
     return row;
   }));
 }
 
-function setPanelOpen(open) {
-  cityColumns.classList.toggle('open', open);
+function setSearchPanelOpen(open) {
+  cityAddToggle.setAttribute('aria-expanded', String(open));
+  searchPanel.hidden = !open;
+  if (!open) {
+    searchForm.reset();
+    resetSearch();
+  }
 }
 
 function showSearchResults(results) {
@@ -589,39 +698,44 @@ function showSearchResults(results) {
     row.append(button);
     return row;
   });
-  byId('city-results').replaceChildren(...rows);
+  cityResults.replaceChildren(...rows);
+  cityResults.hidden = !rows.length;
+}
+
+function updateSearchMessage(message = '') {
+  searchHint.hidden = Boolean(message);
+  searchMessage.textContent = message;
 }
 
 function resetSearch() {
   searchRequest?.abort();
-  setPanelOpen(false);
   showSearchResults([]);
   cityQuery.removeAttribute('aria-invalid');
-  searchMessage.textContent = '';
+  updateSearchMessage();
 }
 
 async function handleSearch(event) {
   event.preventDefault();
+  if (searchPanel.hidden) return;
   resetSearch();
   const query = cityQuery.value.trim();
   if (Array.from(query).length < 2) {
     cityQuery.setAttribute('aria-invalid', 'true');
-    searchMessage.textContent = t('searchTooShort');
+    updateSearchMessage(t('searchTooShort'));
     return;
   }
   const request = new AbortController();
   searchRequest = request;
-  searchMessage.textContent = t('searching');
+  updateSearchMessage(t('searching'));
   try {
     const results = await searchCities(query, { locale: locale(), signal: request.signal });
     if (request.signal.aborted) return;
     showSearchResults(results);
-    setPanelOpen(Boolean(results.length));
-    searchMessage.textContent = results.length
+    updateSearchMessage(results.length
       ? t(results.length === 1 ? 'foundOne' : 'foundMany', { count: results.length })
-      : t('searchNoResults', { query });
+      : t('searchNoResults', { query }));
   } catch {
-    if (!request.signal.aborted) searchMessage.textContent = t('searchError');
+    if (!request.signal.aborted) updateSearchMessage(t('searchError'));
   }
 }
 
@@ -637,17 +751,17 @@ for (const dialog of [cityDialog, settingsDialog]) {
   }
 }
 byId('city-button').addEventListener('click', () => {
-  byId('city-form').reset();
-  resetSearch();
+  setSearchPanelOpen(false);
   cityListStatus.textContent = '';
-  reorderingCities = false;
   showSavedCities();
   cityDialog.showModal();
   cities.forEach(refreshCityName);
+  void loadCityRanges();
 });
-cityOrderToggle.addEventListener('click', () => {
-  reorderingCities = !reorderingCities;
-  showSavedCities();
+cityAddToggle.addEventListener('click', () => {
+  const open = searchPanel.hidden;
+  setSearchPanelOpen(open);
+  (open ? cityQuery : cityAddToggle).focus();
 });
 locationOption.addEventListener('click', () => {
   if (!locationCity) return;
@@ -658,9 +772,14 @@ locationOption.addEventListener('click', () => {
   renderLocation();
   cityDialog.close();
 });
-byId('city-form').addEventListener('submit', handleSearch);
+searchForm.addEventListener('submit', handleSearch);
 cityQuery.addEventListener('input', resetSearch);
-cityDialog.addEventListener('close', () => searchRequest?.abort());
+cityDialog.addEventListener('close', () => {
+  if (cityDialog.open) return;
+  searchRequest?.abort();
+  cityRangeRequest?.abort();
+  cityRangeRequest = null;
+});
 
 document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());

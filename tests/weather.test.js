@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+test('按请求顺序批量获取各城市当地当天的最高和最低温', async () => {
+  const { fetchCityRanges } = await import('../src/weather.js');
+  const cities = [{ id: 1, latitude: 31.8, longitude: 119.9 }, { id: 2, latitude: 48.9, longitude: 2.4 }];
+  const forecast = { timezone: 'Asia/Shanghai', daily: { time: ['2026-11-30'], temperature_2m_max: [12.5], temperature_2m_min: [0] } };
+  const result = await fetchCityRanges(cities, { fetcher: async (url) => {
+    assert.equal(url.searchParams.get('latitude'), '31.8,48.9');
+    assert.equal(url.searchParams.get('longitude'), '119.9,2.4');
+    assert.equal(url.searchParams.get('forecast_days'), '1');
+    assert.equal(url.searchParams.get('timezone'), 'auto');
+    assert.equal(url.searchParams.get('daily'), 'temperature_2m_max,temperature_2m_min');
+    return { ok: true, json: async () => [forecast, { timezone: 'Europe/Paris', daily: { time: ['2026-11-29'] } }] };
+  } });
+  assert.deepEqual([...result], [[1, { date: '2026-11-30', high: 12.5, low: 0, timezone: 'Asia/Shanghai' }], [2, { date: '2026-11-29', high: null, low: null, timezone: 'Europe/Paris' }]]);
+  assert.deepEqual([...(await fetchCityRanges(cities.slice(0, 1), { fetcher: async () => ({ ok: true, json: async () => forecast }) }))], [[1, result.get(1)]]);
+  await assert.rejects(fetchCityRanges(cities, { fetcher: async () => ({ ok: true, json: async () => [forecast] }) }), /数量/);
+});
+
 test('预报请求按当地时区覆盖今天和未来七天', async () => {
   const { forecastUrl } = await import('../src/weather.js');
   const url = forecastUrl({ latitude: 31.81, longitude: 119.97 });
