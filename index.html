@@ -107,6 +107,7 @@
 
       <div class="saver-tools" id="saver-tools" hidden>
         <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <button class="hero-control saver-edit-trigger" type="button" aria-label="编辑屏保" data-i18n-label="editSaver" aria-controls="saver-editor"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
         <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保" data-i18n-label="exitSaver"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span data-i18n="exit">退出</span></button>
       </div>
       <div class="saver-clock" id="saver-clock" hidden>
@@ -126,6 +127,7 @@
           <label class="setting"><span data-i18n="city">城市</span><input type="checkbox" role="switch" name="city" data-setting checked></label>
           <label class="setting"><span data-i18n="temperatureWeather">气温和天气</span><input type="checkbox" role="switch" name="temperature" data-setting checked></label>
           <label class="setting"><span data-i18n="upcoming">未来预报</span><input type="checkbox" role="switch" name="forecast" data-setting></label>
+          <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
         </fieldset>
       </section>
 

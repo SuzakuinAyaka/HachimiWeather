@@ -101,6 +101,7 @@ const cityNames = new Map();
 const cityNameRequests = new Map();
 let saver = false;
 let previewOnly = false;
+let saverEditorOrigin = null;
 let usedFullscreen = false;
 let hideToolsTimer;
 let wakeLock;
@@ -293,7 +294,9 @@ function exitSaver() {
   if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
 }
 
-function openSaverEditor() {
+function openSaverEditor(event) {
+  // 记住打开编辑器的按钮，关闭时焦点回到原处（封面按钮或屏保工具栏按钮）。
+  saverEditorOrigin = event?.currentTarget ?? null;
   previewOnly = !saver;
   settingsDialog.close();
   if (previewOnly) setSaver(true);
@@ -311,7 +314,8 @@ function closeSaverEditor() {
   }
   saverTools.hidden = false;
   revealTools();
-  saverTools.querySelector('.settings-trigger').focus({ preventScroll: true });
+  // 来源按钮可能随工具栏一起重新显现，直接回到它，否则回落到设置按钮。
+  (saverEditorOrigin?.isConnected ? saverEditorOrigin : saverTools.querySelector('.settings-trigger')).focus({ preventScroll: true });
 }
 
 function updateMotion() {
@@ -876,12 +880,17 @@ languagePicker.addEventListener('change', () => {
   render();
   if (!followsLocation) refreshCityName(city);
 });
-byId('saver-edit-trigger').addEventListener('click', openSaverEditor);
+// 封面与屏保工具栏各有一个编辑屏保按钮，共用同一行为。
+for (const button of document.querySelectorAll('.saver-edit-trigger')) {
+  button.addEventListener('click', openSaverEditor);
+}
 byId('saver-edit-done').addEventListener('click', closeSaverEditor);
 for (const input of settingInputs) {
   input.checked = settings[input.name];
   input.addEventListener('change', () => {
     settings[input.name] = input.checked;
+    // 同一设置可能出现在多个位置（如屏保编辑器的「默认展开 7 天」），统一同步勾选状态。
+    for (const other of settingInputs) if (other !== input && other.name === input.name) other.checked = input.checked;
     save('settings', settings);
     if (input.name === 'location') updateLocationSetting();
     if (input.name === 'datePadZero') render();
