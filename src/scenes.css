@@ -14,6 +14,14 @@
 :root[data-scene='volcano'], [data-preview='volcano'] { --land-hue: 8; --sky-hue: 9; --light-hue: 25; }
 :root[data-scene='desert'], [data-preview='desert'] { --land-hue: 44; --sky-hue: 34; --light-hue: 52; }
 :root[data-scene='egypt'], [data-preview='egypt'] { --land-hue: 52; --sky-hue: 185; --light-hue: 45; }
+:root[data-scene='suzhou-garden'], [data-preview='suzhou-garden'] { --land-hue: 158; --sky-hue: 169; --light-hue: 49; }
+:root[data-scene='mountain-onsen'], [data-preview='mountain-onsen'] { --land-hue: 169; --sky-hue: 217; --light-hue: 38; }
+:root[data-scene='maple-mountains'], [data-preview='maple-mountains'] { --land-hue: 13; --sky-hue: 30; --light-hue: 40; }
+:root[data-scene='cherry-grove'], [data-preview='cherry-grove'] { --land-hue: 339; --sky-hue: 349; --light-hue: 344; }
+:root[data-scene='japanese-courtyard'], [data-preview='japanese-courtyard'] { --land-hue: 99; --sky-hue: 143; --light-hue: 55; }
+:root[data-scene='chinese-courtyard'], [data-preview='chinese-courtyard'] { --land-hue: 12; --sky-hue: 32; --light-hue: 44; }
+:root[data-scene='starry-grassland'], [data-preview='starry-grassland'] { --land-hue: 156; --sky-hue: 223; --light-hue: 178; }
+:root[data-scene='guangzhou'], [data-preview='guangzhou'] { --land-hue: 249; --sky-hue: 223; --light-hue: 38; }
 
 .scene-landscape { display: none; }
 :root:not([data-scene]) .scene-lake,
@@ -31,7 +39,15 @@
 :root[data-scene='sydney'] .scene-sydney,
 :root[data-scene='volcano'] .scene-volcano,
 :root[data-scene='desert'] .scene-desert,
-:root[data-scene='egypt'] .scene-egypt { display: inline; }
+:root[data-scene='egypt'] .scene-egypt,
+:root[data-scene='suzhou-garden'] .scene-suzhou-garden,
+:root[data-scene='mountain-onsen'] .scene-mountain-onsen,
+:root[data-scene='maple-mountains'] .scene-maple-mountains,
+:root[data-scene='cherry-grove'] .scene-cherry-grove,
+:root[data-scene='japanese-courtyard'] .scene-japanese-courtyard,
+:root[data-scene='chinese-courtyard'] .scene-chinese-courtyard,
+:root[data-scene='starry-grassland'] .scene-starry-grassland,
+:root[data-scene='guangzhou'] .scene-guangzhou { display: inline; }
 
 :root[data-scene]:not([data-scene='lake']) {
   --ink: hsl(var(--land-hue) 30% 17%);
@@ -163,6 +179,22 @@
 }
 .hero[data-period='night'][data-weather='storm'] { --sky-light: 9%; --horizon-light: 26%; }
 .hero[data-period='night'][data-weather='snow'] { --horizon-light: 43%; --detail-light: 76%; }
+:root[data-scene='starry-grassland'] .hero:is([data-weather='clear'], [data-weather='partly']) {
+  --sky-light: 12%;
+  --horizon-light: 30%;
+  --horizon-saturation: 33%;
+  --far-light: 40%;
+  --mid-light: 30%;
+  --low-light: 25%;
+  --near-light: 20%;
+  --shore-light: 13%;
+  --sky-ink-light: 98%;
+  --control-light: 19%;
+  --control-hover-light: 25%;
+  --hero-control: hsl(var(--sky-hue) 32% var(--control-light) / .9);
+  --hero-control-hover: hsl(var(--sky-hue) 32% var(--control-hover-light));
+}
+.hero:not(:is([data-weather='clear'], [data-weather='partly'])) .meadow-clear { display: none; }
 :root[data-scene]:not([data-scene='lake']) .hero:is([data-weather='rain'], [data-weather='storm'], [data-period='night']) {
   --hero-control: hsl(var(--sky-hue) 32% var(--control-light) / .9);
   --hero-control-hover: hsl(var(--sky-hue) 32% var(--control-hover-light));
@@ -380,6 +412,22 @@
   inset: 18% 0 0;
   background: linear-gradient(hsl(var(--land-hue) 28% 63%), hsl(var(--land-hue) 44% 24%));
   clip-path: var(--preview-ridge);
+}
+.scene-art-swatch {
+  display: block;
+  width: 100%;
+  --ridge-far: hsl(var(--land-hue) 22% 63%);
+  --ridge-high: hsl(var(--light-hue) 38% 86%);
+  --ridge-mid: hsl(var(--land-hue) 29% 46%);
+  --ridge-low: hsl(var(--land-hue) 30% 35%);
+  --ridge-near: hsl(var(--land-hue) 34% 25%);
+  --shore: hsl(var(--land-hue) 34% 19%);
+  --water-top: hsl(var(--sky-hue) 36% 46%);
+  --water-light: hsl(var(--light-hue) 66% 88%);
+}
+[data-preview='starry-grassland'] .scene-art-swatch {
+  --ridge-far: hsl(var(--land-hue) 22% 40%);
+  background: linear-gradient(hsl(var(--sky-hue) 46% 12%), hsl(var(--light-hue) 33% 30%));
 }
 [data-preview='lake'] { --preview-ridge: polygon(0 36%, 20% 56%, 43% 70%, 63% 66%, 82% 44%, 100% 27%, 100% 100%, 0 100%); }
 [data-preview='coast'] { --preview-ridge: polygon(0 39%, 25% 51%, 39% 66%, 59% 69%, 42% 82%, 100% 78%, 100% 100%, 0 100%); }
