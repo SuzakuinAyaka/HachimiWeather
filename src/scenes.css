@@ -128,7 +128,7 @@
   --hero-rule: var(--wallpaper-line);
   color: var(--hero-text);
 }
-:root[data-local-wallpaper] :is(.scene-dialog, .settings-dialog) {
+:root[data-local-wallpaper] :is(.scene-dialog, .settings-dialog, .saver-editor) {
   --ground: var(--wallpaper-surface);
   --glass-dialog: var(--wallpaper-glass);
   --glass-highlight: var(--wallpaper-border);
@@ -147,6 +147,7 @@
   --accent-strong: var(--wallpaper-action);
   --accent-strong-hover: var(--wallpaper-action-hover);
 }
+:root[data-local-wallpaper] .saver-editor { --surface: var(--wallpaper-surface); }
 :root[data-local-wallpaper] .details {
   --ground: var(--wallpaper-detail-ground);
   --surface: var(--wallpaper-surface);
