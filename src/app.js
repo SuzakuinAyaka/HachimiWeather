@@ -1935,7 +1935,7 @@ document.addEventListener('touchend', (event) => {
   if (cancelled) {
     // 拖出过详情页又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
     if (saver || dialogs.some((dialog) => dialog.open)) return;
-    event.preventDefault();
+    if (event.cancelable) event.preventDefault();
     snapTo(detailsSection);
     return;
   }
@@ -1951,7 +1951,7 @@ document.addEventListener('touchend', (event) => {
   } else {
     return; // 未拖出详情页：普通滚动
   }
-  event.preventDefault(); // 切页取代松手后的惯性滚动
+  if (event.cancelable) event.preventDefault(); // 可以取消时，用切页取代松手后的惯性滚动。
   snapTo(target);
 }, { passive: false });
 document.addEventListener('wheel', (event) => {
