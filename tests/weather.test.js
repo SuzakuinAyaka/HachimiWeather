@@ -172,6 +172,21 @@ test('每个城市使用自己的近期预报，旧版缓存仍可按城市读�
   assert.equal(readCachedForecast(6, read, now), null);
 });
 
+test('上次定位预报可在等待定位时读取，新位置只能复用同一区域的缓存', async () => {
+  const { readCachedLocationForecast } = await import('../src/weather.js');
+  const now = new Date('2026-11-30T02:20:00Z');
+  const entry = {
+    area: '3181,11998',
+    savedAt: Date.parse('2026-11-30T02:10:00Z'),
+    data: { timezone: 'Asia/Shanghai', current: { time: '2026-11-30T10:00', temperature: 12 }, hourly: [], daily: [] },
+  };
+  const read = (key) => key === 'forecast.location' ? entry : null;
+  assert.equal(readCachedLocationForecast(read, now), entry);
+  assert.equal(readCachedLocationForecast(read, now, { latitude: 31.812, longitude: 119.979 }), entry);
+  assert.equal(readCachedLocationForecast(read, now, { latitude: 31.221, longitude: 121.489 }), null);
+  assert.equal(readCachedLocationForecast(read, new Date('2026-11-30T06:00:00Z')), null);
+});
+
 test('白昼进度以日出和日落为边界，夜间或缺少有效时间时不显示', async () => {
   const { daylightProgress } = await import('../src/weather.js');
   const day = { sunrise: '07:00', sunset: '17:00' };

@@ -101,11 +101,24 @@ export function cacheIsUsable(data, savedAt, now) {
 export function readCachedForecast(cityId, read, now) {
   for (const key of [`forecast.${cityId}`, 'forecast']) {
     const entry = read(key);
-    if (entry?.cityId !== cityId) continue;
-    const { data, savedAt } = entry;
-    if (Array.isArray(data?.hourly) && Array.isArray(data.daily) && cacheIsUsable(data, savedAt, now)) return entry;
+    if (entry?.cityId === cityId && forecastEntryIsUsable(entry, now)) return entry;
   }
   return null;
+}
+
+function forecastEntryIsUsable({ data, savedAt }, now) {
+  return Array.isArray(data?.hourly) && Array.isArray(data.daily) && cacheIsUsable(data, savedAt, now);
+}
+
+export function locationForecastArea({ latitude, longitude }) {
+  // 按百分之一度划分缓存区域，设备定位的原始坐标只在当前页面使用。
+  return `${Math.round(latitude * 100)},${Math.round(longitude * 100)}`;
+}
+
+export function readCachedLocationForecast(read, now, place) {
+  const entry = read('forecast.location');
+  if (typeof entry?.area !== 'string' || (place && entry.area !== locationForecastArea(place))) return null;
+  return forecastEntryIsUsable(entry, now) ? entry : null;
 }
 
 export function forecastUrl(city) {

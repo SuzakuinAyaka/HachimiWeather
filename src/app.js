@@ -1,4 +1,4 @@
-import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, readCachedForecast, searchCities } from './weather.js';
+import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, locationForecastArea, readCachedForecast, readCachedLocationForecast, searchCities } from './weather.js';
 import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
@@ -46,7 +46,8 @@ function read(key) {
 
 function save(key, value) {
   try {
-    localStorage.setItem(`hachimi.${key}`, JSON.stringify(value));
+    if (value === null) localStorage.removeItem(`hachimi.${key}`);
+    else localStorage.setItem(`hachimi.${key}`, JSON.stringify(value));
   } catch {
     // 浏览器禁用存储时，设置在本次打开期间仍然有效。
   }
@@ -117,7 +118,7 @@ function revealLoadedData(node) {
 
 function renderWeatherCity() {
   const target = weatherCity();
-  const display = target?.name ? cityForDisplay(target) : { name: t('currentLocation') };
+  const display = target?.name ? cityForDisplay(target) : { name: t(!target && data ? 'lastLocation' : 'currentLocation') };
   const cityLabel = byId(saver ? 'saver-city' : 'city-label');
   const revealedName = followsLocation && target?.name && cityLabel.textContent !== display.name;
   renderCity(display);
@@ -137,31 +138,40 @@ function updateDaylight() {
   renderDaylight(data?.daily, local);
 }
 
+function restoreCachedWeather(target) {
+  const now = new Date();
+  const cached = followsLocation ? readCachedLocationForecast(read, now, target) : readCachedForecast(target.id, read, now);
+  data = cached?.data ?? null;
+  forecastSavedAt = cached?.savedAt;
+  return Boolean(cached);
+}
+
 async function loadWeather() {
   const requestedCity = weatherCity();
   if (!requestedCity) return;
   forecastRequest?.abort();
   const request = new AbortController();
-  const useStoredForecast = !followsLocation;
+  const isLocation = followsLocation;
   forecastRequest = request;
   lastRequest = Date.now();
   if (!data) {
-    const cached = useStoredForecast ? readCachedForecast(requestedCity.id, read, new Date()) : null;
-    data = cached?.data ?? null;
-    forecastSavedAt = cached?.savedAt;
-    status = cached ? 'refreshing' : 'loading';
+    status = restoreCachedWeather(requestedCity) ? 'refreshing' : 'loading';
     render();
   }
 
   let changed = false;
   try {
-    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: useStoredForecast ? 'no-cache' : 'no-store' });
+    const forecast = await fetchForecast(requestedCity, { signal: request.signal, cache: isLocation ? 'no-store' : 'no-cache' });
     if (request.signal.aborted) return;
     changed = JSON.stringify(data) !== JSON.stringify(forecast);
     data = forecast;
     forecastSavedAt = Date.now();
     status = 'ready';
-    if (useStoredForecast) save(`forecast.${requestedCity.id}`, { cityId: requestedCity.id, data, savedAt: forecastSavedAt });
+    if (isLocation) {
+      save('forecast.location', { area: locationForecastArea(requestedCity), data, savedAt: forecastSavedAt });
+    } else {
+      save(`forecast.${requestedCity.id}`, { cityId: requestedCity.id, data, savedAt: forecastSavedAt });
+    }
   } catch {
     if (request.signal.aborted) return;
     if (!cacheIsUsable(data, forecastSavedAt, new Date())) data = null;
@@ -198,7 +208,7 @@ function applySettings() {
   byId('today-range-full').classList.toggle('visually-hidden', settings.compactRange);
   byId('today-range-compact').hidden = !settings.compactRange;
   setForecastExpanded(settings.expandedForecast);
-  byId('weather-message').hidden = !['cached', 'refreshing'].includes(status) || (saver && !settings.temperature);
+  byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
   quickForecast.hidden = saver && !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
@@ -353,10 +363,14 @@ function changeWeatherTarget(previous) {
   }
   forecastRequest?.abort();
   data = null;
+  forecastSavedAt = undefined;
   if (target) {
     void loadWeather();
   } else {
-    status = locationStatus === 'locating' ? 'loading' : 'error';
+    const locating = locationStatus === 'locating';
+    const canUseLastLocation = locating || ['locationUnavailable', 'locationTimeout'].includes(locationStatus);
+    const cached = canUseLastLocation && restoreCachedWeather(null);
+    status = locating ? (cached ? 'refreshing' : 'loading') : (cached ? 'cached' : 'error');
     render();
   }
 }
@@ -401,6 +415,7 @@ function locationFailed(issue) {
   const previous = weatherCity();
   locationCity = null;
   locationStatus = issue;
+  if (issue === 'locationDenied') save('forecast.location', null);
   if (followsLocation) changeWeatherTarget(previous);
   renderLocation();
 }
@@ -463,6 +478,7 @@ function updateLocationSetting() {
   locationCity = null;
   locationStatus = '';
   followsLocation = false;
+  save('forecast.location', null);
   saveCities();
   changeWeatherTarget(previous);
   refreshCityName(city);
@@ -904,9 +920,7 @@ setInterval(() => {
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 createRainDrops();
-if (followsLocation) {
-  render();
-} else {
+if (!followsLocation) {
   refreshCityName(city);
   void loadWeather();
 }

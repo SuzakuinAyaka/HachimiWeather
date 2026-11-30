@@ -40,6 +40,6 @@
 
 天气和城市搜索使用 Open-Meteo 的公开接口，地名数据来自 GeoNames。公开接口适用于非商业用途。 [Open-Meteo 接口与用量](https://open-meteo.com/en/pricing) · [GeoNames](https://www.geonames.org/)
 
-定位需要 HTTPS 或本地预览。获得浏览器许可后，网页将设备坐标发给 BigDataCloud 查询地名。选择当前位置时，网页将保留到小数点后三位的坐标发给 Open-Meteo 查询天气。网页只保存定位开关和所选模式，定位坐标及其天气响应仅在当前页面内使用。 [BigDataCloud 客户端接口说明](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free)
+定位需要 HTTPS 或本地预览。获得浏览器许可后，网页将设备坐标发给 BigDataCloud 查询地名。选择当前位置时，网页将保留到小数点后三位的坐标发给 Open-Meteo 查询天气。浏览器只缓存最近一次定位预报和匹配用的大致区域。重新打开时，等待定位期间会将有效缓存标为「上次定位」。确认位置后，仅在同一区域继续使用缓存。关闭定位会清除这份缓存。 [BigDataCloud 客户端接口说明](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free)
 
 简繁地名字符映射取自 OpenCC 1.4.2。 [上游字表](https://github.com/BYVoid/OpenCC/tree/ver.1.4.2/data/dictionary) · [Apache-2.0 许可证](assets/opencc-license.txt)
