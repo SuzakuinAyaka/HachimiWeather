@@ -66,6 +66,10 @@ for (const input of settingInputs) {
   if (typeof savedSettings?.[input.name] === 'boolean') settings[input.name] = savedSettings[input.name];
 }
 if (['light', 'dark'].includes(savedSettings?.theme)) settings.theme = savedSettings.theme;
+// 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
+for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
+  if (typeof savedSettings?.[key] === 'string') settings[key] = savedSettings[key];
+}
 
 const savedCityList = read('city-list');
 const legacyCity = read('city');
