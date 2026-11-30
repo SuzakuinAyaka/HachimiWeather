@@ -964,22 +964,30 @@ function snapTo(target) {
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
 }
-let edgeGraceAt = 0;
+let edgeGraceAt = 0; // 防抖吸附发生的时刻
+let lastUpAt = 0;    // 最近一次向上滚轮的时刻（吸附动画锁内的连滚也计入）
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
   const detailsTop = detailsSection.getBoundingClientRect().top;
+  const now = Date.now();
   if (down) {
     edgeGraceAt = 0;
     return Math.abs(heroTop) < limit ? detailsSection : null;
   }
-  if (Math.abs(heroTop) < limit) return null; // 已在封面顶部：向上滚是越界甩动，不处理
+  if (Math.abs(heroTop) < limit) return null; // 已在封面顶部：向上滚是越界甩动
   if (detailsTop <= 0) return null; // 详情页内向上滚：普通滚动
-  // 封面露出（越过详情页顶）：第一次先吸附回详情顶部——用户可能只是想回详情顶；
-  // 两秒内坚持继续向上滚，才确认整页回封面。停顿或换方向都会重新获得这次宽恕。
-  const graced = edgeGraceAt && Date.now() - edgeGraceAt < 2000;
-  edgeGraceAt = Date.now();
-  return graced ? hero : detailsSection;
+  // 越过详情页顶：第一次先吸附回详情顶部——用户可能只是想回详情顶。
+  // 吸附之后用户再次滚出边界（无论节奏快慢），都视为确认「继续向上」，整页回封面；
+  // 吸附后 0.4 秒内的连发尾仍按惯性继续吸附，8 秒未再越界则旧会话过期、重新防抖。
+  const sinceSnap = now - edgeGraceAt;
+  const continued = edgeGraceAt && sinceSnap < 8000 && lastUpAt > edgeGraceAt;
+  if (!continued || sinceSnap < 400) {
+    edgeGraceAt = now;
+    return detailsSection;
+  }
+  edgeGraceAt = 0; // 会话完成：回封面后重新进入防抖
+  return hero;
 }
 let touchOrigin;
 let snapHintActive = false;
@@ -1048,9 +1056,8 @@ document.addEventListener('touchend', (event) => {
 document.addEventListener('wheel', (event) => {
   if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  if (event.deltaY < 0) lastUpAt = Date.now(); // 吸附动画锁内的连滚也算持续向上滚
   if (Date.now() < snapHold) {
-    // 动画锁内的向上滚动也算持续表达意图：处于越界状态时刷新宽恕窗口。
-    if (event.deltaY < 0 && detailsSection.getBoundingClientRect().top > 0) edgeGraceAt = Date.now();
     event.preventDefault();
     return;
   }
