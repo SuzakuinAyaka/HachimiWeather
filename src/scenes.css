@@ -258,7 +258,8 @@
 .scene-discard-dialog p { margin-top: 8px; color: var(--muted); }
 .scene-discard-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 :is(.scene-discard, .scene-rotation-now) { min-height: 44px; padding-inline: 15px; border: 1px solid var(--field-border); border-radius: 999px; color: var(--ink); background: var(--surface); }
-:is(.scene-discard, .scene-rotation-now):hover { background: var(--hover); }
+:is(.scene-discard, .scene-rotation-now):hover:not(:disabled) { background: var(--hover); }
+.scene-rotation-now:disabled { opacity: .55; cursor: default; }
 .scene-choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -311,6 +312,55 @@
   padding: 1px 5px;
   border-radius: 5px;
   color: var(--temper);
+}
+.scene-rotation-pool { border-top: 1px solid var(--line); }
+.scene-rotation-pool summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.scene-rotation-pool summary::-webkit-details-marker { display: none; }
+.scene-rotation-pool summary:focus-visible { outline-offset: -3px; }
+.scene-rotation-pool summary .icon { inline-size: 14px; block-size: 14px; transform: rotate(90deg); }
+.scene-rotation-pool[open] summary .icon { transform: rotate(-90deg); }
+.scene-rotation-count { color: var(--muted); font-size: 12px; }
+.scene-rotation-pool-body { padding: 0 12px 12px; }
+.scene-rotation-bulk { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 8px; }
+.scene-rotation-bulk button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 13px;
+}
+.scene-rotation-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.scene-rotation-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.scene-rotation-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+:is(.scene-rotation-bulk button, .scene-rotation-checks label):hover { background: var(--hover); }
+.scene-rotation-checks input {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0;
+  accent-color: var(--accent);
 }
 /* 点「应用」但间隔过短时，提示底色闪一下，给出明确的反馈。 */
 @keyframes scene-rotation-error-flash {

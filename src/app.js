@@ -4,6 +4,7 @@ import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale,
 import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
+import { nextRotationScene } from './scene-rotation.js';
 
 const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
@@ -39,6 +40,10 @@ const sceneRotationCustom = byId('scene-rotation-custom');
 const sceneRotationAmount = byId('scene-rotation-amount');
 const sceneRotationUnit = byId('scene-rotation-unit');
 const sceneRotationError = byId('scene-rotation-error');
+const sceneRotationPool = byId('scene-rotation-pool');
+const sceneRotationCount = byId('scene-rotation-count');
+const sceneRotationChecks = byId('scene-rotation-checks');
+const sceneRotationNow = byId('scene-rotation-now');
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -54,6 +59,17 @@ const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.su
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
 const sceneRadios = [...sceneDialog.querySelectorAll('input[name="scene"]')];
 const sceneOptions = sceneRadios.map((radio) => radio.value);
+const sceneRotationInputs = sceneRadios.map((radio) => {
+  const label = element('label');
+  const input = element('input');
+  input.type = 'checkbox';
+  input.value = radio.value;
+  const name = element('span');
+  name.dataset.i18n = radio.labels[0].querySelector('[data-i18n]').dataset.i18n;
+  label.append(input, name);
+  sceneRotationChecks.append(label);
+  return input;
+});
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system', scene: 'lake', sceneRotationSeconds: 0 };
 const interval = 15 * 60 * 1000;
@@ -95,6 +111,9 @@ const savedRotation = savedSettings?.sceneRotationSeconds;
 if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= maxSceneRotationSeconds) {
   settings.sceneRotationSeconds = Math.max(minSceneRotationSeconds, savedRotation);
 }
+settings.sceneRotationExcluded = Array.isArray(savedSettings?.sceneRotationExcluded)
+  ? sceneOptions.filter((scene) => savedSettings.sceneRotationExcluded.includes(scene))
+  : [];
 let activeScene = resolveScene(settings.scene);
 let scenePreview = null;
 let sceneGhost;
@@ -258,9 +277,11 @@ function resolveScene(preference, previousScene) {
 function scheduleSceneRotation() {
   clearTimeout(sceneRotationTimer);
   if (!settings.sceneRotationSeconds || document.hidden || sceneDialog.open) return;
+  const next = nextRotationScene(sceneOptions, settings.sceneRotationExcluded, activeScene, settings.scene === 'random');
+  if (next === activeScene) return;
   sceneRotationTimer = setTimeout(() => {
     if (document.hidden || sceneDialog.open) return;
-    activeScene = nextRotationScene(settings.scene, activeScene);
+    activeScene = next;
     applyAppearance();
     scheduleSceneRotation();
   }, settings.sceneRotationSeconds * 1000);
@@ -269,10 +290,6 @@ function scheduleSceneRotation() {
 function sceneAfter(scene, direction) {
   const index = sceneOptions.indexOf(scene);
   return sceneOptions[(index + direction + sceneOptions.length) % sceneOptions.length];
-}
-
-function nextRotationScene(preference, scene) {
-  return preference === 'random' ? resolveScene('random', scene) : sceneAfter(scene, 1);
 }
 
 // 场景切换时旧画面会保留为快照并淡出，需要把快照上的配色变量冻结在切换前的值。
@@ -391,6 +408,7 @@ function syncSceneSelection(preference) {
 function previewScene(preference, scene = resolveScene(preference)) {
   scenePreview = { preference, scene };
   syncSceneSelection(preference);
+  updateRotationPool();
   scenePreviewName.textContent = sceneRadios.find((radio) => radio.value === scene).labels[0].querySelector('[data-i18n]').textContent;
   // 自动切换开启时，当前显示哪一张会随轮换变化，选中即应用。
   if (settings.sceneRotationSeconds > 0) {
@@ -452,6 +470,21 @@ function openRotationFields() {
     sceneRotationAmount.value = '10';
   }
   updateRotationFields();
+  sceneRotationPool.open = false;
+  for (const input of sceneRotationInputs) input.checked = !settings.sceneRotationExcluded.includes(input.value);
+  updateRotationPool();
+}
+
+function readRotationExcluded() {
+  return sceneRotationInputs.filter((input) => !input.checked).map((input) => input.value);
+}
+
+function updateRotationPool() {
+  const selected = sceneRotationInputs.filter((input) => input.checked);
+  sceneRotationCount.textContent = selected.length
+    ? t('sceneRotationPoolCount', { selected: selected.length, total: sceneOptions.length })
+    : t('sceneRotationPoolEmpty');
+  sceneRotationNow.disabled = selected.every((input) => input.value === scenePreview?.scene);
 }
 
 function readSceneRotation() {
@@ -462,7 +495,8 @@ function readSceneRotation() {
 
 function hasScenePreviewChanges() {
   return scenePreview && (scenePreview.preference !== currentScenePreference()
-    || scenePreview.scene !== activeScene || readSceneRotation() !== settings.sceneRotationSeconds);
+    || scenePreview.scene !== activeScene || readSceneRotation() !== settings.sceneRotationSeconds
+    || sceneRotationInputs.some((input) => !input.checked !== settings.sceneRotationExcluded.includes(input.value)));
 }
 
 function requestSceneClose() {
@@ -1344,9 +1378,16 @@ sceneRotationAmount.addEventListener('invalid', (event) => {
 sceneRotationError.addEventListener('animationend', (event) => {
   if (event.target === sceneRotationError) sceneRotationError.removeAttribute('data-flash');
 });
-byId('scene-rotation-now').addEventListener('click', () => {
+sceneRotationChecks.addEventListener('change', updateRotationPool);
+for (const [id, checked] of [['scene-rotation-select-all', true], ['scene-rotation-clear-all', false]]) {
+  byId(id).addEventListener('click', () => {
+    for (const input of sceneRotationInputs) input.checked = checked;
+    updateRotationPool();
+  });
+}
+sceneRotationNow.addEventListener('click', () => {
   const { preference, scene } = scenePreview;
-  const next = nextRotationScene(preference, scene);
+  const next = nextRotationScene(sceneOptions, readRotationExcluded(), scene, preference === 'random');
   previewScene(preference === 'random' ? 'random' : next, next);
 });
 byId('scene-prev').addEventListener('click', () => stepScene(-1));
@@ -1355,6 +1396,7 @@ byId('scene-form').addEventListener('submit', (event) => {
   event.preventDefault();
   settings.scene = scenePreview.preference;
   settings.sceneRotationSeconds = readSceneRotation();
+  settings.sceneRotationExcluded = readRotationExcluded();
   activeScene = scenePreview.scene;
   save('settings', settings);
   sceneDialog.close();
