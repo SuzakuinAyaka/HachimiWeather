@@ -34,7 +34,8 @@
   --glass-shadow: #29483a62;
   --glass-edge-bright: #fff;
   --glass-edge-soft: #acd9c5ad;
-  --scroll-thumb: #6d8277;
+  /* 半透明滑块，透出下方内容，滚动条更轻。 */
+  --scroll-thumb: #6d8277a6;
   /* 封面控件的基础墨色与磨砂底，供封面外的浮层（如回封面提示）沿用设置按钮观感；
      封面内仍由 .hero 按天气与昼夜覆盖。 */
   --hero-ink: #143831;
@@ -66,7 +67,7 @@
   --glass-shadow: #07100dc9;
   --glass-edge-bright: #e0fff5d9;
   --glass-edge-soft: #9bcab48c;
-  --scroll-thumb: #8fa99a;
+  --scroll-thumb: #8fa99aa6;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
