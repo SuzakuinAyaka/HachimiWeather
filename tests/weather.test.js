@@ -200,6 +200,19 @@ test('白昼进度以日出和日落为边界，夜间或缺少有效时间时�
   assert.equal(daylightProgress(day, '12:60'), null);
 });
 
+test('夜间进度从日落到次日日出，白昼时段与无效时间返回 null', async () => {
+  const { nightProgress } = await import('../src/weather.js');
+  const day = { sunrise: '06:00', sunset: '18:00' };
+  assert.equal(nightProgress(day, '18:00'), 0);
+  assert.equal(nightProgress(day, '22:00'), 240 / 720);
+  assert.equal(nightProgress(day, '00:00'), 360 / 720);
+  assert.equal(nightProgress(day, '05:00'), 660 / 720);
+  assert.equal(nightProgress(day, '12:00'), null);
+  assert.equal(nightProgress(day, '06:00'), null);
+  assert.equal(nightProgress({ sunrise: '17:00', sunset: '07:00' }, '22:00'), null);
+  assert.equal(nightProgress(day, '12:60'), null);
+});
+
 test('温度极值跳过缺失值，并列取最早，恒温只标记一个点', async () => {
   const { temperatureExtremes } = await import('../src/weather.js');
   const hours = (values) => values.map((temperature) => ({ temperature }));

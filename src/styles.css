@@ -409,9 +409,10 @@ body[data-saver] .forecast-toggle { display: none; }
   clip-path: inset(0 max(0px, min(100% - var(--range-end), 100% - var(--range-start) - 3px)) 0 min(var(--range-start), 100% - 3px) round 999px);
 }
 .daylight-arc { display: block; width: 100%; max-width: 340px; margin: 16px auto 0; fill: var(--rain); }
-.daylight-baseline, .daylight-path { fill: none; stroke: #91a59a; }
+.daylight-baseline, .daylight-path, .daylight-progress { fill: none; stroke: #91a59a; }
 .daylight-path { stroke-dasharray: 4 4; }
 .daylight-arc .daylight-sun { fill: #eec789; stroke: #a9703c; }
+.daylight-arc .daylight-moon { fill: #d3dded; stroke: #5c718f; }
 .daylight-times { padding-top: 10px; }
 .daylight-times div:last-child { text-align: right; }
 .daylight-times dt { margin-bottom: 3px; color: var(--muted); font-size: 13px; }

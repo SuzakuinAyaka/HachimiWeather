@@ -1,4 +1,4 @@
-import { condition, daylightProgress, degrees, temperatureExtremes } from './weather.js';
+import { condition, daylightProgress, nightProgress, degrees, temperatureExtremes } from './weather.js';
 import { formatDate, locale, t } from './i18n.js';
 
 export const byId = (id) => document.getElementById(id);
@@ -283,15 +283,28 @@ function hourlyForecast(hours, message) {
 export function renderDaylight(days, local) {
   const day = days?.find(({ date }) => date === local?.date);
   const progress = daylightProgress(day, local?.clock);
+  const night = progress === null ? nightProgress(day, local?.clock) : null;
   byId('sunrise').textContent = day?.sunrise || '—';
   byId('sunset').textContent = day?.sunset || '—';
   const sun = byId('daylight-sun');
+  const moon = byId('daylight-moon');
   sun.toggleAttribute('hidden', progress === null);
+  moon.toggleAttribute('hidden', night === null);
   byId('daylight-status').textContent = progress === null ? '' :
     t('daylightProgress', { time: local.clock, percent: Math.round(progress * 100) });
-  if (progress === null) return;
+  if (progress === null && night === null) return;
+  // 白天由太阳走弧线，夜间换成月亮从日落位置走到次日日出位置。
+  // 弧线底为虚线，实线叠加层只显示已走过的部分。
   const arc = byId('daylight-path');
-  const point = arc.getPointAtLength(arc.getTotalLength() * progress);
+  const drawn = byId('daylight-progress');
+  const total = arc.getTotalLength();
+  const body = progress ?? night;
+  const point = arc.getPointAtLength(total * body);
+  drawn.setAttribute('stroke-dasharray', `${total * body} ${total}`);
+  if (progress === null) {
+    moon.setAttribute('transform', `translate(${point.x} ${point.y})`);
+    return;
+  }
   sun.setAttribute('cx', point.x);
   sun.setAttribute('cy', point.y);
 }

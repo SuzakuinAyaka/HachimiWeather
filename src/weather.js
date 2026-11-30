@@ -69,6 +69,17 @@ export function daylightProgress(day, clock) {
   return set > rise && current >= rise && current <= set ? (current - rise) / (set - rise) : null;
 }
 
+// 夜间进度：从当天日落到次日日出（凌晨按跨午夜折算），日出日落之间返回 null。
+// 次日日出用当天日出近似，误差只有几分钟。
+export function nightProgress(day, clock) {
+  const rise = minutesSinceMidnight(day?.sunrise);
+  const set = minutesSinceMidnight(day?.sunset);
+  const current = minutesSinceMidnight(clock);
+  if (!(set > rise)) return null;
+  const elapsed = current >= set ? current - set : current < rise ? current + 1440 - set : null;
+  return elapsed === null ? null : elapsed / (1440 - set + rise);
+}
+
 export function temperatureExtremes(hours) {
   let low = -1;
   let high = -1;
