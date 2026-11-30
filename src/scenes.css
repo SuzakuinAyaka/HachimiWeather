@@ -67,6 +67,7 @@
 :root[data-local-wallpaper] {
   --wallpaper-glass: rgb(249 251 254 / .8);
   --wallpaper-surface: #f5f7f9;
+  --wallpaper-detail-ground: #e9edf2;
   --wallpaper-ink: #22303e;
   --wallpaper-muted: #414d5c;
   --wallpaper-border: #ffffff8c;
@@ -79,10 +80,14 @@
   --wallpaper-action: #355978;
   --wallpaper-action-hover: #294661;
   --wallpaper-knob: #fff;
+  --wallpaper-chart-rain: #376d90;
+  --wallpaper-chart-high: #9c4727;
+  --wallpaper-chart-low: #315b83;
 }
 :root[data-local-wallpaper][data-theme='dark'] {
   --wallpaper-glass: rgb(29 32 38 / .88);
   --wallpaper-surface: #22262d;
+  --wallpaper-detail-ground: #171a20;
   --wallpaper-ink: #eef1f5;
   --wallpaper-muted: #c2c9d3;
   --wallpaper-border: #eef1f547;
@@ -95,17 +100,23 @@
   --wallpaper-action: #4b6079;
   --wallpaper-action-hover: #586d86;
   --wallpaper-knob: #22262d;
+  --wallpaper-chart-rain: #83afcf;
+  --wallpaper-chart-high: #f4b394;
+  --wallpaper-chart-low: #9ec7ef;
 }
-:root[data-local-wallpaper] .hero { --hero-ink: #fff9ef; }
+:root[data-local-wallpaper] .hero {
+  --hero-ink: #fff9ef;
+  --ground: var(--wallpaper-detail-ground);
+}
 :root[data-local-wallpaper] .hero-header { text-shadow: 0 1px 5px #000; }
-:root[data-local-wallpaper] .hero-control {
+:root[data-local-wallpaper] :is(.hero-control, .snap-hint) {
   --hero-ink: var(--wallpaper-ink);
   --hero-border: var(--wallpaper-border);
   --hero-control: var(--wallpaper-surface);
   --hero-control-hover: color-mix(in srgb, var(--wallpaper-surface) 84%, var(--wallpaper-ink));
 }
 @supports (backdrop-filter: blur(1px)) {
-  :root[data-local-wallpaper]:not([data-performance]) .hero-control { --hero-control: var(--wallpaper-glass); }
+  :root[data-local-wallpaper]:not([data-performance]) :is(.hero-control, .snap-hint) { --hero-control: var(--wallpaper-glass); }
 }
 :root[data-local-wallpaper] .quick-forecast {
   --quick-background: var(--wallpaper-surface);
@@ -135,6 +146,30 @@
   --accent-soft: var(--wallpaper-accent-soft);
   --accent-strong: var(--wallpaper-action);
   --accent-strong-hover: var(--wallpaper-action-hover);
+}
+:root[data-local-wallpaper] .details {
+  --ground: var(--wallpaper-detail-ground);
+  --surface: var(--wallpaper-surface);
+  --ink: var(--wallpaper-ink);
+  --muted: var(--wallpaper-muted);
+  --line: var(--wallpaper-line);
+  --accent: var(--wallpaper-accent);
+  --track: color-mix(in srgb, var(--surface) 82%, var(--ink));
+  --glass-panel: var(--wallpaper-glass);
+  --glass-highlight: var(--wallpaper-border);
+  --glass-glow: color-mix(in srgb, var(--ground) 82%, var(--accent));
+  --glass-warm: color-mix(in srgb, var(--ground) 91%, var(--ink));
+  --glass-shadow: #10161e40;
+  --temp-line: var(--wallpaper-ink);
+  --rain: var(--wallpaper-chart-rain);
+  --temper: var(--wallpaper-chart-high);
+  --cold: var(--wallpaper-chart-low);
+  --scroll-thumb: color-mix(in srgb, var(--muted) 65%, transparent);
+  color: var(--ink);
+}
+:root[data-local-wallpaper][data-theme='dark'] .details {
+  --glass-edge-bright: var(--wallpaper-ink);
+  --glass-edge-soft: var(--wallpaper-border);
 }
 
 :root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) {
