@@ -60,3 +60,7 @@ npm start
 - 浏览器按城市缓存最近一次预报。打开页面或切换城市时，如果缓存属于该城市的当地当天且在三小时内，会先显示缓存，同时请求最新数据。天气每 15 分钟更新，更新失败时会标记仍在使用的缓存。
 - 定位默认关闭，需要 HTTPS 或本地预览。开启并获得浏览器授权后，设备坐标会发给 BigDataCloud 查询地名。选用当前位置查天气时，保留到小数点后三位的坐标会发给 Open-Meteo。定位缓存只保留最近一次预报和用于匹配的大致区域，关闭定位会清除这份缓存。接口说明见 BigDataCloud 文档中的《Why is BigDataCloud's Reverse Geocoding API Free?》。
 - 简繁地名字符映射取自 OpenCC 1.4.2 的 `data/dictionary`。OpenCC 的 Apache-2.0 许可证副本位于 `assets/opencc-license.txt`。
+
+## 许可证
+
+项目代码使用 MIT 许可证，见根目录的 `LICENSE`。OpenCC 字表按其 Apache-2.0 许可证分发。
