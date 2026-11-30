@@ -270,6 +270,29 @@
           <label><input type="radio" name="unit" value="fahrenheit"><span>°F</span></label>
         </div>
       </div>
+      <div class="setting settings-choice-row">
+        <label for="date-format"><span data-i18n="dateFormat">日期格式</span></label>
+        <div class="language-control">
+          <select id="date-format" name="dateFormat">
+            <option value="md">11-30</option>
+            <option value="dm">30/11</option>
+            <option value="ymd">2026-11-30</option>
+            <option value="y2md">26-11-30</option>
+            <option value="ydm">2026-30-11</option>
+            <option value="y2dm">26-30-11</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </div>
+      </div>
+      <div class="setting settings-choice-row">
+        <span id="date-separator-label" data-i18n="dateSeparator">分隔符</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="date-separator-label">
+          <label><input type="radio" name="dateSeparator" value="-"><span>-</span></label>
+          <label><input type="radio" name="dateSeparator" value="/"><span>/</span></label>
+          <label><input type="radio" name="dateSeparator" value="."><span>.</span></label>
+        </div>
+      </div>
+      <label class="setting"><span data-i18n="datePadZero">日期补零</span><input type="checkbox" role="switch" name="datePadZero" data-setting></label>
       <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" role="switch" name="compactRange" data-setting></label>
       <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting></label>
     </div>

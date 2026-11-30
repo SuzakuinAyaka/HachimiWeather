@@ -262,3 +262,24 @@ test('温度极值跳过缺失值，并列取最早，恒温只标记一个点',
   assert.deepEqual(temperatureExtremes(hours([0, 0])), { low: 0, high: 0 });
   assert.deepEqual(temperatureExtremes(hours([null, null])), { low: -1, high: -1 });
 });
+
+test('日期列按所选格式显示月日、日月、年月日及简写年份变体', async () => {
+  const { dayNumber } = await import('../src/weather.js');
+  assert.equal(dayNumber('2026-11-30', 'md'), '11-30');
+  assert.equal(dayNumber('2026-11-30', 'dm'), '30-11');
+  assert.equal(dayNumber('2026-11-30', 'ymd'), '2026-11-30');
+  assert.equal(dayNumber('2026-11-30', 'ydm'), '2026-30-11');
+  assert.equal(dayNumber('2026-11-30', 'y2md'), '26-11-30');
+  assert.equal(dayNumber('2026-11-30', 'y2dm'), '26-30-11');
+  assert.equal(dayNumber('2026-11-30'), '11-30');
+  assert.equal(dayNumber('', 'md'), '');
+  assert.equal(dayNumber('2026-11-3x', 'md'), '');
+  assert.equal(dayNumber('2026-11-30', 'dm', '/', true), '30/11');
+  assert.equal(dayNumber('2026-11-30', 'md', '.', true), '11.30');
+  assert.equal(dayNumber('2026-03-05', 'ymd', '.', false), '2026.3.5');
+  assert.equal(dayNumber('2026-03-05', 'y2md', '-', false), '26-3-5');
+  assert.equal(dayNumber('2026-03-05', 'y2dm', '-', false), '26-5-3');
+  assert.equal(dayNumber('2026-03-05', 'md', '-', false), '3-5');
+  assert.equal(dayNumber('2026-03-05', 'dm', '-', false), '5-3');
+  assert.equal(dayNumber('2026-03-05', 'md', '-', true), '03-05');
+});

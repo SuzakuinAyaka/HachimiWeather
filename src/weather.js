@@ -56,6 +56,23 @@ export function degrees(value) {
   return Number.isFinite(value) ? `${Math.round(value)}°` : '—';
 }
 
+// 日期列的数字部分：从本地 ISO 日期串直接切片，不做时区换算；
+// 顺序（含两位简写年份的年开头变体）、分隔符与是否补零都由设置决定
+// （补零关闭时月和日去掉前导 0，年份保持原样）。
+export function dayNumber(date, format = 'md', separator = '-', pad = true) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) return '';
+  const fullYear = date.slice(0, 4);
+  const shortYear = fullYear.slice(2);
+  const month = pad ? date.slice(5, 7) : String(Number(date.slice(5, 7)));
+  const day = pad ? date.slice(8) : String(Number(date.slice(8)));
+  if (format === 'dm') return `${day}${separator}${month}`;
+  if (format === 'ymd') return `${fullYear}${separator}${month}${separator}${day}`;
+  if (format === 'ydm') return `${fullYear}${separator}${day}${separator}${month}`;
+  if (format === 'y2md') return `${shortYear}${separator}${month}${separator}${day}`;
+  if (format === 'y2dm') return `${shortYear}${separator}${day}${separator}${month}`;
+  return `${month}${separator}${day}`;
+}
+
 function minutesSinceMidnight(time) {
   const parts = /^(\d{2}):(\d{2})$/.exec(time ?? '');
   if (!parts || Number(parts[1]) > 23 || Number(parts[2]) > 59) return NaN;

@@ -34,7 +34,7 @@ const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, unit: 'celsius', theme: 'system' };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system' };
 const interval = 15 * 60 * 1000;
 
 function read(key) {
@@ -128,7 +128,12 @@ function renderWeatherCity() {
 
 function render() {
   renderWeatherCity();
-  renderForecast({ data, status, unit: settings.unit === 'fahrenheit' ? '°F' : '°C' });
+  renderForecast({
+    data,
+    status,
+    unit: settings.unit === 'fahrenheit' ? '°F' : '°C',
+    dateStyle: { format: settings.dateFormat, separator: settings.dateSeparator, pad: settings.datePadZero },
+  });
   updateDaylight();
   applySettings();
 }
@@ -875,6 +880,7 @@ for (const input of settingInputs) {
     settings[input.name] = input.checked;
     save('settings', settings);
     if (input.name === 'location') updateLocationSetting();
+    if (input.name === 'datePadZero') render();
     applySettings();
   });
 }
@@ -896,6 +902,23 @@ for (const radio of unitRadios) {
     settings.unit = radio.value;
     save('settings', settings);
     updateUnitSetting();
+  });
+}
+const dateFormatPicker = byId('date-format');
+dateFormatPicker.value = settings.dateFormat;
+dateFormatPicker.addEventListener('change', () => {
+  settings.dateFormat = dateFormatPicker.value;
+  save('settings', settings);
+  render();
+});
+const dateSeparatorRadios = [...document.querySelectorAll('input[name="dateSeparator"]')];
+for (const radio of dateSeparatorRadios) {
+  radio.checked = radio.value === settings.dateSeparator;
+  radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    settings.dateSeparator = radio.value;
+    save('settings', settings);
+    render();
   });
 }
 systemTheme.addEventListener('change', applySettings);

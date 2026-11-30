@@ -1,4 +1,4 @@
-import { condition, daylightProgress, nightProgress, degrees, temperatureExtremes } from './weather.js';
+import { condition, daylightProgress, nightProgress, dayNumber, degrees, temperatureExtremes } from './weather.js';
 import { formatDate, locale, t } from './i18n.js';
 
 export const byId = (id) => document.getElementById(id);
@@ -60,7 +60,14 @@ function dayName(date) {
   return formatDate(date, 'weekday');
 }
 
-function quickForecast(days) {
+function dayLabel(date, fallback, dateStyle) {
+  const name = element('span', 'day-name', fallback);
+  const number = dayNumber(date, dateStyle?.format, dateStyle?.separator, dateStyle?.pad);
+  if (number) name.append(element('small', 'day-number', number));
+  return name;
+}
+
+function quickForecast(days, dateStyle) {
   const rows = Array.from({ length: 7 }, (_, index) => {
     const day = days[index + 1];
     const weather = condition(day?.code, false, locale());
@@ -69,7 +76,7 @@ function quickForecast(days) {
     range.append(element('span', null, degrees(day?.high)), ' / ', element('span', 'low', degrees(day?.low)));
     const label = [t('tomorrow'), t('afterTomorrow')][index] ??
       (day ? dayName(day.date) : t('fallbackDay', { count: index + 1 }));
-    row.append(element('span', null, label), icon(weather.icon), range);
+    row.append(dayLabel(day?.date, label, dateStyle), icon(weather.icon), range);
     if (day) {
       row.title = weather.label;
       row.append(element('span', 'visually-hidden', weather.label));
@@ -81,7 +88,7 @@ function quickForecast(days) {
   byId('quick-extra-days').replaceChildren(...rows.slice(3));
 }
 
-function dailyForecast(days, message) {
+function dailyForecast(days, message, dateStyle) {
   const list = byId('daily-list');
   const empty = byId('daily-empty');
   list.hidden = !days.length;
@@ -106,7 +113,7 @@ function dailyForecast(days, message) {
     const chance = element('span', 'chance', percent(day.rain));
     chance.title = t('peakPrecipitation');
     chance.prepend(element('span', 'visually-hidden', `${chance.title} `));
-    wrapper.append(element('span', null, index === 0 ? t('today') : dayName(day.date)), icon(weather.icon),
+    wrapper.append(dayLabel(day.date, index === 0 ? t('today') : dayName(day.date), dateStyle), icon(weather.icon),
       element('span', 'daily-condition', weather.label), chance, element('span', 'low', degrees(day.low)), bar,
       element('span', 'high', degrees(day.high)));
     return wrapper;
@@ -322,7 +329,7 @@ export function renderCity(city) {
   byId('detail-location').textContent = [city.name, city.region].filter(Boolean).join(' · ');
 }
 
-export function renderForecast({ data, status, unit = '°C' }) {
+export function renderForecast({ data, status, unit = '°C', dateStyle }) {
   const current = data?.current;
   const today = data?.daily[0];
   const { label, scene } = condition(current?.code, current?.night, locale());
@@ -343,7 +350,7 @@ export function renderForecast({ data, status, unit = '°C' }) {
   byId('feels-like').textContent = degrees(current?.feelsLike);
   byId('humidity').textContent = percent(current?.humidity);
   byId('wind').textContent = windValue(current);
-  quickForecast(data?.daily ?? []);
+  quickForecast(data?.daily ?? [], dateStyle);
   hourlyForecast(data?.hourly ?? [], t(status === 'loading' ? 'loadingHourly' : 'noHourly'));
-  dailyForecast(data?.daily.slice(0, 7) ?? [], t(status === 'loading' ? 'loadingDaily' : 'noDaily'));
+  dailyForecast(data?.daily.slice(0, 7) ?? [], t(status === 'loading' ? 'loadingDaily' : 'noDaily'), dateStyle);
 }

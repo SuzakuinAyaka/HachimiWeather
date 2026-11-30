@@ -243,7 +243,12 @@ a { color: inherit; }
 .forecast-expansion[inert] { grid-template-rows: 0fr; opacity: 0; }
 .forecast-clip { min-height: 0; overflow: hidden; }
 .quick-more { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6e8c334; }
-.quick-day { display: grid; grid-template-rows: auto 29px auto; justify-items: center; align-items: center; gap: 4px; min-width: 0; padding-inline: 4px; color: #fff9eb; font-size: 13px; }
+.quick-day { display: grid; grid-template-rows: auto auto 29px auto; justify-items: center; align-items: center; gap: 4px; min-width: 0; padding-inline: 4px; color: #fff9eb; font-size: 13px; }
+/* 星期与日期竖排成列，封面卡片上日期用半透明白。 */
+.day-name { display: grid; gap: 1px; justify-items: start; }
+.quick-day .day-name { justify-items: center; }
+.day-number { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.quick-day .day-number { color: #fff9eb99; }
 .quick-day + .quick-day { border-left: 1px solid #f6e8c334; }
 .quick-day .icon { width: 24px; height: 24px; color: #f5d19c; }
 .quick-day .range { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -596,6 +601,24 @@ body[data-saver] .forecast-toggle { display: none; }
 .language-control select:focus-visible { outline-color: var(--green); outline-offset: 2px; }
 .language-control .icon { position: absolute; inset-inline-end: 11px; top: calc(50% - 7px); width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); pointer-events: none; }
 .language-control option { color: var(--ink); background: var(--surface); }
+/* 支持 customizable select 的浏览器里，展开列表统一为与卡片一致的圆角样式。 */
+@supports selector(::picker(select)) {
+  .language-control select { appearance: base-select; }
+  .language-control select::picker-icon { display: none; }
+  .language-control select::picker(select) {
+    appearance: base-select;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 12px 30px -18px #12292366;
+  }
+  .language-control option { position: relative; min-height: 36px; padding: 6px 11px 6px 30px; margin: 2px; border-radius: 8px; }
+  /* 勾选标记绝对定位到左缘预留区，选中项的文字不再被挤偏。 */
+  .language-control option::checkmark { position: absolute; inset-inline-start: 10px; top: 50%; translate: 0 -50%; }
+  .language-control option:checked { background: var(--hover); }
+}
 .segmented { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
 .segmented label { position: relative; display: grid; flex: 1 1 auto; place-items: center; min-height: 36px; padding: 0 5px; border-radius: 6px; color: var(--muted); font-size: 13px; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
 .segmented label:hover { color: var(--ink); }
@@ -689,7 +712,7 @@ body[data-saver] .forecast-toggle { display: none; }
   .hero-control:has(span) { padding-inline: 10px; }
   .quick-forecast { justify-self: stretch; width: 100%; padding: 11px 12px 12px; }
   .quick-header { margin-bottom: 3px; }
-  .quick-day { grid-template-rows: auto 23px auto; }
+  .quick-day { grid-template-rows: auto auto 23px auto; }
   .quick-day .icon { width: 20px; height: 20px; }
   .details-link { padding: 4px 10px; }
   .saver-tools { top: 20px; }
