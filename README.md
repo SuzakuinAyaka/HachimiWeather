@@ -4,6 +4,8 @@
 
 打开页面就能看当前城市的气温和未来几天的天气。想知道几点可能下雨，向下滚动就能看逐小时曲线。把页面留在副屏上时，可以切换到屏保，让风景、当地时间和天气一起显示。
 
+**[在线演示 · GitHub Pages](https://suzakuinayaka.github.io/HachimiWeather/)**
+
 ![天气首页。山湖风景前显示北京当前气温和未来三天预报](docs/screenshots/weather.jpg)
 
 ## 界面预览
