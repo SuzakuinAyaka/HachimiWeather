@@ -270,9 +270,21 @@ body[data-saver] .hero { height: 100dvh; min-height: 0; justify-content: end; }
 body[data-saver] :is(.hero-header, .details-cue, .retry-button) { display: none; }
 body[data-saver] .hero-bottom { grid-template-columns: 1fr 1fr; }
 body[data-saver] .quick-forecast { grid-column: 2; }
-/* 屏保模式卡片字距更大，标题与内容间留出呼吸空间。 */
-body[data-saver] .quick-header { margin-bottom: 16px; }
-body[data-saver] .forecast-toggle { display: none; }
+/* 屏保模式下悬停（或键盘聚焦）卡片才显示展开/折叠按钮，淡入淡出过渡，保持屏保简洁。
+   只用 opacity 隐藏而非 display/visibility，按钮仍在 Tab 顺序中，键盘聚焦时同样淡入。 */
+body[data-saver] .forecast-toggle {
+  opacity: 0;
+  translate: 0 -6px;
+  pointer-events: none;
+  transition: opacity .22s ease, translate .22s ease;
+}
+body[data-saver] :is(.quick-forecast:hover, .quick-forecast:focus-within) .forecast-toggle {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+/* 屏保模式卡片字距更大，标题不再上提，与内容间留出呼吸空间。 */
+body[data-saver] .quick-header { margin: 0 0 16px; }
 .saver-tools { position: absolute; z-index: 2; right: var(--page-gutter); top: 28px; opacity: 0; pointer-events: none; color: var(--hero-ink); transition: opacity .2s ease; }
 .saver-tools:is([data-active], :has(:focus-visible)) { opacity: 1; pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) {
