@@ -583,7 +583,8 @@ body[data-saver] .forecast-toggle { display: none; }
 .settings-group + .settings-group { margin-top: 10px; }
 .settings-group:has(.settings-choice-row) { container-type: inline-size; }
 .settings-group h3 { margin-bottom: 2px; color: var(--muted); font-size: 14px; font-weight: 650; }
-.settings-group .setting:last-of-type { border-bottom: 0; }
+/* 组内最后一行设置不画分割线（:last-of-type 会在 div 与 label 混排时误判）。 */
+.settings-group .setting:not(:has(~ .setting)) { border-bottom: 0; }
 /* 日期格式、补零、分隔符组成紧凑组，组内不画分割线。 */
 .settings-group .setting:has(#date-format),
 .settings-group .setting:has(input[name='datePadZero']) { border-bottom: 0; }
