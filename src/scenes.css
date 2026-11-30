@@ -70,6 +70,15 @@
   --hero-control-hover: hsl(0 0% 26% / .92);
 }
 :root[data-local-wallpaper] .hero-header { text-shadow: 0 1px 5px #000; }
+:root[data-local-wallpaper] .quick-forecast {
+  --quick-background: #fff;
+  --hero-text: #22303e;
+  --hero-secondary: #536174;
+  --hero-emphasis: #365571;
+  --hero-border: #dce1e8;
+  --hero-rule: #dce1e8;
+  color: var(--hero-text);
+}
 
 :root[data-scene]:not([data-scene='lake'], [data-local-wallpaper]) {
   --ink: hsl(var(--land-hue) 30% 17%);

@@ -430,35 +430,40 @@ function applyAppearance() {
   const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
   const scene = scenePreview?.scene ?? activeScene;
   const previousScene = root.dataset.scene;
-  if (previousScene === scene && root.dataset.theme === theme) {
+  const sceneChanged = previousScene !== scene;
+  const themeChanged = root.dataset.theme !== theme;
+  if (!sceneChanged && !themeChanged) {
     applyWallpaperEffects(scene);
     return;
   }
   clearSceneGhost();
-  const ghost = previousScene && previousScene !== scene && settings.motion && !settings.performance && motionAllowed.matches
-    ? captureScene()
-    : null;
-  if (previousScene && previousScene !== scene) {
-    previousScenes.unshift(previousScene);
-    if (previousScenes.length > 2) previousScenes.pop();
+  const animateScene = Boolean(previousScene && sceneChanged && settings.motion && !settings.performance && motionAllowed.matches);
+  const animatePalette = animateScene && !themeChanged;
+  const ghost = animateScene ? captureScene() : null;
+  root.toggleAttribute('data-scene-transition', animatePalette);
+  if (sceneChanged) {
+    if (previousScene) {
+      previousScenes.unshift(previousScene);
+      if (previousScenes.length > 2) previousScenes.pop();
+    }
+    const wallpaperUrl = localWallpaperUrls.get(scene);
+    root.toggleAttribute('data-local-wallpaper', Boolean(wallpaperUrl));
+    if (sceneUploadedImage) {
+      sceneUploadedImage.toggleAttribute('hidden', !wallpaperUrl);
+      if (wallpaperUrl) sceneUploadedImage.setAttribute('href', wallpaperUrl);
+      else sceneUploadedImage.removeAttribute('href');
+    }
+    applyWallpaperEffects(scene);
+    root.dataset.scene = scene;
   }
-  const wallpaperUrl = localWallpaperUrls.get(scene);
-  root.toggleAttribute('data-local-wallpaper', Boolean(wallpaperUrl));
-  if (sceneUploadedImage) {
-    sceneUploadedImage.toggleAttribute('hidden', !wallpaperUrl);
-    if (wallpaperUrl) sceneUploadedImage.setAttribute('href', wallpaperUrl);
-    else sceneUploadedImage.removeAttribute('href');
-  }
-  applyWallpaperEffects(scene);
-  root.dataset.scene = scene;
-  root.dataset.theme = theme;
+  if (themeChanged) root.dataset.theme = theme;
   const updateThemeColor = () => {
     themeColor.content = getComputedStyle(root).backgroundColor;
   };
   updateThemeColor();
-  if (settings.motion && !settings.performance && motionAllowed.matches) {
+  clearTimeout(themeColorTimer);
+  if (animatePalette) {
     // --ground 还在渐变，等插值结束后再把地址栏主题色同步到最终值。
-    clearTimeout(themeColorTimer);
     themeColorTimer = setTimeout(updateThemeColor, 560);
   }
   if (ghost) {

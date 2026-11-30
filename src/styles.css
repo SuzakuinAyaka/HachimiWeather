@@ -104,9 +104,9 @@
   --scroll-thumb: #8fa99aa6;
 }
 
-/* 背景轮换或主题变化时，让继承这些变量的详情区、面板一起渐变。 */
+/* 壁纸切换时才让详情区与面板渐变，深浅主题直接切换。 */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-performance]):has(#top[data-motion='on']) {
+  :root[data-scene-transition]:not([data-performance]):has(#top[data-motion='on']) {
     transition:
       --ground .5s ease, --glass-glow .5s ease, --glass-warm .5s ease,
       --glass-panel .5s ease, --glass-highlight .5s ease, --glass-shadow .5s ease,
@@ -135,7 +135,7 @@ html:has(body[data-saver], .dialog[open]) { overflow: clip; }
 body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
 /* 防止操作界面控件时误选文字，天气内容和输入值仍可选取。 */
 :is(button, label, summary, legend, [role='tab'], h1, h2, h3,
-  .brand, .details-link, .back-top, .setting > span, .chart-key,
+  .brand, .today, .quick-forecast, .details-link, .back-top, .setting > span, .chart-key,
   .scene-preview-actions, .scene-effect-control output, .scene-apply-status),
 body[data-saver] .hero {
   -webkit-user-select: none;
@@ -763,7 +763,7 @@ body[data-saver] .quick-forecast { grid-column: 2; }
 
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }
-  :root:not([data-performance]) .quick-forecast { background: var(--quick-glass); backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px var(--hero-rule); }
+  :root:not([data-performance], [data-local-wallpaper]) .quick-forecast { background: var(--quick-glass); backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 1px var(--hero-rule); }
   :root:not([data-performance]) .details {
     /* 磨砂档：多层冷暖光晕给面板提供有层次的可模糊内容。 */
     background:
