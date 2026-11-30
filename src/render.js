@@ -131,6 +131,10 @@ let hourlyScrollResize;
 
 function bindHourlyScroll(scroller, headings, rows) {
   const hours = Array.from(headings.cells).slice(1);
+  let columns = [];
+  let stickyWidth = 0;
+  let visibleWidth = 0;
+  let scrollWidth = 0;
   let clipped = -1;
   let pending = false;
   const schedule = () => {
@@ -139,10 +143,10 @@ function bindHourlyScroll(scroller, headings, rows) {
     requestAnimationFrame(() => {
       pending = false;
       if (!scroller.isConnected) return;
-      const { scrollLeft, clientWidth, scrollWidth } = scroller;
-      const edge = scrollLeft + headings.cells[0].offsetWidth;
-      const next = hours.findIndex((cell) => cell.offsetLeft < edge - .5 && cell.offsetLeft + cell.offsetWidth > edge + .5);
-      scroller.toggleAttribute('data-more-right', clientWidth > 0 && scrollLeft + clientWidth < scrollWidth - 1);
+      const { scrollLeft } = scroller;
+      const edge = scrollLeft + stickyWidth;
+      const next = columns.findIndex(({ left, right }) => left < edge - .5 && right > edge + .5);
+      scroller.toggleAttribute('data-more-right', visibleWidth > 0 && scrollLeft + visibleWidth < scrollWidth - 1);
       if (next === clipped) return;
       for (const row of rows) {
         if (clipped !== -1) row.cells[clipped + 1].removeAttribute('data-hour-clipped');
@@ -152,8 +156,16 @@ function bindHourlyScroll(scroller, headings, rows) {
     });
   };
   scroller.addEventListener('scroll', schedule, { passive: true });
-  hourlyScrollResize = new ResizeObserver(schedule);
+  // 列的边界只在尺寸变化时读取，横向滚动只使用缓存。
+  hourlyScrollResize = new ResizeObserver(() => {
+    visibleWidth = scroller.clientWidth;
+    scrollWidth = scroller.scrollWidth;
+    stickyWidth = headings.cells[0].offsetWidth;
+    columns = hours.map(({ offsetLeft, offsetWidth }) => ({ left: offsetLeft, right: offsetLeft + offsetWidth }));
+    schedule();
+  });
   hourlyScrollResize.observe(scroller);
+  for (const cell of headings.cells) hourlyScrollResize.observe(cell);
 }
 
 function hourlyTable(hours, extremes) {

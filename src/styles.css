@@ -478,18 +478,6 @@ body[data-saver] .quick-forecast { grid-column: 2; }
 .hourly-value small { display: block; font-size: 10px; white-space: nowrap; }
 .hourly-table [data-hour-clipped] :is(time, .hourly-value) { opacity: 0; }
 
-@supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-performance]) .hourly-table::details-content {
-      interpolate-size: allow-keywords;
-      block-size: 0;
-      overflow: clip;
-      transition: block-size .2s ease, content-visibility .2s allow-discrete;
-    }
-    :root:not([data-performance]) .hourly-table[open]::details-content { block-size: auto; }
-  }
-}
-
 .conditions-list > div, .daylight-times { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conditions-list > div { min-height: 52px; border-top: 1px solid var(--line); }
 .conditions-list dt { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
