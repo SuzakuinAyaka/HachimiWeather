@@ -74,14 +74,14 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html:has(.dialog[open]) { overflow: clip; }
-:is(.dialog, .hourly-scroll) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+:is(.dialog-scroll, .hourly-scroll) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 @supports selector(::-webkit-scrollbar-thumb) {
   @media (forced-colors: none) {
-    :is(.dialog, .hourly-scroll) { scrollbar-width: auto; scrollbar-color: auto; }
-    :is(.dialog, .hourly-scroll)::-webkit-scrollbar { width: 7px; height: 7px; background: transparent; }
-    :is(.dialog, .hourly-scroll)::-webkit-scrollbar-track { background: transparent; }
-    :is(.dialog, .hourly-scroll)::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--scroll-thumb); }
-    :is(.dialog, .hourly-scroll)::-webkit-scrollbar-button { display: none; }
+    :is(.dialog-scroll, .hourly-scroll) { scrollbar-width: auto; scrollbar-color: auto; }
+    :is(.dialog-scroll, .hourly-scroll)::-webkit-scrollbar { width: 7px; height: 7px; background: transparent; }
+    :is(.dialog-scroll, .hourly-scroll)::-webkit-scrollbar-track { background: transparent; }
+    :is(.dialog-scroll, .hourly-scroll)::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--scroll-thumb); }
+    :is(.dialog-scroll, .hourly-scroll)::-webkit-scrollbar-button { display: none; }
   }
 }
 body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
@@ -436,7 +436,10 @@ body[data-saver] .forecast-toggle { display: none; }
 .back-top { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; }
 .back-top .icon { width: 16px; height: 16px; }
 
-.dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); }
+/* 滚动交给内层 .dialog-scroll：外层圆角容器 overflow hidden 裁掉滚动条超出圆角的部分。 */
+.dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); overflow: hidden; }
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: clamp(14px, 4vw, 24px); }
 .dialog::backdrop { background: var(--scrim-strong); }
 @supports (transition-behavior: allow-discrete) {
   .dialog {
@@ -517,7 +520,7 @@ body[data-saver] .forecast-toggle { display: none; }
   :is(.city-card-range, #current-condition)[data-loading]::before { animation: city-loading-spin .8s linear infinite; }
 }
 @keyframes city-loading-spin { to { transform: rotate(1turn); } }
-.city-dialog { --city-panel-duration: .24s; width: min(540px, calc(100% - 32px)); padding: clamp(14px, 4vw, 24px); }
+.city-dialog { --city-panel-duration: .24s; width: min(540px, calc(100% - 32px)); }
 .city-dialog:has(.city-add-toggle[aria-expanded='true']) { width: min(860px, calc(100% - 32px)); }
 @supports not (transition-behavior: allow-discrete) {
   .city-dialog { transition: width var(--city-panel-duration) ease; }
@@ -580,7 +583,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .city-drag-handle { cursor: grab; touch-action: none; user-select: none; }
 .saved-cities[data-reordering-drag], .saved-cities[data-reordering-drag] * { cursor: grabbing; }
 .saved-cities [data-dragging] { z-index: 1; background: var(--hover); box-shadow: 0 6px 16px var(--glass-shadow); }
-.settings-dialog { width: min(560px, calc(100% - 32px)); padding: clamp(14px, 4vw, 24px); background: var(--ground); }
+.settings-dialog { width: min(560px, calc(100% - 32px)); background: var(--ground); }
 .settings-group { padding: 10px 14px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .settings-group + .settings-group { margin-top: 10px; }
 .settings-group:has(.settings-choice-row) { container-type: inline-size; }

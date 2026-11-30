@@ -196,6 +196,7 @@
   <div class="snap-hint" id="snap-hint" aria-hidden="true"><svg class="snap-hint-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M7 0l7 8H0Z"/></svg><span data-i18n="snapToTop">松手返回封面</span></div>
 
   <dialog class="dialog city-dialog" id="city-dialog" closedby="any" aria-labelledby="city-dialog-title">
+    <div class="dialog-scroll">
     <div class="dialog-heading"><h2 id="city-dialog-title" data-i18n="manageCities">城市管理</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="city-columns">
       <section class="saved-city-section" aria-labelledby="saved-cities-title">
@@ -237,9 +238,11 @@
         </div>
       </section>
     </div>
+    </div>
   </dialog>
 
   <dialog class="dialog settings-dialog" id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-scroll">
     <div class="dialog-heading"><h2 id="settings-title" data-i18n="settings">显示设置</h2><button class="close-button" type="button" aria-label="关闭" data-i18n-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="settings-group" role="group" aria-labelledby="settings-appearance-title">
       <h3 id="settings-appearance-title" data-i18n="appearance">外观</h3>
@@ -305,6 +308,7 @@
     <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
       <h3 id="settings-saver-title" data-i18n="screensaver">屏保</h3>
       <button class="setting saver-edit-trigger" id="saver-edit-trigger" type="button" aria-controls="saver-editor"><span data-i18n="editSaver">编辑屏保</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
     </div>
   </dialog>
 </body>

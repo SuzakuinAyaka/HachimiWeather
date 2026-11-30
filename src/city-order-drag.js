@@ -1,6 +1,8 @@
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 
 export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) {
+  // 对话框的滚动在内层 .dialog-scroll 上，拖拽到边缘时连带滚动它。
+  const scroller = dialog.querySelector('.dialog-scroll') ?? dialog;
   let drag;
   let suppressCardClick = false;
 
@@ -101,7 +103,7 @@ export function bindCityOrderDrag(list, dialog, moveCity, announceCancellation) 
         // 拖起的行会扩大视觉溢出，但滚动范围仍以列表行的实际位置为准。
         const limit = Math.max(0, last.offsetTop + last.offsetHeight + drag.paddingBottom - list.clientHeight);
         list.scrollTop = Math.max(0, Math.min(previous + step, limit));
-        if (list.scrollTop === previous) dialog.scrollTop += step;
+        if (list.scrollTop === previous) scroller.scrollTop += step;
       }
     }
     updateDrag();
