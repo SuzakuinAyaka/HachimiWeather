@@ -3,6 +3,7 @@ import { byId, createRainDrops, element, icon, renderCity, renderDaylight, rende
 import { formatDate, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
+import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
@@ -12,6 +13,9 @@ const cityColumns = byId('city-columns');
 const savedCitiesList = byId('saved-cities');
 const cityOrderToggle = byId('city-order-toggle');
 const cityListStatus = byId('city-list-status');
+const cancelCityDrag = bindCityOrderDrag(savedCitiesList, cityDialog, moveSavedCity, () => {
+  cityListStatus.textContent = t('reorderCancelled');
+});
 const locationOption = byId('location-choice');
 const cityQuery = byId('city-query');
 const searchMessage = byId('search-message');
@@ -23,6 +27,7 @@ const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const urlTheme = new URLSearchParams(location.search).get('theme');
 const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+const reorderMotion = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
 const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, motion: true, performance: false, location: false, theme: 'system' };
@@ -460,44 +465,62 @@ function labelCityActions(row, place) {
 }
 
 function updateMoveButtons(row, index) {
-  const [up, down] = row.querySelectorAll('.city-order-button');
-  up.disabled = index === 0;
+  const [up, down, top] = row.querySelectorAll('.city-order-button');
+  up.disabled = top.disabled = index === 0;
   down.disabled = index === cities.length - 1;
 }
 
-function moveSavedCity(place, row, offset, button) {
-  const index = cities.indexOf(place);
-  const next = index + offset;
-  if (index < 0 || next < 0 || next >= cities.length) return;
+function moveSavedCity(row, before, button, releaseTop) {
+  if (before === row || before === row.nextElementSibling) return;
+  const rows = [...savedCitiesList.children];
+  const index = rows.indexOf(row);
+  const destination = before ? rows.indexOf(before) : rows.length;
+  const next = destination > index ? destination - 1 : destination;
+  const hadFocus = button === document.activeElement;
+  const positions = reorderMotion.matches ? rows.map((item) => item.getBoundingClientRect().top) : [];
+  for (const item of rows) item.getAnimations().forEach((animation) => animation.cancel());
 
-  const neighbor = savedCitiesList.children[next];
-  const before = offset < 0 ? neighbor : neighbor.nextElementSibling;
-  const hadFocus = document.activeElement === button;
-  [cities[index], cities[next]] = [cities[next], cities[index]];
+  const [place] = cities.splice(index, 1);
+  cities.splice(next, 0, place);
   if (typeof savedCitiesList.moveBefore === 'function') savedCitiesList.moveBefore(row, before);
   else savedCitiesList.insertBefore(row, before);
-  updateMoveButtons(row, next);
-  updateMoveButtons(neighbor, index);
-  if (hadFocus) (button.disabled ? row.querySelector('.city-order-button:not(:disabled)') : button).focus();
+  [...savedCitiesList.children].forEach(updateMoveButtons);
+  row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (hadFocus) (button.disabled ? row.querySelector('.city-order-button:not(:disabled)') : button).focus({ preventScroll: true });
   saveCities();
   cityListStatus.textContent = t('movedPlace', { place: cityForDisplay(place).name, position: next + 1, count: cities.length });
+  positions.forEach((top, oldIndex) => {
+    const item = rows[oldIndex];
+    const start = item === row && releaseTop !== undefined ? releaseTop : top;
+    const shift = start - item.getBoundingClientRect().top;
+    if (shift) item.animate([{ translate: `0 ${shift}px` }, { translate: '0 0' }], { duration: 150, easing: 'ease-out' });
+  });
 }
 
-function cityOrderActions(place, row) {
+function cityOrderActions(row) {
   const actions = element('div', 'city-order-actions');
-  for (const [offset, label] of [[-1, 'moveUp'], [1, 'moveDown']]) {
+  const controls = [
+    ['moveUp', 'up', () => row.previousElementSibling],
+    ['moveDown', 'up', () => row.nextElementSibling.nextElementSibling],
+    ['moveTop', 'move-top', () => savedCitiesList.firstElementChild],
+  ];
+  for (const [label, symbol, destination] of controls) {
     const button = element('button', 'city-order-button');
     button.type = 'button';
     button.dataset.cityAction = `${label}Place`;
     button.title = t(label);
-    button.append(icon('up'));
-    button.addEventListener('click', () => moveSavedCity(place, row, offset, button));
+    button.append(icon(symbol));
+    button.addEventListener('click', () => {
+      cancelCityDrag();
+      moveSavedCity(row, destination(), button);
+    });
     actions.append(button);
   }
   return actions;
 }
 
 function showSavedCities() {
+  cancelCityDrag();
   cityOrderToggle.disabled = cities.length < 2;
   cityOrderToggle.textContent = t(reorderingCities ? 'finishReorder' : 'reorderCities');
   savedCitiesList.replaceChildren(...cities.map((place, index) => {
@@ -513,7 +536,11 @@ function showSavedCities() {
       choice.append(icon('chevron'));
     }
     if (reorderingCities) {
-      row.append(choice, cityOrderActions(place, row));
+      const handle = element('span', 'city-drag-handle');
+      handle.setAttribute('aria-hidden', 'true');
+      handle.title = t('dragToReorder');
+      handle.append(icon('grip'));
+      row.append(handle, choice, cityOrderActions(row));
       updateMoveButtons(row, index);
       labelCityActions(row, display);
       return row;

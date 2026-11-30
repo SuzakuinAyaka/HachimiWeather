@@ -438,10 +438,18 @@ body[data-saver] #saver-city { display: inline-block; }
 .saved-city-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 6px; }
 .saved-city-heading h3 { margin: 0; }
 .city-order-toggle { min-height: 44px; padding: 0 8px; border: 0; border-radius: 7px; color: var(--green); background: transparent; font-size: 13px; font-weight: 650; }
-.saved-cities li { display: flex; align-items: center; gap: 5px; }
+.saved-cities { position: relative; }
+.saved-cities li { position: relative; display: flex; align-items: center; gap: 5px; }
 .city-choice { flex: 1; min-width: 0; border-radius: 7px; }
 .city-choice[aria-current='true'] { font-weight: 650; }
 .city-order-actions { display: flex; flex: none; }
+.city-drag-handle { display: grid; flex: 0 0 44px; place-items: center; min-height: 44px; border-radius: 7px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.city-drag-handle:hover { background: var(--hover); }
+.saved-cities[data-reordering-drag], .saved-cities[data-reordering-drag] * { cursor: grabbing; }
+.saved-cities [data-dragging] { z-index: 1; border-radius: 9px; background: var(--hover); box-shadow: 0 6px 16px var(--glass-shadow); }
+.saved-cities :is([data-drop-before], [data-drop-after])::after { position: absolute; z-index: 2; inset-inline: 0; height: 2px; border-radius: 2px; background: var(--green); content: ''; pointer-events: none; }
+.saved-cities [data-drop-before]::after { top: 0; }
+.saved-cities [data-drop-after]::after { bottom: 0; }
 :is(.city-remove, .city-order-button) { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; }
 .city-order-button:focus-visible { outline-offset: -3px; }
 .city-order-button[data-city-action='moveDownPlace'] .icon { transform: rotate(180deg); }
@@ -543,6 +551,7 @@ body[data-saver] #saver-city { display: inline-block; }
   .setting input { appearance: auto; width: 19px; height: 19px; }
   .language-control select { appearance: auto; padding-inline-end: 8px; border-color: ButtonText; }
   .language-control .icon { display: none; }
+  .saved-cities :is([data-drop-before], [data-drop-after])::after { background: Highlight; forced-color-adjust: none; }
 }
 
 @media (max-width: 760px) {
