@@ -7,7 +7,6 @@ import { bindCityOrderDrag } from './city-order-drag.js';
 
 const hero = byId('top');
 const detailsSection = byId('details');
-const detailsCityName = detailsSection.querySelector('.detail-location');
 const snapHint = byId('snap-hint');
 const quickForecast = byId('quick-forecast');
 const cityDialog = byId('city-dialog');
@@ -955,32 +954,32 @@ setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 let snapHold = 0;
 let snapRelease;
 function snapTo(target) {
-  // 切页动画期间吞掉后续连发，落位（scrollend）或超时后放行。
-  snapHold = Date.now() + 1000;
+  // 切页动画期间吞掉后续连发，落位（scrollend）或短暂超时后放行。
+  snapHold = Date.now() + 500;
   clearTimeout(snapRelease);
-  snapRelease = setTimeout(() => { snapHold = 0; }, 1000);
+  snapRelease = setTimeout(() => { snapHold = 0; }, 500);
   window.addEventListener('scrollend', () => {
     clearTimeout(snapRelease);
     snapHold = 0;
   }, { once: true });
   target.scrollIntoView({ block: 'start' });
 }
-let lastUpCityTop = null;
+let edgeGraceAt = 0;
 function snapAnchor(down) {
   const limit = window.innerHeight / 4;
   const heroTop = hero.getBoundingClientRect().top;
+  const detailsTop = detailsSection.getBoundingClientRect().top;
   if (down) {
-    lastUpCityTop = null;
+    edgeGraceAt = 0;
     return Math.abs(heroTop) < limit ? detailsSection : null;
   }
-  // 详情页自己的城市名行贴到视口顶，再向上滚才算要回封面；滚出超过一格（96px）
-  // 视作已深入详情，只做普通滚动。大步长或快速滚动可能整格跳过窗口，因此补一条
-  // 跨越判定：城市名行相对视口顶的位置在两次滚轮间翻转（无论方向）即视为经过边界。
-  const cityTop = detailsCityName.getBoundingClientRect().top;
-  const crossed = lastUpCityTop !== null && lastUpCityTop > 0 !== (cityTop > 0);
-  const hit = crossed || (cityTop <= 0 && cityTop > -96);
-  lastUpCityTop = cityTop;
-  return hit ? hero : null;
+  if (Math.abs(heroTop) < limit) return null; // 已在封面顶部：向上滚是越界甩动，不处理
+  if (detailsTop <= 0) return null; // 详情页内向上滚：普通滚动
+  // 封面露出（越过详情页顶）：第一次先吸附回详情顶部——用户可能只是想回详情顶；
+  // 两秒内坚持继续向上滚，才确认整页回封面。停顿或换方向都会重新获得这次宽恕。
+  const graced = edgeGraceAt && Date.now() - edgeGraceAt < 2000;
+  edgeGraceAt = Date.now();
+  return graced ? hero : detailsSection;
 }
 let touchOrigin;
 let snapHintActive = false;
@@ -1050,6 +1049,8 @@ document.addEventListener('wheel', (event) => {
   if (event.ctrlKey || saver || cityDialog.open || settingsDialog.open) return;
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
   if (Date.now() < snapHold) {
+    // 动画锁内的向上滚动也算持续表达意图：处于越界状态时刷新宽恕窗口。
+    if (event.deltaY < 0 && detailsSection.getBoundingClientRect().top > 0) edgeGraceAt = Date.now();
     event.preventDefault();
     return;
   }
