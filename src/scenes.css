@@ -280,6 +280,7 @@
   scroll-padding-inline: var(--scene-edge-width);
 }
 .scene-strip > label { flex: 0 0 clamp(118px, 30vw, 138px); }
+.scene-strip:is([data-more-left], [data-more-right]) { overscroll-behavior: contain; }
 @media (forced-colors: none) {
   .scene-strip[data-more-left] { --scene-edge-left: var(--scene-edge-width); }
   .scene-strip[data-more-right] { --scene-edge-right: var(--scene-edge-width); }

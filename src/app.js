@@ -1073,18 +1073,44 @@ const sceneStripResize = new ResizeObserver((entries) => {
   for (const { target } of entries) updateSceneStripEdges(target);
 });
 for (const strip of sceneList.querySelectorAll('.scene-strip')) {
+  let wheelTarget = null;
+  let wheelDirection;
+  const resetWheelTarget = () => { wheelTarget = null; };
   sceneStripResize.observe(strip);
-  strip.addEventListener('scroll', () => updateSceneStripEdges(strip), { passive: true });
+  strip.addEventListener('scroll', () => {
+    updateSceneStripEdges(strip);
+    if (wheelTarget !== null && Math.abs(strip.scrollLeft - wheelTarget) <= 1) resetWheelTarget();
+  }, { passive: true });
+  strip.addEventListener('scrollend', resetWheelTarget);
+  strip.addEventListener('pointerdown', resetWheelTarget);
+  strip.addEventListener('focusin', resetWheelTarget);
   strip.addEventListener('wheel', (event) => {
     const { deltaMode, deltaX, deltaY } = event;
-    if (!event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || deltaX || !deltaY) return;
+    if (!event.cancelable || event.ctrlKey || event.metaKey) return;
+    if (event.shiftKey || deltaX || !deltaY) {
+      resetWheelTarget();
+      return;
+    }
     const { scrollLeft, clientWidth, scrollWidth } = strip;
-    const distanceToEdge = deltaY < 0 ? scrollLeft : scrollWidth - clientWidth - scrollLeft;
-    if (distanceToEdge <= 1) return;
+    const maxScroll = scrollWidth - clientWidth;
+    if (maxScroll <= 1) return;
+    // 分组有横向内容时始终接管滚轮，滚到边缘也不把操作交给外层面板。
+    event.preventDefault();
     const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
       : deltaMode === WheelEvent.DOM_DELTA_PAGE ? clientWidth : 1;
-    event.preventDefault();
-    strip.scrollLeft += deltaY * unit;
+    const direction = Math.sign(deltaY);
+    // 连续滚轮累加目标位置，反向滚动则从卡片当前的位置开始。
+    const base = wheelTarget !== null && direction === wheelDirection ? wheelTarget : scrollLeft;
+    const next = Math.min(maxScroll, Math.max(0, base + deltaY * unit));
+    if (next === wheelTarget) return;
+    if (!motionAllowed.matches) {
+      resetWheelTarget();
+      strip.scrollLeft = next;
+      return;
+    }
+    wheelTarget = next;
+    wheelDirection = direction;
+    strip.scrollTo({ left: next, behavior: 'smooth' });
   }, { passive: false });
 }
 sceneRotation.addEventListener('change', updateRotationFields);
