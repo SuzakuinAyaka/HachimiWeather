@@ -306,7 +306,7 @@ function closeSaverEditor() {
   saverEditor.hidden = true;
   if (previewOnly) {
     setSaver(false);
-    document.querySelector('.hero-actions .settings-trigger').focus({ preventScroll: true });
+    document.querySelector('.hero-actions .saver-edit-trigger').focus({ preventScroll: true });
     return;
   }
   saverTools.hidden = false;

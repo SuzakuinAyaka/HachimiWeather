@@ -666,9 +666,7 @@ body[data-saver] .forecast-toggle { display: none; }
 .segmented input { position: absolute; opacity: 0; }
 .segmented label:has(input:checked) { background: var(--green-soft); color: var(--ink); font-weight: 600; }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 1px; }
-.saver-edit-trigger { width: 100%; min-height: 46px; padding: 0 3px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; text-align: left; }
-.saver-edit-trigger:hover { background: var(--hover); }
-.saver-edit-trigger .icon { width: 14px; height: 14px; color: var(--muted); }
+.saver-edit-trigger .icon { width: 16px; height: 16px; }
 
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }
