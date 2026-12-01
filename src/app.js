@@ -58,6 +58,7 @@ const sceneRotationPool = byId('scene-rotation-pool');
 const sceneRotationCount = byId('scene-rotation-count');
 const sceneRotationChecks = byId('scene-rotation-checks');
 const sceneRotationNow = byId('scene-rotation-now');
+const sceneApply = byId('scene-apply');
 const sceneApplyStatus = byId('scene-apply-status');
 const sceneUploadInput = byId('scene-upload-input');
 const sceneUploadStatus = byId('scene-upload-status');
@@ -590,6 +591,7 @@ function previewWallpaperEffects(next) {
   else wallpaperEffectsDraft.set(scene, next);
   syncWallpaperEffectControls(scene);
   applyWallpaperEffects(scene);
+  updateSceneApply();
 }
 
 if (sceneUploadedImage) {
@@ -617,7 +619,7 @@ function syncSceneSelection(preference) {
   for (const radio of sceneRadios) radio.checked = radio.value === preference;
 }
 
-function previewScene(preference, scene = resolveScene(preference)) {
+function previewScene(preference, scene) {
   scenePreview = { preference, scene };
   syncSceneSelection(preference);
   const name = sceneRadios.find((radio) => radio.value === scene).labels[0].lastElementChild.textContent;
@@ -627,20 +629,23 @@ function previewScene(preference, scene = resolveScene(preference)) {
   if (local) scenePreviewName.title = name;
   else scenePreviewName.removeAttribute('title');
   syncWallpaperEffectControls(scene);
-  // 自动切换开启时，当前显示哪一张会随轮换变化，选中即应用。
-  if (settings.sceneRotationSeconds > 0) {
-    settings.scene = preference;
-    activeScene = scene;
-    save('settings', settings);
-  }
   applyAppearance();
   warmWallpaper(sceneAfter(scene, 1));
   warmWallpaper(sceneAfter(scene, -1));
   updateRotationPool();
 }
 
+function selectScene(preference, scene = resolveScene(preference)) {
+  activeScene = scene;
+  if (settings.scene !== preference) {
+    settings.scene = preference;
+    save('settings', settings);
+  }
+  previewScene(preference, scene);
+}
+
 function stepScene(direction) {
-  previewScene(sceneAfter(scenePreview.scene, direction));
+  selectScene(sceneAfter(scenePreview.scene, direction));
   showSelectedScene();
 }
 
@@ -673,7 +678,7 @@ async function uploadWallpaper(file) {
     rotationInput.checked = true;
     sceneRotationInputs.push(rotationInput);
     if (sceneDialog.open && scenePreview) {
-      previewScene(radio.value);
+      selectScene(radio.value);
       showSelectedScene();
     }
     scheduleSceneRotation();
@@ -724,6 +729,7 @@ function updateRotationValidity() {
   else sceneRotationAmount.removeAttribute('aria-invalid');
   sceneRotationError.textContent = message;
   sceneRotationError.hidden = !message;
+  updateSceneApply();
 }
 
 function flashRotationError() {
@@ -776,6 +782,7 @@ function updateRotationPool() {
     ? t('sceneRotationPoolEmpty')
     : t('sceneRotationPoolCount', { selected, total: sceneOptions.length });
   sceneRotationNow.disabled = !canRotate;
+  updateSceneApply();
 }
 
 function readSceneRotation() {
@@ -784,16 +791,19 @@ function readSceneRotation() {
     : Number(sceneRotation.value);
 }
 
-function hasScenePreviewChanges() {
-  return scenePreview && (scenePreview.preference !== currentScenePreference()
-    || scenePreview.scene !== activeScene || readSceneRotation() !== settings.sceneRotationSeconds
+function hasSceneSettingsChanges() {
+  return scenePreview && (readSceneRotation() !== settings.sceneRotationSeconds
     || sceneShuffle.checked !== settings.sceneShuffle
     || wallpaperEffectsDraft.size > 0
     || sceneRotationInputs.some((input) => !input.checked !== settings.sceneRotationExcluded.includes(input.value)));
 }
 
+function updateSceneApply() {
+  sceneApply.hidden = !hasSceneSettingsChanges();
+}
+
 function requestSceneClose() {
-  if (!hasScenePreviewChanges()) {
+  if (!hasSceneSettingsChanges()) {
     sceneDialog.close();
     return;
   }
@@ -1582,7 +1592,7 @@ sceneDialog.addEventListener('close', () => {
   revealTools();
 });
 sceneDialog.addEventListener('cancel', (event) => {
-  if (!hasScenePreviewChanges()) return;
+  if (!hasSceneSettingsChanges()) return;
   event.preventDefault();
   requestSceneClose();
 });
@@ -1675,18 +1685,17 @@ sceneRotationNow.addEventListener('click', () => {
   const next = nextRotationScene(sceneOptions, readRotationExcluded(), scene, {
     shuffle: sceneShuffle.checked, previous: previousScenes,
   });
-  previewScene(preference === 'random' ? 'random' : next, next);
+  selectScene(preference === 'random' ? 'random' : next, next);
 });
 byId('scene-prev').addEventListener('click', () => stepScene(-1));
 byId('scene-next').addEventListener('click', () => stepScene(1));
 byId('scene-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  settings.scene = scenePreview.preference;
+  if (!hasSceneSettingsChanges()) return;
   settings.sceneRotationSeconds = readSceneRotation();
   settings.sceneRotationExcluded = readRotationExcluded();
   settings.sceneShuffle = sceneShuffle.checked;
   for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
-  activeScene = scenePreview.scene;
   save('settings', settings);
   sceneDialog.close();
   clearTimeout(sceneApplyStatusTimer);
@@ -1739,11 +1748,11 @@ for (const radio of themeRadios) {
 syncSceneSelection(settings.scene);
 sceneRandom.addEventListener('change', () => {
   const scene = scenePreview.scene;
-  if (sceneRandom.checked) previewScene('random', resolveScene('random', scene));
-  else previewScene(scene);
+  if (sceneRandom.checked) selectScene('random', resolveScene('random', scene));
+  else selectScene(scene);
 });
 sceneDialog.addEventListener('change', ({ target }) => {
-  if (target.matches('input[name="scene"]:checked')) previewScene(target.value);
+  if (target.matches('input[name="scene"]:checked')) selectScene(target.value);
 });
 sceneUploadInput.addEventListener('change', () => {
   const [file] = sceneUploadInput.files;
