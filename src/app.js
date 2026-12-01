@@ -44,6 +44,8 @@ const sceneList = byId('scene-list');
 const sceneListScroll = sceneList.querySelector('.dialog-scroll');
 const sceneListToggle = byId('scene-list-toggle');
 const scenePreviewName = byId('scene-preview-name');
+const scenePrevious = byId('scene-prev');
+const sceneNext = byId('scene-next');
 const sceneRandom = byId('scene-random');
 const sceneShuffle = byId('scene-shuffle');
 const sceneWallpaperTab = byId('scene-wallpaper-tab');
@@ -202,6 +204,7 @@ let sceneGhostCount = 0;
 let pendingSceneAppearance;
 let appearanceRequestId = 0;
 let sceneRotationTimer;
+let sceneRotationNeedsRestart = false;
 let sceneApplyStatusTimer;
 let sceneGalleryScrollTop = 0;
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
@@ -363,24 +366,47 @@ function resolveScene(preference, previousScene) {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-function scheduleSceneRotation() {
-  clearTimeout(sceneRotationTimer);
-  if (!settings.sceneRotationSeconds || document.hidden || sceneDialog.open) return;
+function canRunSceneRotation() {
+  return settings.sceneRotationSeconds > 0 && !document.hidden && (!sceneDialog.open || sceneList.inert);
+}
+
+function recentRotationScenes() {
   const visibleScene = document.documentElement.dataset.scene;
-  const recentScenes = visibleScene && visibleScene !== activeScene
+  return visibleScene && visibleScene !== activeScene
     ? [visibleScene, ...previousScenes].slice(0, 2)
     : previousScenes;
-  const next = nextRotationScene(sceneOptions, settings.sceneRotationExcluded, activeScene, {
-    shuffle: settings.sceneShuffle, previous: recentScenes,
+}
+
+function nextPlaybackScene(direction = 1) {
+  return nextRotationScene(sceneOptions, settings.sceneRotationExcluded, activeScene, {
+    direction, shuffle: settings.sceneShuffle, previous: recentRotationScenes(),
   });
+}
+
+function scheduleSceneRotation() {
+  clearTimeout(sceneRotationTimer);
+  if (!canRunSceneRotation()) return;
+  const next = nextPlaybackScene();
   if (next === activeScene) return;
   warmWallpaper(next);
   sceneRotationTimer = setTimeout(() => {
-    if (document.hidden || sceneDialog.open) return;
-    activeScene = next;
-    applyAppearance({ automatic: true });
-    scheduleSceneRotation();
+    if (canRunSceneRotation()) playScene(next, { automatic: true });
   }, settings.sceneRotationSeconds * 1000);
+}
+
+function playScene(scene, appearanceOptions) {
+  clearTimeout(sceneRotationTimer);
+  // 等壁纸实际应用后再计时，自定义壁纸解码期间保留当前画面。
+  sceneRotationNeedsRestart = true;
+  activeScene = scene;
+  if (sceneDialog.open) previewScene(currentScenePreference(), scene, appearanceOptions);
+  else applyAppearance(appearanceOptions);
+}
+
+function restartSceneRotationAfterAppearance() {
+  if (!sceneRotationNeedsRestart) return;
+  sceneRotationNeedsRestart = false;
+  scheduleSceneRotation();
 }
 
 function sceneAfter(scene, direction) {
@@ -494,6 +520,7 @@ function commitAppearance(scene, automatic) {
   const themeChanged = root.dataset.theme !== theme;
   if (!sceneChanged && !themeChanged) {
     applyWallpaperEffects(scene);
+    restartSceneRotationAfterAppearance();
     return;
   }
   const animateScene = Boolean(previousScene && sceneChanged && !hero.hasAttribute('data-paused') &&
@@ -550,6 +577,8 @@ function commitAppearance(scene, automatic) {
     // 动画被浏览器跳过时也要移除快照，避免它一直盖住新场景。
     setTimeout(finishFade, 900);
   }
+  restartSceneRotationAfterAppearance();
+  if (sceneDialog.open) updateSceneStepper();
 }
 
 function wallpaperEffects(scene) {
@@ -619,8 +648,8 @@ function syncSceneSelection(preference) {
   for (const radio of sceneRadios) radio.checked = radio.value === preference;
 }
 
-function previewScene(preference, scene) {
-  scenePreview = { preference, scene };
+function previewScene(preference, scene, appearanceOptions) {
+  scenePreview = { scene };
   syncSceneSelection(preference);
   const name = sceneRadios.find((radio) => radio.value === scene).labels[0].lastElementChild.textContent;
   const local = localWallpaperUrls.has(scene);
@@ -629,10 +658,11 @@ function previewScene(preference, scene) {
   if (local) scenePreviewName.title = name;
   else scenePreviewName.removeAttribute('title');
   syncWallpaperEffectControls(scene);
-  applyAppearance();
+  applyAppearance(appearanceOptions);
   warmWallpaper(sceneAfter(scene, 1));
   warmWallpaper(sceneAfter(scene, -1));
   updateRotationPool();
+  updateSceneStepper();
 }
 
 function selectScene(preference, scene = resolveScene(preference)) {
@@ -644,7 +674,30 @@ function selectScene(preference, scene = resolveScene(preference)) {
   previewScene(preference, scene);
 }
 
+function sceneStepperUsesRotation() {
+  return sceneList.inert && settings.sceneRotationSeconds > 0;
+}
+
+function updateSceneStepper() {
+  const rotating = sceneStepperUsesRotation();
+  const shuffling = rotating && settings.sceneShuffle;
+  const canStep = !rotating || rotationCandidates(
+    sceneOptions, settings.sceneRotationExcluded, activeScene, shuffling ? recentRotationScenes() : [],
+  ).length > 0;
+  scenePrevious.hidden = shuffling;
+  sceneNext.hidden = shuffling;
+  sceneRotationNow.hidden = !shuffling;
+  scenePrevious.disabled = !canStep;
+  sceneNext.disabled = !canStep;
+  sceneRotationNow.disabled = !canStep;
+}
+
 function stepScene(direction) {
+  if (sceneStepperUsesRotation()) {
+    const next = nextPlaybackScene(direction);
+    if (next !== activeScene) playScene(next);
+    return;
+  }
   selectScene(sceneAfter(scenePreview.scene, direction));
   showSelectedScene();
 }
@@ -708,7 +761,10 @@ function unregisterWallpaper(value) {
   if (settings.scene === value) settings.scene = defaults.scene;
   if (activeScene === value) activeScene = resolveScene(settings.scene);
   if (scenePreview?.scene === value) previewScene(currentScenePreference(), activeScene);
-  else updateRotationPool();
+  else {
+    updateRotationPool();
+    updateSceneStepper();
+  }
   save('settings', settings);
   // 旧背景淡出期间仍需读取已删除壁纸的内存地址。
   setTimeout(() => URL.revokeObjectURL(url), 900);
@@ -781,7 +837,6 @@ function updateRotationPool() {
   sceneRotationCount.textContent = !selected || (sceneShuffle.checked && !canRotate)
     ? t('sceneRotationPoolEmpty')
     : t('sceneRotationPoolCount', { selected, total: sceneOptions.length });
-  sceneRotationNow.disabled = !canRotate;
   updateSceneApply();
 }
 
@@ -1578,7 +1633,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
     selectSceneTab(sceneWallpaperTab);
     setSceneListExpanded(settings.sceneListExpanded);
     sceneDialog.showModal();
-    scheduleSceneRotation();
+    if (!sceneList.inert) scheduleSceneRotation();
     showSelectedScene();
   });
 });
@@ -1588,7 +1643,7 @@ sceneDialog.addEventListener('close', () => {
   wallpaperEffectsDraft.clear();
   syncSceneSelection(currentScenePreference());
   applyAppearance();
-  scheduleSceneRotation();
+  if (!sceneList.inert) scheduleSceneRotation();
   revealTools();
 });
 sceneDialog.addEventListener('cancel', (event) => {
@@ -1604,6 +1659,8 @@ byId('scene-discard').addEventListener('click', () => {
 function setSceneListExpanded(expanded) {
   sceneList.inert = !expanded;
   sceneListToggle.setAttribute('aria-expanded', String(expanded));
+  updateSceneStepper();
+  if (sceneDialog.open) scheduleSceneRotation();
 }
 function selectSceneTab(tab) {
   if (tab.getAttribute('aria-selected') === 'true') return;
@@ -1680,15 +1737,9 @@ for (const [id, checked] of [['scene-rotation-select-all', true], ['scene-rotati
     updateRotationPool();
   });
 }
-sceneRotationNow.addEventListener('click', () => {
-  const { preference, scene } = scenePreview;
-  const next = nextRotationScene(sceneOptions, readRotationExcluded(), scene, {
-    shuffle: sceneShuffle.checked, previous: previousScenes,
-  });
-  selectScene(preference === 'random' ? 'random' : next, next);
-});
-byId('scene-prev').addEventListener('click', () => stepScene(-1));
-byId('scene-next').addEventListener('click', () => stepScene(1));
+sceneRotationNow.addEventListener('click', () => stepScene(1));
+scenePrevious.addEventListener('click', () => stepScene(-1));
+sceneNext.addEventListener('click', () => stepScene(1));
 byId('scene-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (!hasSceneSettingsChanges()) return;
@@ -1698,6 +1749,7 @@ byId('scene-form').addEventListener('submit', (event) => {
   for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
   save('settings', settings);
   sceneDialog.close();
+  if (sceneList.inert) scheduleSceneRotation();
   clearTimeout(sceneApplyStatusTimer);
   for (const animation of sceneApplyStatus.getAnimations()) animation.cancel();
   sceneApplyStatus.textContent = t('sceneApplied');

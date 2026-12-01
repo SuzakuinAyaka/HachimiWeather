@@ -181,7 +181,7 @@ export default {
   sceneRotationSeconds: '秒',
   sceneRotationMinutes: '分鐘',
   sceneRotationHours: '小時',
-  sceneRotationNow: '立即切換',
+  sceneRotationNext: '下一張',
   sceneRotationPool: '參與輪播的桌布',
   sceneRotationPoolCount: '已選 {selected}/{total}',
   sceneRotationPoolEmpty: '輪播已暫停',

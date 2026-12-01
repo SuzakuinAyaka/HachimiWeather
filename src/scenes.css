@@ -408,7 +408,10 @@
   overflow-wrap: anywhere;
 }
 .scene-prev .icon { transform: rotate(180deg); }
-.scene-preview-buttons { display: flex; flex: none; gap: 8px; justify-content: flex-end; }
+.scene-stepper:has(.scene-rotation-now:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: start;
+}
 .scene-apply { flex: none; }
 .scene-apply-status {
   position: fixed;
@@ -431,6 +434,7 @@
 }
 @media (max-width: 470px) {
   .scene-preview-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .scene-preview-actions > .scene-apply { justify-self: end; }
 }
 .scene-discard-dialog { width: min(400px, calc(100% - 32px)); padding: 0; }
 .scene-discard-dialog h2 { font-size: 20px; }
@@ -438,7 +442,8 @@
 .scene-discard-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 :is(.scene-discard, .scene-rotation-now) { min-height: 44px; padding-inline: 15px; border: 1px solid var(--field-border); border-radius: 999px; color: var(--ink); background: var(--surface); }
 :is(.scene-discard, .scene-rotation-now):hover:not(:disabled) { background: var(--hover); }
-.scene-rotation-now:disabled { opacity: .55; cursor: default; }
+.scene-rotation-now { white-space: nowrap; }
+.scene-stepper button:disabled { opacity: .55; cursor: default; }
 .scene-choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

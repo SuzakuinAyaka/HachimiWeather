@@ -181,7 +181,7 @@ export default {
   sceneRotationSeconds: 'Seconds',
   sceneRotationMinutes: 'Minutes',
   sceneRotationHours: 'Hours',
-  sceneRotationNow: 'Switch now',
+  sceneRotationNext: 'Next',
   sceneRotationPool: 'Wallpapers in rotation',
   sceneRotationPoolCount: '{selected}/{total} selected',
   sceneRotationPoolEmpty: 'Rotation paused',

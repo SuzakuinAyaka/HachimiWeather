@@ -181,7 +181,7 @@ export default {
   sceneRotationSeconds: '秒',
   sceneRotationMinutes: '分钟',
   sceneRotationHours: '小时',
-  sceneRotationNow: '立即切换',
+  sceneRotationNext: '下一张',
   sceneRotationPool: '参与轮播的壁纸',
   sceneRotationPoolCount: '已选 {selected}/{total}',
   sceneRotationPoolEmpty: '轮播已暂停',

@@ -11,6 +11,15 @@ test('顺序轮播跳过排除项、到末尾循环，也能从被排除的当�
   assert.equal(nextRotationScene(scenes, excluded, 'coast'), 'suzhou-garden');
 });
 
+test('顺序轮播向前切换时跳过排除项，并从开头循环到末尾', () => {
+  const options = { direction: -1 };
+  const excluded = ['coast'];
+  assert.equal(nextRotationScene(scenes, excluded, 'lake', options), 'guangzhou');
+  assert.equal(nextRotationScene(scenes, excluded, 'suzhou-garden', options), 'lake');
+  assert.equal(nextRotationScene(scenes, excluded, 'coast', options), 'lake');
+  assert.equal(nextRotationScene(scenes, scenes, 'coast', options), 'coast');
+});
+
 test('随机播放同时跳过排除项和最近出现的三张壁纸', () => {
   const options = [...scenes, 'paris', 'sydney'];
   const shuffle = { shuffle: true, previous: ['coast', 'suzhou-garden'] };
