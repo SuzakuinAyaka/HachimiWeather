@@ -211,6 +211,9 @@ a { color: inherit; }
 /* 切换场景时叠在上方的旧画面快照，只负责淡出。 */
 @keyframes scene-ghost-out { to { opacity: 0; } }
 .scene-ghost { pointer-events: none; animation: scene-ghost-out .56s ease-out both; }
+@media (hover: none), (pointer: coarse) {
+  .scene-ghost { animation-duration: .32s; }
+}
 .scene-sun, .scene-moon, .scene-stars, .scene-fog, .scene-rain, .scene-snow, .scene-lights { display: none; }
 [data-period='night'] .scene-lights { display: inline; }
 [data-period='day']:is([data-weather='clear'], [data-weather='partly']) .scene-sun { display: inline; }
@@ -303,8 +306,40 @@ a { color: inherit; }
   .hero[data-details-quiet] .details-cue:not(:hover) .details-link:not(:focus-visible) .details-arrow { animation-play-state: paused; }
 }
 
-.quick-forecast { position: relative; justify-self: end; width: min(100%, 365px); padding: 17px 19px 19px; border: 1px solid var(--hero-border); border-radius: var(--radius); background: var(--quick-background); }
+.quick-forecast-slot { justify-self: end; width: min(100%, 365px); }
+.quick-forecast { position: relative; padding: 17px 19px 19px; border: 1px solid var(--hero-border); border-radius: var(--radius); background: var(--quick-background); }
 .quick-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 6px; margin: -10px 0 6px; }
+.quick-actions { display: flex; align-items: center; gap: 4px; }
+.forecast-pin { display: none; }
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  body:not([data-saver]) .forecast-pin {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--hero-text);
+    background: transparent;
+  }
+  .forecast-pin .icon { width: 17px; height: 17px; }
+  .forecast-pin[aria-pressed='true'] { border-color: var(--hero-border); background: var(--hero-rule); }
+  .forecast-pin:is(:hover, :active) { background: color-mix(in srgb, currentColor 16%, transparent); }
+  .forecast-pin[aria-pressed='true'] use { fill: currentColor; }
+  body:not([data-saver]) .quick-forecast-slot:has(.forecast-pin[aria-pressed='false']):not(:hover, :has(:focus-visible)) .quick-forecast {
+    opacity: 0;
+    translate: 0 6px;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-performance]) .hero[data-motion='on'] .quick-forecast-slot .quick-forecast {
+      transition: opacity .18s ease, translate .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+  }
+}
 .quick-forecast h2 { color: var(--hero-text); font-size: 13px; font-weight: 600; }
 .forecast-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 3px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 12px; }
 /* 扩大原按钮的点击范围，整张卡片共用一个键盘焦点和展开状态。 */
@@ -336,7 +371,7 @@ body[data-saver] { overflow: hidden; }
 body[data-saver] .hero { height: 100dvh; min-height: 0; justify-content: start; }
 body[data-saver] :is(.hero-header, .details-cue, .retry-button) { display: none; }
 body[data-saver] .hero-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: auto; }
-body[data-saver] .quick-forecast { grid-column: 2; }
+body[data-saver] .quick-forecast-slot { grid-column: 2; }
 .saver-tools { position: absolute; z-index: 2; right: var(--gutter-right); top: max(28px, var(--safe-top)); opacity: 0; pointer-events: none; color: var(--hero-ink); transition: opacity .2s ease; }
 .saver-tools:is([data-active], :has(:focus-visible)) { opacity: 1; pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) {
@@ -829,10 +864,6 @@ body[data-saver] .quick-forecast { grid-column: 2; }
   .detail-grid { grid-template-columns: 1fr; }
 }
 
-@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
-  .saver-tools { opacity: 1; pointer-events: auto; }
-}
-
 @media (max-width: 520px) {
   :root { --page-gutter: clamp(14px, 4.8vw, 22px); }
   .hero { min-height: 100svh; }
@@ -841,7 +872,8 @@ body[data-saver] .quick-forecast { grid-column: 2; }
   .brand { gap: 4px; font-size: 15px; }
   .hero-actions { gap: 8px; }
   .hero-control:has(span) { padding-inline: 10px; }
-  .quick-forecast { justify-self: stretch; width: 100%; padding: 11px 12px 12px; }
+  .quick-forecast-slot { justify-self: stretch; width: 100%; }
+  .quick-forecast { padding: 11px 12px 12px; }
   .quick-header { margin-bottom: 3px; }
   .quick-day { grid-template-rows: auto auto 23px auto; }
   .quick-day .icon { width: 20px; height: 20px; }
@@ -852,7 +884,7 @@ body[data-saver] .quick-forecast { grid-column: 2; }
   body[data-saver] .hero { padding-top: max(12px, var(--safe-top)); }
   body[data-saver] .saver-tools { margin-block-start: 0; }
   body[data-saver] .hero-bottom { grid-template-columns: 1fr; }
-  body[data-saver] .quick-forecast { grid-column: 1; }
+  body[data-saver] .quick-forecast-slot { grid-column: 1; }
   body[data-saver] .quick-day { gap: 2px; }
   .daily-list li { grid-template-columns: 37px 18px minmax(0, 1fr) 29px 28px minmax(16px, .6fr) 28px; gap: 5px; font-size: 12px; }
   .daily-list .icon { width: 18px; height: 18px; }

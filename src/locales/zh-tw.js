@@ -22,6 +22,7 @@ export default {
   details: '天氣詳情',
   snapToTop: '鬆手返回封面',
   snapToTopWheel: '繼續滾動返回封面',
+  pinCoverForecast: '釘選封面天氣卡片',
   next3: '未來 3 天',
   next7: '未來 7 天',
   show7: '展開 7 天',

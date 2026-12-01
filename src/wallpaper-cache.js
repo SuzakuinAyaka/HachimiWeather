@@ -1,6 +1,32 @@
 const storeName = 'wallpapers';
 let database;
 
+export function createWallpaperPreloader(createImage = () => new Image()) {
+  const recent = new Map();
+  const limit = 3;
+
+  function prepare(url, priority = 'high') {
+    let entry = recent.get(url);
+    if (entry) {
+      if (priority === 'high') entry.image.fetchPriority = priority;
+      recent.delete(url);
+    } else {
+      const image = createImage();
+      image.fetchPriority = priority;
+      image.src = url;
+      entry = { image, ready: image.decode().catch((error) => {
+        if (recent.get(url)?.image === image) recent.delete(url);
+        throw error;
+      }) };
+    }
+    recent.set(url, entry);
+    if (recent.size > limit) recent.delete(recent.keys().next().value);
+    return entry.ready;
+  }
+
+  return { prepare, forget: (url) => recent.delete(url) };
+}
+
 export const defaultWallpaperEffects = Object.freeze({ brightness: 75, blur: 0 });
 
 export function normalizeWallpaperEffects(effects) {

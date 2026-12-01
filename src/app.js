@@ -5,7 +5,7 @@ import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
 import { nextRotationScene, rotationCandidates } from './scene-rotation.js';
-import { defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpaper, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
+import { createWallpaperPreloader, defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpaper, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
 
 const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
@@ -17,6 +17,7 @@ const snapHint = byId('snap-hint');
 const snapHintLabel = snapHint.querySelector('span');
 const quickForecast = byId('quick-forecast');
 const forecastToggle = byId('forecast-toggle');
+const forecastPin = byId('forecast-pin');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
 const cityAddToggle = byId('city-add-toggle');
@@ -58,6 +59,7 @@ const sceneUploadStatus = byId('scene-upload-status');
 const sceneUploadedGroup = byId('scene-uploaded-group');
 const sceneUploadedCards = byId('scene-uploaded-cards');
 const localWallpaperUrls = new Map();
+const wallpaperPreloader = createWallpaperPreloader();
 const sceneWallpaperEffects = byId('scene-wallpaper-effects');
 const sceneBrightness = byId('scene-wallpaper-brightness');
 const sceneBlur = byId('scene-wallpaper-blur');
@@ -156,6 +158,8 @@ function save(key, value) {
 
 const savedSettings = read('settings');
 const settings = { ...defaults };
+settings.coverForecastPinned = savedSettings?.coverForecastPinned !== false;
+forecastPin.setAttribute('aria-pressed', String(settings.coverForecastPinned));
 const languagePicker = byId('language');
 setLocale(resolveLocale(read('locale'), navigator.languages));
 initializeLanguagePicker(languagePicker);
@@ -350,10 +354,15 @@ function resolveScene(preference, previousScene) {
 function scheduleSceneRotation() {
   clearTimeout(sceneRotationTimer);
   if (!settings.sceneRotationSeconds || document.hidden || sceneDialog.open) return;
+  const visibleScene = document.documentElement.dataset.scene;
+  const recentScenes = visibleScene && visibleScene !== activeScene
+    ? [visibleScene, ...previousScenes].slice(0, 2)
+    : previousScenes;
   const next = nextRotationScene(sceneOptions, settings.sceneRotationExcluded, activeScene, {
-    shuffle: settings.sceneShuffle, previous: previousScenes,
+    shuffle: settings.sceneShuffle, previous: recentScenes,
   });
   if (next === activeScene) return;
+  warmWallpaper(next);
   sceneRotationTimer = setTimeout(() => {
     if (document.hidden || sceneDialog.open) return;
     activeScene = next;
@@ -365,6 +374,13 @@ function scheduleSceneRotation() {
 function sceneAfter(scene, direction) {
   const index = sceneOptions.indexOf(scene);
   return sceneOptions[(index + direction + sceneOptions.length) % sceneOptions.length];
+}
+
+function warmWallpaper(scene) {
+  const url = localWallpaperUrls.get(scene);
+  if (url && !document.hidden && scene !== document.documentElement.dataset.scene) {
+    void wallpaperPreloader.prepare(url, 'low').catch(() => {});
+  }
 }
 
 // 场景切换时旧画面会保留为快照并淡出，需要把快照上的配色变量冻结在切换前的值。
@@ -393,8 +409,23 @@ function clearSceneGhost() {
 
 function captureScene() {
   if (!sceneArt?.getClientRects().length) return null;
-  const ghost = sceneArt.cloneNode(true);
+  const ghost = sceneArt.cloneNode(false);
   ghost.classList.add('scene-ghost');
+  // 只复制正在绘制的图层，跳过其他壁纸与未显示的天气效果。
+  for (const layer of sceneArt.children) {
+    const display = getComputedStyle(layer).display;
+    if (layer.localName !== 'defs' && display === 'none') continue;
+    const copy = layer.cloneNode(true);
+    if (layer.localName !== 'defs') {
+      copy.style.display = display;
+      const animated = '.motion, .scene-rain line';
+      const originals = layer.querySelectorAll(animated);
+      const copies = copy.querySelectorAll(animated);
+      for (const [index, node] of originals.entries()) freezeSceneMotion(node, copies[index]);
+      if (layer.matches(animated)) freezeSceneMotion(layer, copy);
+    }
+    ghost.append(copy);
+  }
   // 快照要保留旧配色，同时避免与正本重复的渐变和图案 id。
   const prefix = `scene-ghost-${++sceneGhostCount}-`;
   const ids = new Set();
@@ -413,26 +444,35 @@ function captureScene() {
     const value = computed.getPropertyValue(name);
     if (value) ghost.style.setProperty(name, value);
   }
-  // 场景的显示由根元素的 data-scene 控制，快照必须固定在切换前的显示状态。
-  const landscapes = [...sceneArt.querySelectorAll('.scene-landscape')];
-  [...ghost.querySelectorAll('.scene-landscape')].forEach((node, index) => {
-    node.style.display = getComputedStyle(landscapes[index]).display;
-  });
-  // 云、水面和雨滴停在切换前的当前位置，快照淡出时才不会跳动。
-  const animated = [...sceneArt.querySelectorAll('.motion, .scene-rain line')];
-  [...ghost.querySelectorAll('.motion, .scene-rain line')].forEach((node, index) => {
-    const style = getComputedStyle(animated[index]);
-    node.style.animation = 'none';
-    node.style.transform = style.transform;
-    node.style.opacity = style.opacity;
-  });
   return ghost;
 }
 
+function freezeSceneMotion(original, copy) {
+  const style = getComputedStyle(original);
+  copy.style.animation = 'none';
+  copy.style.transform = style.transform;
+  copy.style.opacity = style.opacity;
+}
+
 function applyAppearance() {
+  const scene = scenePreview?.scene ?? activeScene;
+  const url = localWallpaperUrls.get(scene);
+  if (url && document.documentElement.dataset.scene !== scene) {
+    // 等新壁纸解码完再替换，快速连续切换时只应用当前选中的壁纸。
+    void wallpaperPreloader.prepare(url).then(() => true, () => false).then((ready) => {
+      if ((scenePreview?.scene ?? activeScene) === scene && localWallpaperUrls.get(scene) === url) {
+        const visible = document.documentElement.dataset.scene;
+        commitAppearance(ready ? scene : (sceneOptions.includes(visible) ? visible : defaults.scene));
+      }
+    });
+    return;
+  }
+  commitAppearance(scene);
+}
+
+function commitAppearance(scene) {
   const root = document.documentElement;
   const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
-  const scene = scenePreview?.scene ?? activeScene;
   const previousScene = root.dataset.scene;
   const sceneChanged = previousScene !== scene;
   const themeChanged = root.dataset.theme !== theme;
@@ -441,8 +481,10 @@ function applyAppearance() {
     return;
   }
   clearSceneGhost();
-  const animateScene = Boolean(previousScene && sceneChanged && settings.motion && !settings.performance && motionAllowed.matches);
-  const animatePalette = animateScene && !themeChanged;
+  const animateScene = Boolean(previousScene && sceneChanged && !hero.hasAttribute('data-paused') &&
+    settings.motion && !settings.performance && motionAllowed.matches);
+  // 触屏只淡出旧画面，避免全页配色和壁纸同时逐帧更新。
+  const animatePalette = animateScene && !themeChanged && finePointer.matches;
   const ghost = animateScene ? captureScene() : null;
   root.toggleAttribute('data-scene-transition', animatePalette);
   if (sceneChanged) {
@@ -566,6 +608,8 @@ function previewScene(preference, scene = resolveScene(preference)) {
     save('settings', settings);
   }
   applyAppearance();
+  warmWallpaper(sceneAfter(scene, 1));
+  warmWallpaper(sceneAfter(scene, -1));
   updateRotationPool();
 }
 
@@ -625,6 +669,7 @@ function unregisterWallpaper(value) {
   rotation.closest('label').remove();
   sceneOptions.splice(index, 1);
   localWallpaperUrls.delete(value);
+  wallpaperPreloader.forget(url);
   wallpaperEffectsDraft.delete(value);
   delete settings.wallpaperEffects[value];
   settings.sceneRotationExcluded = settings.sceneRotationExcluded.filter((scene) => scene !== value);
@@ -742,7 +787,7 @@ function applySettings() {
   // 屏保与普通模式的默认展开互不影响。
   setForecastExpanded(forecastExpanded);
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
-  quickForecast.hidden = saver && !settings.forecast;
+  quickForecast.parentElement.hidden = saver && !settings.forecast;
   saverEditor.querySelector('input[name="saverExpanded"]').disabled = !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
@@ -779,7 +824,7 @@ async function keepScreenAwake() {
   }
 }
 
-function setSaver(active) {
+function setSaver(active, focusExit = false) {
   saver = active;
   forecastExpanded = active ? settings.saverExpanded : settings.expandedForecast;
   document.body.toggleAttribute('data-saver', active);
@@ -791,7 +836,7 @@ function setSaver(active) {
   if (active) {
     hero.scrollIntoView({ behavior: 'instant' });
     revealTools();
-    byId('exit-saver').focus({ preventScroll: true });
+    if (focusExit) byId('exit-saver').focus({ preventScroll: true });
     return;
   }
 
@@ -808,10 +853,10 @@ function setSaver(active) {
   byId('enter-saver').focus({ preventScroll: true });
 }
 
-function transitionSaver(active) {
+function transitionSaver(active, focusExit = false) {
   for (const animation of saverAnimations) animation.cancel();
   saverAnimations = [];
-  setSaver(active);
+  setSaver(active, focusExit);
   if (!settings.motion || !motionAllowed.matches) return;
   const weather = hero.querySelector('.hero-bottom');
   // 只补间可见的前景，背景持续显示，切换时仍可点按控件。
@@ -824,14 +869,14 @@ function transitionSaver(active) {
   saverAnimations = moving.filter((element) => !element.hidden).map((element) => element.animate(frames, timing));
 }
 
-async function enterSaver() {
+async function enterSaver(event) {
   if (saverEntering || saver) return;
   saverEntering = true;
   try {
     if (document.fullscreenEnabled) {
       await document.documentElement.requestFullscreen().catch(() => {});
     }
-    transitionSaver(true);
+    transitionSaver(true, event.detail === 0);
     void keepScreenAwake();
   } finally {
     saverEntering = false;
@@ -1761,6 +1806,11 @@ forecastToggle.addEventListener('click', () => {
   // 点按只改变当前视图，默认值由封面设置与屏保编辑器分别控制。
   forecastExpanded = !forecastExpanded;
   setForecastExpanded(forecastExpanded);
+});
+forecastPin.addEventListener('click', () => {
+  settings.coverForecastPinned = !settings.coverForecastPinned;
+  forecastPin.setAttribute('aria-pressed', String(settings.coverForecastPinned));
+  save('settings', settings);
 });
 byId('enter-saver').addEventListener('click', enterSaver);
 byId('exit-saver').addEventListener('click', exitSaver);

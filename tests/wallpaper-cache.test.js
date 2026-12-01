@@ -1,6 +1,41 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeWallpaperEffects, wallpaperMimeType } from '../src/wallpaper-cache.js';
+import { createWallpaperPreloader, normalizeWallpaperEffects, wallpaperMimeType } from '../src/wallpaper-cache.js';
+
+test('预解码与实际切换复用同一张图片，并限制缓存数量', async () => {
+  const images = [];
+  const preloader = createWallpaperPreloader(() => {
+    const image = { decode: async () => {} };
+    images.push(image);
+    return image;
+  });
+  const next = preloader.prepare('next', 'low');
+  assert.equal(images[0].fetchPriority, 'low');
+  assert.equal(preloader.prepare('next'), next);
+  assert.equal(images[0].fetchPriority, 'high');
+  await preloader.prepare('other');
+  await preloader.prepare('third');
+  assert.equal(preloader.prepare('next'), next);
+  await preloader.prepare('fourth');
+  assert.equal(preloader.prepare('next'), next);
+  await preloader.prepare('other');
+  assert.equal(images.length, 5);
+});
+
+test('预解码失败后可重试，删除壁纸会释放缓存引用', async () => {
+  let attempts = 0;
+  const preloader = createWallpaperPreloader(() => ({
+    decode: async () => {
+      if (++attempts === 1) throw new Error('无法解码');
+    },
+  }));
+  await assert.rejects(preloader.prepare('wallpaper'));
+  const retry = preloader.prepare('wallpaper');
+  await retry;
+  preloader.forget('wallpaper');
+  assert.notEqual(preloader.prepare('wallpaper'), retry);
+  assert.equal(attempts, 3);
+});
 
 const ascii = (value, prefix = []) => new Blob([Uint8Array.from(prefix), value]);
 
