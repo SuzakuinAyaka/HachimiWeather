@@ -414,9 +414,9 @@ function recentRotationScenes() {
     : previousScenes;
 }
 
-function nextPlaybackScene(direction = 1) {
-  return nextRotationScene(sceneOptions, settings.sceneRotationExcluded, activeScene, {
-    direction, shuffle: settings.sceneShuffle, previous: recentRotationScenes(),
+function nextPlaybackScene(direction = 1, { excluded = settings.sceneRotationExcluded, shuffle = settings.sceneShuffle } = {}) {
+  return nextRotationScene(sceneOptions, excluded, activeScene, {
+    direction, shuffle, previous: recentRotationScenes(),
   });
 }
 
@@ -706,7 +706,6 @@ function previewScene(preference, scene, appearanceOptions) {
   warmWallpaper(sceneAfter(scene, 1));
   warmWallpaper(sceneAfter(scene, -1));
   updateRotationPool();
-  updateSceneStepper();
 }
 
 function selectScene(preference, scene = resolveScene(preference)) {
@@ -718,15 +717,23 @@ function selectScene(preference, scene = resolveScene(preference)) {
   previewScene(preference, scene);
 }
 
-function sceneStepperUsesRotation() {
-  return sceneList.inert && settings.sceneRotationSeconds > 0;
+function sceneStepperPlayback() {
+  if (sceneList.inert) {
+    return settings.sceneRotationSeconds > 0
+      ? { excluded: settings.sceneRotationExcluded, shuffle: settings.sceneShuffle }
+      : null;
+  }
+  if (scenePlaylistTab.getAttribute('aria-selected') === 'true') {
+    return { excluded: readRotationExcluded(), shuffle: sceneShuffle.checked };
+  }
+  return null;
 }
 
 function updateSceneStepper() {
-  const rotating = sceneStepperUsesRotation();
-  const shuffling = rotating && settings.sceneShuffle;
-  const canStep = !rotating || rotationCandidates(
-    sceneOptions, settings.sceneRotationExcluded, activeScene, shuffling ? recentRotationScenes() : [],
+  const playback = sceneStepperPlayback();
+  const shuffling = playback?.shuffle ?? false;
+  const canStep = !playback || rotationCandidates(
+    sceneOptions, playback.excluded, activeScene, shuffling ? recentRotationScenes() : [],
   ).length > 0;
   scenePrevious.hidden = shuffling;
   sceneNext.hidden = shuffling;
@@ -737,8 +744,9 @@ function updateSceneStepper() {
 }
 
 function stepScene(direction) {
-  if (sceneStepperUsesRotation()) {
-    const next = nextPlaybackScene(direction);
+  const playback = sceneStepperPlayback();
+  if (playback) {
+    const next = nextPlaybackScene(direction, playback);
     if (next !== activeScene) playScene(next);
     return;
   }
@@ -809,10 +817,7 @@ function unregisterWallpaper(value) {
   if (settings.scene === value) settings.scene = defaults.scene;
   if (activeScene === value) activeScene = resolveScene(settings.scene);
   if (scenePreview?.scene === value) previewScene(currentScenePreference(), activeScene);
-  else {
-    updateRotationPool();
-    updateSceneStepper();
-  }
+  else updateRotationPool();
   save('settings', settings);
   // 旧背景淡出期间仍需读取已删除壁纸的内存地址。
   setTimeout(() => URL.revokeObjectURL(url), 900);
@@ -882,7 +887,7 @@ function readRotationExcluded() {
 function updateRotationPool() {
   const excluded = readRotationExcluded();
   const selected = sceneOptions.length - excluded.length;
-  const previous = sceneShuffle.checked ? previousScenes : [];
+  const previous = sceneShuffle.checked ? recentRotationScenes() : [];
   const canRotate = rotationCandidates(sceneOptions, excluded, scenePreview?.scene, previous).length > 0;
   const count = t('sceneRotationPoolCount', { selected, total: sceneOptions.length });
   if (sceneRotationCount.textContent !== count) sceneRotationCount.textContent = count;
@@ -890,6 +895,7 @@ function updateRotationPool() {
   sceneRotationOff.hidden = !rotationOff;
   sceneRotationUnavailable.hidden = rotationOff || canRotate;
   updateSceneApply();
+  updateSceneStepper();
 }
 
 function readSceneRotation() {
@@ -1748,6 +1754,7 @@ function selectSceneTab(tab) {
     byId(option.getAttribute('aria-controls')).hidden = !selected;
   }
   updateSceneApply();
+  updateSceneStepper();
   sceneListScroll.scrollTop = sceneTabScrollPositions.get(tab) ?? 0;
   const tabKey = tab.dataset.sceneTab;
   if (settings.sceneTab !== tabKey) {
