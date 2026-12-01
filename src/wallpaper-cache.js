@@ -75,9 +75,15 @@ async function cacheRequest(mode, action) {
   }));
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, mode);
-    const request = action(transaction.objectStore(storeName));
-    transaction.oncomplete = () => resolve(request.result);
+    let request;
+    transaction.oncomplete = () => resolve(request?.result);
     transaction.onabort = () => reject(transaction.error);
+    try {
+      request = action(transaction.objectStore(storeName));
+    } catch (error) {
+      transaction.abort();
+      reject(error);
+    }
   });
 }
 
@@ -89,6 +95,8 @@ export function saveWallpaper(blob, name) {
   return cacheRequest('readwrite', (store) => store.add({ blob, name }));
 }
 
-export function removeWallpaper(id) {
-  return cacheRequest('readwrite', (store) => store.delete(id));
+export function removeWallpapers(ids) {
+  return cacheRequest('readwrite', (store) => {
+    for (const id of ids) store.delete(id);
+  });
 }

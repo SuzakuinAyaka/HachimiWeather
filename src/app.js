@@ -5,7 +5,7 @@ import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
 import { nextRotationScene, reconcileRotationPlaylist, rotationCandidates } from './scene-rotation.js';
-import { createWallpaperPreloader, defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpaper, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
+import { createWallpaperPreloader, defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpapers, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
 
 const hero = byId('top');
 const sceneArt = hero.querySelector('.scene');
@@ -70,8 +70,15 @@ const sceneApply = byId('scene-apply');
 const sceneApplyStatus = byId('scene-apply-status');
 const sceneUploadInput = byId('scene-upload-input');
 const sceneUploadStatus = byId('scene-upload-status');
+const sceneGallery = byId('scene-wallpaper-panel');
 const sceneUploadedGroup = byId('scene-uploaded-group');
 const sceneUploadedCards = byId('scene-uploaded-cards');
+const sceneBulkToggle = byId('scene-bulk-delete-toggle');
+const sceneBulkActions = byId('scene-bulk-actions');
+const sceneBulkCount = byId('scene-bulk-count');
+const sceneBulkSelectAll = byId('scene-bulk-select-all');
+const sceneBulkDelete = byId('scene-bulk-delete');
+let wallpaperBrowseScroll;
 const localWallpaperUrls = new Map();
 const wallpaperPreloader = createWallpaperPreloader();
 const sceneWallpaperEffects = byId('scene-wallpaper-effects');
@@ -79,11 +86,12 @@ const sceneBrightness = byId('scene-wallpaper-brightness');
 const sceneBlur = byId('scene-wallpaper-blur');
 const wallpaperEffectsDraft = new Map();
 const sceneDeleteDialog = byId('scene-delete-wallpaper-dialog');
+const sceneDeleteTitle = byId('scene-delete-wallpaper-title');
 const sceneDeleteName = byId('scene-delete-wallpaper-name');
 const sceneDeleteSubmit = byId('scene-delete-wallpaper-submit');
 const sceneDeleteCancel = byId('scene-delete-wallpaper-cancel');
 const sceneDeleteError = byId('scene-delete-wallpaper-error');
-let sceneDeleteTarget;
+let sceneDeleteTargets = [];
 const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
@@ -124,6 +132,14 @@ function appendWallpaperCard(id, name, url) {
   const nameLabel = element('span', 'scene-local-name', name);
   nameLabel.id = `${value}-name`;
   nameLabel.title = name;
+  const selection = element('div', 'scene-local-selection');
+  const selectionLabel = element('label');
+  const checkbox = element('input');
+  checkbox.type = 'checkbox';
+  checkbox.value = value;
+  checkbox.setAttribute('aria-labelledby', nameLabel.id);
+  selectionLabel.append(checkbox);
+  selection.append(selectionLabel);
   const remove = element('button', 'scene-local-delete');
   remove.type = 'button';
   remove.dataset.removeWallpaper = value;
@@ -132,7 +148,7 @@ function appendWallpaperCard(id, name, url) {
   remove.setAttribute('aria-describedby', nameLabel.id);
   remove.append(icon('trash'));
   label.append(radio, preview, nameLabel);
-  card.append(label, remove);
+  card.append(label, remove, selection);
   sceneUploadedCards.append(card);
   sceneUploadedGroup.hidden = false;
   localWallpaperUrls.set(value, url);
@@ -157,7 +173,10 @@ function appendRotationInput(radio) {
   const excluded = element('span', 'scene-playlist-excluded', t('scenePlaylistExcluded'));
   excluded.dataset.i18n = 'scenePlaylistExcluded';
   status.append(included, excluded);
-  label.append(input, source.querySelector('.scene-swatch').cloneNode(true), name, status);
+  const current = element('span', 'scene-playlist-card-current', t('scenePlaylistCurrent'));
+  current.dataset.i18n = 'scenePlaylistCurrent';
+  current.setAttribute('aria-hidden', 'true');
+  label.append(input, source.querySelector('.scene-swatch').cloneNode(true), name, status, current);
   const uploaded = localWallpaperUrls.has(radio.value);
   if (uploaded) scenePlaylistUploads.hidden = false;
   (uploaded ? scenePlaylistUploadCards : scenePlaylistBuiltinCards).append(label);
@@ -591,6 +610,8 @@ function commitAppearance(scene, automatic) {
     }
     applyWallpaperEffects(scene);
     root.dataset.scene = scene;
+    byId(`scene-playlist-choice-${previousScene}`)?.removeAttribute('aria-current');
+    byId(`scene-playlist-choice-${scene}`)?.setAttribute('aria-current', 'true');
   }
   if (themeChanged) {
     root.dataset.theme = theme;
@@ -682,7 +703,7 @@ if (sceneUploadedImage) {
 }
 
 function showSelectedScene() {
-  if (sceneList.inert || sceneWallpaperTab.getAttribute('aria-selected') !== 'true') return;
+  if (sceneList.inert || sceneWallpaperTab.getAttribute('aria-selected') !== 'true' || sceneBulkToggle.hidden) return;
   const selected = sceneRadios.find((radio) => radio.value === scenePreview?.scene);
   selected?.closest('label').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -798,31 +819,55 @@ async function uploadWallpaper(file) {
   }
 }
 
-function unregisterWallpaper(value) {
-  const index = sceneOptions.indexOf(value);
-  const url = localWallpaperUrls.get(value);
-  const [radio] = sceneRadios.splice(index, 1);
-  const [rotation] = sceneRotationInputs.splice(index, 1);
-  radio.closest('.scene-local-card').remove();
-  rotation.closest('label').remove();
-  sceneOptions.splice(index, 1);
-  localWallpaperUrls.delete(value);
-  wallpaperPreloader.forget(url);
-  wallpaperEffectsDraft.delete(value);
-  delete settings.wallpaperEffects[value];
-  settings.sceneRotationKnown = settings.sceneRotationKnown.filter((scene) => scene !== value);
-  settings.sceneRotationExcluded = settings.sceneRotationExcluded.filter((scene) => scene !== value);
+function unregisterWallpapers(values) {
+  const removed = new Set(values);
+  for (const value of removed) {
+    const index = sceneOptions.indexOf(value);
+    const url = localWallpaperUrls.get(value);
+    const [radio] = sceneRadios.splice(index, 1);
+    const [rotation] = sceneRotationInputs.splice(index, 1);
+    radio.closest('.scene-local-card').remove();
+    rotation.closest('label').remove();
+    sceneOptions.splice(index, 1);
+    localWallpaperUrls.delete(value);
+    wallpaperPreloader.forget(url);
+    wallpaperEffectsDraft.delete(value);
+    delete settings.wallpaperEffects[value];
+    // 旧背景淡出期间仍需读取已删除壁纸的内存地址。
+    setTimeout(() => URL.revokeObjectURL(url), 900);
+  }
+  settings.sceneRotationKnown = settings.sceneRotationKnown.filter((scene) => !removed.has(scene));
+  settings.sceneRotationExcluded = settings.sceneRotationExcluded.filter((scene) => !removed.has(scene));
   sceneUploadedGroup.hidden = localWallpaperUrls.size === 0;
   scenePlaylistUploads.hidden = sceneUploadedGroup.hidden;
-  if (settings.scene === value) settings.scene = defaults.scene;
-  if (activeScene === value) activeScene = resolveScene(settings.scene);
-  if (scenePreview?.scene === value) previewScene(currentScenePreference(), activeScene);
+  if (removed.has(settings.scene)) settings.scene = defaults.scene;
+  if (removed.has(activeScene)) activeScene = resolveScene(settings.scene);
+  if (removed.has(scenePreview?.scene)) previewScene(currentScenePreference(), activeScene);
   else updateRotationPool();
   save('settings', settings);
-  // 旧背景淡出期间仍需读取已删除壁纸的内存地址。
-  setTimeout(() => URL.revokeObjectURL(url), 900);
-  const nextRemove = sceneUploadedCards.querySelector('.scene-local-delete');
-  (nextRemove ?? sceneUploadInput).focus({ preventScroll: true });
+}
+
+function updateBulkWallpaperSelection() {
+  const count = sceneUploadedCards.querySelectorAll('.scene-local-selection input:checked').length;
+  sceneBulkCount.textContent = t('sceneBulkSelectedCount', { count });
+  sceneBulkDelete.disabled = count === 0;
+}
+
+function setBulkWallpaperMode(managing) {
+  if (sceneBulkToggle.hidden === managing) return;
+  if (managing) wallpaperBrowseScroll = { left: sceneGallery.scrollLeft, top: sceneListScroll.scrollTop };
+  sceneGallery.toggleAttribute('data-managing-uploads', managing);
+  sceneBulkToggle.hidden = managing;
+  sceneBulkActions.hidden = !managing;
+  if (managing) {
+    sceneGallery.scrollLeft = 0;
+    sceneListScroll.scrollTop = 0;
+  } else {
+    for (const input of sceneUploadedCards.querySelectorAll('.scene-local-selection input:checked')) input.checked = false;
+    sceneGallery.scrollLeft = wallpaperBrowseScroll.left;
+    sceneListScroll.scrollTop = wallpaperBrowseScroll.top;
+  }
+  updateBulkWallpaperSelection();
 }
 
 function currentScenePreference() {
@@ -1707,6 +1752,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
 });
 sceneDialog.addEventListener('close', () => {
   if (sceneDialog.open) return;
+  setBulkWallpaperMode(false);
   scenePreview = null;
   wallpaperEffectsDraft.clear();
   updateScenePeriod();
@@ -1745,6 +1791,7 @@ function setSceneListExpanded(expanded) {
 }
 function selectSceneTab(tab) {
   if (tab.getAttribute('aria-selected') === 'true') return;
+  if (tab !== sceneWallpaperTab) setBulkWallpaperMode(false);
   const current = sceneTabs.find((option) => option.getAttribute('aria-selected') === 'true');
   sceneTabScrollPositions.set(current, sceneListScroll.scrollTop);
   for (const option of sceneTabs) {
@@ -1923,28 +1970,57 @@ sceneWallpaperEffects.addEventListener('input', () => {
   previewWallpaperEffects({ brightness: sceneBrightness.valueAsNumber, blur: sceneBlur.valueAsNumber });
 });
 byId('scene-wallpaper-effects-reset').addEventListener('click', () => previewWallpaperEffects(defaultWallpaperEffects));
+sceneBulkToggle.addEventListener('click', () => {
+  setBulkWallpaperMode(true);
+  sceneBulkSelectAll.focus();
+});
+byId('scene-bulk-cancel').addEventListener('click', () => {
+  setBulkWallpaperMode(false);
+  sceneBulkToggle.focus();
+});
+sceneBulkSelectAll.addEventListener('click', () => {
+  for (const input of sceneUploadedCards.querySelectorAll('.scene-local-selection input')) input.checked = true;
+  updateBulkWallpaperSelection();
+});
+sceneUploadedCards.addEventListener('change', ({ target }) => {
+  if (target.matches('.scene-local-selection input')) updateBulkWallpaperSelection();
+});
+sceneBulkDelete.addEventListener('click', () => {
+  const selected = [...sceneUploadedCards.querySelectorAll('.scene-local-selection input:checked')];
+  confirmWallpaperDeletion(selected.map((input) => input.value));
+});
 sceneUploadedCards.addEventListener('click', (event) => {
   const button = event.target.closest('[data-remove-wallpaper]');
-  if (!button) return;
-  sceneDeleteTarget = button.dataset.removeWallpaper;
-  sceneDeleteName.textContent = byId(`${sceneDeleteTarget}-name`).textContent;
+  if (button) confirmWallpaperDeletion([button.dataset.removeWallpaper]);
+});
+function confirmWallpaperDeletion(values) {
+  if (!values.length || sceneDeleteDialog.open) return;
+  sceneDeleteTargets = values;
+  const single = values.length === 1;
+  sceneDeleteTitle.textContent = single ? t('sceneDeleteWallpaperTitle') : t('sceneBulkDeleteTitle', { count: values.length });
+  sceneDeleteName.textContent = single ? byId(`${values[0]}-name`).textContent : t('sceneBulkDeleteDescription');
   sceneDeleteError.hidden = true;
   sceneDeleteDialog.showModal();
-});
+}
 sceneDeleteCancel.addEventListener('click', () => sceneDeleteDialog.close());
 sceneDeleteDialog.addEventListener('cancel', (event) => {
   if (sceneDeleteSubmit.disabled) event.preventDefault();
 });
 byId('scene-delete-wallpaper-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const value = sceneDeleteTarget;
+  if (sceneDeleteSubmit.disabled) return;
+  const values = sceneDeleteTargets;
+  const bulk = sceneBulkToggle.hidden;
   sceneDeleteSubmit.disabled = true;
   sceneDeleteCancel.disabled = true;
   try {
-    await removeWallpaper(Number(value.slice('upload-'.length)));
+    await removeWallpapers(values.map((value) => Number(value.slice('upload-'.length))));
     sceneDeleteDialog.close();
-    unregisterWallpaper(value);
-    sceneUploadStatus.textContent = t('sceneWallpaperDeleted');
+    unregisterWallpapers(values);
+    if (bulk) setBulkWallpaperMode(false);
+    sceneUploadStatus.textContent = values.length === 1 ? t('sceneWallpaperDeleted') : t('sceneBulkDeleted', { count: values.length });
+    const nextControl = bulk && !sceneUploadedGroup.hidden ? sceneBulkToggle : sceneUploadedCards.querySelector('.scene-local-delete');
+    (nextControl ?? sceneUploadInput).focus({ preventScroll: true });
   } catch {
     sceneDeleteError.textContent = t('sceneDeleteWallpaperError');
     sceneDeleteError.hidden = false;
