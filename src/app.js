@@ -198,6 +198,8 @@ const previousScenes = [];
 let scenePreview = null;
 let sceneGhost;
 let sceneGhostCount = 0;
+let pendingSceneAppearance;
+let appearanceRequestId = 0;
 let sceneRotationTimer;
 let sceneApplyStatusTimer;
 let sceneGalleryScrollTop = 0;
@@ -412,6 +414,7 @@ function clearSceneGhost() {
   if (!sceneGhost) return;
   const ghost = sceneGhost;
   sceneGhost = null;
+  pendingSceneAppearance = undefined;
   hero.removeAttribute('data-scene-fading');
   for (const animation of ghost.getAnimations()) animation.cancel();
   ghost.remove();
@@ -465,12 +468,14 @@ function freezeSceneMotion(original, copy) {
 }
 
 function applyAppearance({ automatic = false } = {}) {
+  const requestId = ++appearanceRequestId;
+  pendingSceneAppearance = undefined;
   const scene = scenePreview?.scene ?? activeScene;
   const url = localWallpaperUrls.get(scene);
   if (url && document.documentElement.dataset.scene !== scene) {
     // 等新壁纸解码完再替换，快速连续切换时只应用当前选中的壁纸。
     void wallpaperPreloader.prepare(url).then(() => true, () => false).then((ready) => {
-      if ((scenePreview?.scene ?? activeScene) === scene && localWallpaperUrls.get(scene) === url) {
+      if (requestId === appearanceRequestId && localWallpaperUrls.get(scene) === url) {
         const visible = document.documentElement.dataset.scene;
         commitAppearance(ready ? scene : (sceneOptions.includes(visible) ? visible : defaults.scene), automatic);
       }
@@ -490,9 +495,14 @@ function commitAppearance(scene, automatic) {
     applyWallpaperEffects(scene);
     return;
   }
-  clearSceneGhost();
   const animateScene = Boolean(previousScene && sceneChanged && !hero.hasAttribute('data-paused') &&
     settings.motion && !settings.performance && motionAllowed.matches);
+  // 连点时先让当前淡出结束，只保留最后一张待切换的壁纸。
+  if (sceneGhost && animateScene && !themeChanged) {
+    pendingSceneAppearance = { scene, automatic };
+    return;
+  }
+  clearSceneGhost();
   // 触屏只过渡壁纸和封面遮罩，避免逐帧更新全页配色。
   const animatePalette = animateScene && !themeChanged && finePointer.matches;
   const ghost = animateScene ? captureScene() : null;
@@ -527,13 +537,17 @@ function commitAppearance(scene, automatic) {
   if (ghost) {
     sceneArt.after(ghost);
     sceneGhost = ghost;
+    const finishFade = () => {
+      if (sceneGhost !== ghost) return;
+      const next = pendingSceneAppearance;
+      clearSceneGhost();
+      if (next) commitAppearance(next.scene, next.automatic);
+    };
     ghost.addEventListener('animationend', (event) => {
-      if (event.target === ghost) clearSceneGhost();
+      if (event.target === ghost) finishFade();
     });
     // 动画被浏览器跳过时也要移除快照，避免它一直盖住新场景。
-    setTimeout(() => {
-      if (sceneGhost === ghost) clearSceneGhost();
-    }, 900);
+    setTimeout(finishFade, 900);
   }
 }
 
