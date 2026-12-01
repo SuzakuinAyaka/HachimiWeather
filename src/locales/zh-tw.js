@@ -216,6 +216,7 @@ export default {
   datePadZero: '日期補零',
   compactRange: '簡化今日高低溫',
   expandedForecast: '預設展開 7 天預報',
+  expandedForecastHint: '僅對桌面生效；螢幕保護請在「編輯螢幕保護」中單獨設定。',
   saverExpandedForecast: '預設展開 7 天',
   motionPerformance: '動畫與效能',
   motion: '背景動畫',
