@@ -4,7 +4,7 @@ import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale,
 import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
 import { bindCityOrderDrag } from './city-order-drag.js';
-import { nextRotationScene, rotationCandidates } from './scene-rotation.js';
+import { nextRotationScene, reconcileRotationPlaylist, rotationCandidates } from './scene-rotation.js';
 import { createWallpaperPreloader, defaultWallpaperEffects, loadWallpapers, normalizeWallpaperEffects, removeWallpaper, saveWallpaper, wallpaperMimeType } from './wallpaper-cache.js';
 
 const hero = byId('top');
@@ -49,16 +49,21 @@ const sceneNext = byId('scene-next');
 const sceneRandom = byId('scene-random');
 const sceneShuffle = byId('scene-shuffle');
 const sceneWallpaperTab = byId('scene-wallpaper-tab');
-const sceneSettingsTab = byId('scene-settings-tab');
-const sceneTabs = [sceneWallpaperTab, sceneSettingsTab];
+const scenePlaylistTab = byId('scene-playlist-tab');
+const sceneTabs = [...byId('scene-tabs').querySelectorAll('[role="tab"]')];
 const sceneRotation = byId('scene-rotation');
 const sceneRotationCustom = byId('scene-rotation-custom');
 const sceneRotationAmount = byId('scene-rotation-amount');
 const sceneRotationUnit = byId('scene-rotation-unit');
 const sceneRotationError = byId('scene-rotation-error');
-const sceneRotationPool = byId('scene-rotation-pool');
+const sceneRotationAutoAdd = byId('scene-rotation-auto-add');
 const sceneRotationCount = byId('scene-rotation-count');
+const sceneRotationOff = byId('scene-rotation-off');
+const sceneRotationUnavailable = byId('scene-rotation-unavailable');
 const sceneRotationChecks = byId('scene-rotation-checks');
+const scenePlaylistUploads = byId('scene-playlist-uploads');
+const scenePlaylistUploadCards = byId('scene-playlist-upload-cards');
+const scenePlaylistBuiltinCards = byId('scene-playlist-built-in-cards');
 const sceneRotationNow = byId('scene-rotation-now');
 const sceneApply = byId('scene-apply');
 const sceneApplyStatus = byId('scene-apply-status');
@@ -131,14 +136,27 @@ function appendWallpaperCard(id, name, url) {
 }
 
 function appendRotationInput(radio) {
-  const label = element('label');
-  const input = element('input');
+  const source = radio.labels[0];
+  const label = element('label', 'scene-playlist-card');
+  label.dataset.preview = source.dataset.preview;
+  const input = element('input', 'visually-hidden');
   input.type = 'checkbox';
   input.value = radio.value;
-  const name = radio.labels[0].lastElementChild.cloneNode(true);
+  input.id = `scene-playlist-choice-${radio.value}`;
+  label.htmlFor = input.id;
+  const name = source.lastElementChild.cloneNode(true);
   name.removeAttribute('id');
-  label.append(input, name);
-  sceneRotationChecks.append(label);
+  const status = element('span', 'scene-playlist-card-status');
+  status.setAttribute('aria-hidden', 'true');
+  const included = element('span', 'scene-playlist-included', t('scenePlaylistIncluded'));
+  included.dataset.i18n = 'scenePlaylistIncluded';
+  const excluded = element('span', 'scene-playlist-excluded', t('scenePlaylistExcluded'));
+  excluded.dataset.i18n = 'scenePlaylistExcluded';
+  status.append(included, excluded);
+  label.append(input, source.querySelector('.scene-swatch').cloneNode(true), name, status);
+  const uploaded = localWallpaperUrls.has(radio.value);
+  if (uploaded) scenePlaylistUploads.hidden = false;
+  (uploaded ? scenePlaylistUploadCards : scenePlaylistBuiltinCards).append(label);
   return input;
 }
 const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -186,9 +204,7 @@ const savedRotation = savedSettings?.sceneRotationSeconds;
 if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= maxSceneRotationSeconds) {
   settings.sceneRotationSeconds = Math.max(minSceneRotationSeconds, savedRotation);
 }
-settings.sceneRotationExcluded = Array.isArray(savedSettings?.sceneRotationExcluded)
-  ? sceneOptions.filter((scene) => savedSettings.sceneRotationExcluded.includes(scene))
-  : [];
+Object.assign(settings, reconcileRotationPlaylist(sceneOptions, savedSettings));
 settings.wallpaperEffects = Object.fromEntries([...localWallpaperUrls.keys()]
   .filter((id) => savedSettings?.wallpaperEffects?.[id])
   .map((id) => [id, normalizeWallpaperEffects(savedSettings.wallpaperEffects[id])]));
@@ -196,7 +212,8 @@ settings.wallpaperEffects = Object.fromEntries([...localWallpaperUrls.keys()]
 settings.sceneShuffle = typeof savedSettings?.sceneShuffle === 'boolean' ? savedSettings.sceneShuffle
   : settings.scene === 'random' && settings.sceneRotationSeconds > 0;
 settings.sceneListExpanded = savedSettings?.sceneListExpanded !== false;
-settings.sceneTab = savedSettings?.sceneTab === 'settings' ? 'settings' : 'wallpaper';
+const savedSceneTab = sceneTabs.find((tab) => tab.dataset.sceneTab === savedSettings?.sceneTab);
+settings.sceneTab = (savedSceneTab ?? sceneWallpaperTab).dataset.sceneTab;
 let activeScene = resolveScene(settings.scene);
 const previousScenes = [];
 let scenePreview = null;
@@ -207,7 +224,7 @@ let appearanceRequestId = 0;
 let sceneRotationTimer;
 let sceneRotationNeedsRestart = false;
 let sceneApplyStatusTimer;
-let sceneGalleryScrollTop = 0;
+const sceneTabScrollPositions = new Map();
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
   if (typeof savedSettings?.[key] === 'string') settings[key] = savedSettings[key];
@@ -728,8 +745,10 @@ async function uploadWallpaper(file) {
     url = null;
     sceneRadios.push(radio);
     sceneOptions.push(radio.value);
+    Object.assign(settings, reconcileRotationPlaylist([radio.value], settings));
+    save('settings', settings);
     const rotationInput = appendRotationInput(radio);
-    rotationInput.checked = true;
+    rotationInput.checked = !settings.sceneRotationExcluded.includes(radio.value);
     sceneRotationInputs.push(rotationInput);
     if (sceneDialog.open && scenePreview) {
       selectScene(radio.value);
@@ -757,8 +776,10 @@ function unregisterWallpaper(value) {
   wallpaperPreloader.forget(url);
   wallpaperEffectsDraft.delete(value);
   delete settings.wallpaperEffects[value];
+  settings.sceneRotationKnown = settings.sceneRotationKnown.filter((scene) => scene !== value);
   settings.sceneRotationExcluded = settings.sceneRotationExcluded.filter((scene) => scene !== value);
   sceneUploadedGroup.hidden = localWallpaperUrls.size === 0;
+  scenePlaylistUploads.hidden = sceneUploadedGroup.hidden;
   if (settings.scene === value) settings.scene = defaults.scene;
   if (activeScene === value) activeScene = resolveScene(settings.scene);
   if (scenePreview?.scene === value) previewScene(currentScenePreference(), activeScene);
@@ -821,7 +842,7 @@ function openRotationFields() {
   }
   updateRotationFields();
   sceneShuffle.checked = settings.sceneShuffle;
-  sceneRotationPool.open = false;
+  sceneRotationAutoAdd.checked = settings.sceneRotationAutoAdd;
   for (const input of sceneRotationInputs) input.checked = !settings.sceneRotationExcluded.includes(input.value);
   updateRotationPool();
 }
@@ -835,9 +856,11 @@ function updateRotationPool() {
   const selected = sceneOptions.length - excluded.length;
   const previous = sceneShuffle.checked ? previousScenes : [];
   const canRotate = rotationCandidates(sceneOptions, excluded, scenePreview?.scene, previous).length > 0;
-  sceneRotationCount.textContent = !selected || (sceneShuffle.checked && !canRotate)
-    ? t('sceneRotationPoolEmpty')
-    : t('sceneRotationPoolCount', { selected, total: sceneOptions.length });
+  const count = t('sceneRotationPoolCount', { selected, total: sceneOptions.length });
+  if (sceneRotationCount.textContent !== count) sceneRotationCount.textContent = count;
+  const rotationOff = sceneRotation.value === '0';
+  sceneRotationOff.hidden = !rotationOff;
+  sceneRotationUnavailable.hidden = rotationOff || canRotate;
   updateSceneApply();
 }
 
@@ -850,6 +873,7 @@ function readSceneRotation() {
 function hasSceneSettingsChanges() {
   return scenePreview && (readSceneRotation() !== settings.sceneRotationSeconds
     || sceneShuffle.checked !== settings.sceneShuffle
+    || sceneRotationAutoAdd.checked !== settings.sceneRotationAutoAdd
     || wallpaperEffectsDraft.size > 0
     || sceneRotationInputs.some((input) => !input.checked !== settings.sceneRotationExcluded.includes(input.value)));
 }
@@ -1631,7 +1655,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
   button.addEventListener('click', () => {
     previewScene(currentScenePreference(), activeScene);
     openRotationFields();
-    selectSceneTab(settings.sceneTab === 'settings' ? sceneSettingsTab : sceneWallpaperTab);
+    selectSceneTab(sceneTabs.find((tab) => tab.dataset.sceneTab === settings.sceneTab));
     setSceneListExpanded(settings.sceneListExpanded);
     sceneDialog.showModal();
     if (!sceneList.inert) scheduleSceneRotation();
@@ -1665,16 +1689,16 @@ function setSceneListExpanded(expanded) {
 }
 function selectSceneTab(tab) {
   if (tab.getAttribute('aria-selected') === 'true') return;
-  const settingsTab = tab === sceneSettingsTab;
-  if (settingsTab) sceneGalleryScrollTop = sceneListScroll.scrollTop;
+  const current = sceneTabs.find((option) => option.getAttribute('aria-selected') === 'true');
+  sceneTabScrollPositions.set(current, sceneListScroll.scrollTop);
   for (const option of sceneTabs) {
     const selected = option === tab;
     option.setAttribute('aria-selected', String(selected));
     option.tabIndex = selected ? 0 : -1;
     byId(option.getAttribute('aria-controls')).hidden = !selected;
   }
-  sceneListScroll.scrollTop = settingsTab ? 0 : sceneGalleryScrollTop;
-  const tabKey = settingsTab ? 'settings' : 'wallpaper';
+  sceneListScroll.scrollTop = sceneTabScrollPositions.get(tab) ?? 0;
+  const tabKey = tab.dataset.sceneTab;
   if (settings.sceneTab !== tabKey) {
     settings.sceneTab = tabKey;
     save('settings', settings);
@@ -1683,7 +1707,7 @@ function selectSceneTab(tab) {
     const panel = byId(tab.getAttribute('aria-controls'));
     for (const animation of panel.getAnimations()) animation.cancel();
     panel.animate([
-      { opacity: 0, translate: settingsTab ? '6px 0' : '-6px 0' },
+      { opacity: 0, translate: sceneTabs.indexOf(tab) > sceneTabs.indexOf(current) ? '6px 0' : '-6px 0' },
       { opacity: 1, translate: '0 0' },
     ], { duration: 180, easing: 'ease-out' });
   }
@@ -1696,10 +1720,10 @@ for (const tab of sceneTabs) {
   tab.addEventListener('keydown', (event) => {
     let target;
     switch (event.key) {
-      case 'ArrowLeft':
-      case 'ArrowRight': target = tab === sceneWallpaperTab ? sceneSettingsTab : sceneWallpaperTab; break;
-      case 'Home': target = sceneWallpaperTab; break;
-      case 'End': target = sceneSettingsTab; break;
+      case 'ArrowLeft': target = sceneTabs.at(sceneTabs.indexOf(tab) - 1); break;
+      case 'ArrowRight': target = sceneTabs[(sceneTabs.indexOf(tab) + 1) % sceneTabs.length]; break;
+      case 'Home': target = sceneTabs[0]; break;
+      case 'End': target = sceneTabs.at(-1); break;
       case ' ': target = tab; break;
       default: return;
     }
@@ -1714,7 +1738,10 @@ sceneListToggle.addEventListener('click', () => {
   save('settings', settings);
   showSelectedScene();
 });
-sceneRotation.addEventListener('change', updateRotationFields);
+sceneRotation.addEventListener('change', () => {
+  updateRotationFields();
+  updateRotationPool();
+});
 sceneRotationUnit.addEventListener('change', updateRotationFields);
 sceneRotationAmount.addEventListener('input', updateRotationValidity);
 sceneRotationAmount.addEventListener('change', updateRotationValidity);
@@ -1722,7 +1749,7 @@ sceneRotationAmount.addEventListener('invalid', (event) => {
   // 用行内提示替代浏览器的原生气泡，与页面其它消息保持一致。
   event.preventDefault();
   setSceneListExpanded(true);
-  selectSceneTab(sceneSettingsTab);
+  selectSceneTab(scenePlaylistTab);
   if (!sceneRotationError.textContent) {
     sceneRotationError.textContent = t('sceneRotationMinimum');
     sceneRotationError.hidden = false;
@@ -1736,6 +1763,7 @@ sceneRotationError.addEventListener('animationend', (event) => {
 });
 sceneRotationChecks.addEventListener('change', updateRotationPool);
 sceneShuffle.addEventListener('change', updateRotationPool);
+sceneRotationAutoAdd.addEventListener('change', updateSceneApply);
 for (const [id, checked] of [['scene-rotation-select-all', true], ['scene-rotation-clear-all', false]]) {
   byId(id).addEventListener('click', () => {
     for (const input of sceneRotationInputs) input.checked = checked;
@@ -1749,7 +1777,11 @@ byId('scene-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (!hasSceneSettingsChanges()) return;
   settings.sceneRotationSeconds = readSceneRotation();
-  settings.sceneRotationExcluded = readRotationExcluded();
+  settings.sceneRotationExcluded = [
+    ...settings.sceneRotationExcluded.filter((scene) => !sceneOptions.includes(scene)),
+    ...readRotationExcluded(),
+  ];
+  settings.sceneRotationAutoAdd = sceneRotationAutoAdd.checked;
   settings.sceneShuffle = sceneShuffle.checked;
   for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
   save('settings', settings);

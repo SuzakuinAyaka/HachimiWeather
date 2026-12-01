@@ -1240,8 +1240,9 @@
     <div class="scene-list" id="scene-list">
     <div class="scene-list-content">
     <div class="scene-tabs" id="scene-tabs" role="tablist" aria-labelledby="scene-label">
-      <a id="scene-wallpaper-tab" role="tab" href="#scene-wallpaper-panel" aria-controls="scene-wallpaper-panel" aria-selected="true" data-i18n="sceneWallpapers">壁纸</a>
-      <a id="scene-settings-tab" role="tab" href="#scene-settings-panel" aria-controls="scene-settings-panel" aria-selected="false" tabindex="-1" data-i18n="sceneSettings">设置</a>
+      <a id="scene-wallpaper-tab" data-scene-tab="wallpaper" role="tab" href="#scene-wallpaper-panel" aria-controls="scene-wallpaper-panel" aria-selected="true" data-i18n="sceneWallpapers">壁纸</a>
+      <a id="scene-playlist-tab" data-scene-tab="playlist" role="tab" href="#scene-playlist-panel" aria-controls="scene-playlist-panel" aria-selected="false" tabindex="-1" data-i18n="scenePlaylist">播放列表</a>
+      <a id="scene-settings-tab" data-scene-tab="settings" role="tab" href="#scene-settings-panel" aria-controls="scene-settings-panel" aria-selected="false" tabindex="-1" data-i18n="sceneSettings">设置</a>
     </div>
     <p class="scene-upload-status" id="scene-upload-status" role="status"></p>
     <div class="dialog-scroll">
@@ -1262,12 +1263,17 @@
           <button class="scene-effects-reset" id="scene-wallpaper-effects-reset" type="button" data-i18n="sceneWallpaperEffectsReset">恢复默认</button>
         </fieldset>
         <fieldset class="scene-playback">
-          <legend class="visually-hidden" data-i18n="scenePlayback">背景播放设置</legend>
+          <legend class="visually-hidden" data-i18n="sceneSettings">设置</legend>
           <label class="scene-random setting">
             <input id="scene-random" name="randomBackground" type="checkbox" role="switch" aria-labelledby="scene-random-label" aria-describedby="scene-random-hint">
             <span id="scene-random-label" data-i18n="sceneRandom">随机背景</span>
             <span id="scene-random-hint" data-i18n="sceneRandomHint">每次打开页面时随机选择</span>
           </label>
+        </fieldset>
+        </div>
+        <div class="scene-playlist" id="scene-playlist-panel" role="tabpanel" aria-labelledby="scene-playlist-tab" hidden>
+        <fieldset class="scene-playback">
+          <legend class="visually-hidden" data-i18n="scenePlayback">壁纸轮播设置</legend>
           <div class="scene-rotation">
             <label for="scene-rotation" data-i18n="sceneRotation">自动切换</label>
             <div class="select-control">
@@ -1303,24 +1309,33 @@
             <span id="scene-shuffle-label" data-i18n="sceneShuffle">随机播放</span>
             <span id="scene-shuffle-hint" data-i18n="sceneShuffleHint">最近 3 张不重复</span>
           </label>
-          <details class="scene-rotation-pool" id="scene-rotation-pool">
-            <summary>
-              <span data-i18n="sceneRotationPool">参与轮播的壁纸</span>
-              <span class="scene-rotation-count" id="scene-rotation-count" role="status"></span>
-              <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-            </summary>
-            <div class="scene-rotation-pool-body">
-              <div class="scene-rotation-bulk">
-                <button id="scene-rotation-select-all" type="button" data-i18n="sceneRotationSelectAll">全选</button>
-                <button id="scene-rotation-clear-all" type="button" data-i18n="sceneRotationClearAll">全不选</button>
-              </div>
-              <fieldset class="scene-rotation-options">
-                <legend class="visually-hidden" data-i18n="sceneRotationPool">参与轮播的壁纸</legend>
-                <div class="scene-rotation-checks" id="scene-rotation-checks"></div>
-              </fieldset>
-            </div>
-          </details>
+          <label class="scene-random scene-auto-add setting" for="scene-rotation-auto-add">
+            <input id="scene-rotation-auto-add" name="sceneRotationAutoAdd" type="checkbox" switch role="switch" aria-labelledby="scene-auto-add-label" aria-describedby="scene-auto-add-hint">
+            <span id="scene-auto-add-label" data-i18n="sceneRotationAutoAdd">自动加入新壁纸</span>
+            <span id="scene-auto-add-hint" data-i18n="sceneRotationAutoAddHint">包括新上传和版本更新新增的壁纸</span>
+          </label>
         </fieldset>
+        <div class="scene-playlist-toolbar">
+          <div class="scene-playlist-summary">
+            <p id="scene-rotation-count" role="status"></p>
+            <p id="scene-rotation-off" data-i18n="sceneRotationOff" hidden>轮播已关闭</p>
+            <p id="scene-rotation-unavailable" data-i18n="sceneRotationUnavailable" hidden>当前没有可切换的壁纸</p>
+          </div>
+          <div class="scene-rotation-bulk">
+            <button id="scene-rotation-select-all" type="button" data-i18n="sceneRotationSelectAll">全部加入</button>
+            <button id="scene-rotation-clear-all" type="button" data-i18n="sceneRotationClearAll">清空列表</button>
+          </div>
+        </div>
+        <div id="scene-rotation-checks" class="scene-playlist-groups">
+          <div class="scene-row" role="group" aria-labelledby="scene-playlist-uploads-title" id="scene-playlist-uploads" hidden>
+            <h3 id="scene-playlist-uploads-title" data-i18n="sceneUploaded">我的壁纸</h3>
+            <div class="scene-playlist-cards" id="scene-playlist-upload-cards"></div>
+          </div>
+          <div class="scene-row" role="group" aria-labelledby="scene-playlist-built-in-title">
+            <h3 id="scene-playlist-built-in-title" data-i18n="sceneBuiltinWallpapers">内置壁纸</h3>
+            <div class="scene-playlist-cards" id="scene-playlist-built-in-cards"></div>
+          </div>
+        </div>
         </div>
         <div class="scene-gallery" id="scene-wallpaper-panel" role="tabpanel" aria-labelledby="scene-wallpaper-tab">
         <div class="scene-row" role="group" aria-labelledby="scene-nature-title">

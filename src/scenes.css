@@ -373,7 +373,7 @@
 .scene-list .dialog-scroll { padding: 0; }
 .scene-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   flex: none;
   border-bottom: 1px solid var(--line);
 }
@@ -474,7 +474,7 @@
 .scene-upload-status { flex: none; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .scene-upload-status:not(:empty) { padding: 6px clamp(14px, 4vw, 24px); }
 .scene-dialog:not(:has(.scene-list:not([inert]) #scene-wallpaper-tab[aria-selected='true'])) .scene-upload-label,
-.scene-dialog:has(#scene-settings-tab[aria-selected='true']) .scene-upload-status { display: none; }
+.scene-dialog:not(:has(#scene-wallpaper-tab[aria-selected='true'])) .scene-upload-status { display: none; }
 @media (max-width: 470px) {
   .scene-upload-label > span {
     position: absolute;
@@ -545,7 +545,6 @@
   align-items: center;
   gap: 8px 12px;
   padding: 10px 12px;
-  border-top: 1px solid var(--line);
 }
 .scene-rotation input {
   width: 100%;
@@ -572,24 +571,16 @@
   border-radius: 5px;
   color: var(--temper);
 }
-.scene-rotation-pool { border-top: 1px solid var(--line); }
-.scene-rotation-pool summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+.scene-playlist { display: grid; gap: 12px; min-width: 0; }
+.scene-playlist-toolbar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  padding: 8px 12px;
-  list-style: none;
-  cursor: pointer;
 }
-.scene-rotation-pool summary::-webkit-details-marker { display: none; }
-.scene-rotation-pool summary:focus-visible { outline-offset: -3px; }
-.scene-rotation-pool summary .icon { inline-size: 14px; block-size: 14px; transform: rotate(90deg); }
-.scene-rotation-pool[open] summary .icon { transform: rotate(-90deg); }
-.scene-rotation-count { color: var(--muted); font-size: 12px; }
-.scene-rotation-pool-body { padding: 0 12px 12px; }
-.scene-rotation-bulk { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 8px; }
+.scene-playlist-summary { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.scene-rotation-bulk { display: flex; flex-wrap: wrap; gap: 8px; }
 .scene-rotation-bulk button {
   min-height: 44px;
   padding-inline: 12px;
@@ -599,28 +590,30 @@
   color: var(--ink);
   font-size: 13px;
 }
-.scene-rotation-options { min-width: 0; margin: 0; padding: 0; border: 0; }
-.scene-rotation-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.scene-rotation-checks label {
-  display: flex;
-  align-items: center;
+.scene-rotation-bulk button:hover { background: var(--hover); }
+.scene-playlist-groups { display: grid; gap: 12px; }
+.scene-playlist-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  padding: 4px 3px;
 }
-:is(.scene-rotation-bulk button, .scene-rotation-checks label):hover { background: var(--hover); }
-.scene-rotation-checks input {
-  flex: none;
-  inline-size: 1em;
-  block-size: 1em;
-  margin: 0;
-  accent-color: var(--accent);
+.scene-playlist-card { position: relative; overflow-wrap: anywhere; }
+.scene-playlist-card-status {
+  grid-area: 1 / 1 / 2 / -1;
+  z-index: 1;
+  place-self: start end;
+  margin: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
+  pointer-events: none;
 }
+.scene-playlist-card:has(:checked) .scene-playlist-card-status { background: var(--accent-soft); }
+.scene-playlist-card:has(:checked) .scene-playlist-excluded,
+.scene-playlist-card:not(:has(:checked)) .scene-playlist-included { display: none; }
 /* 点「应用」但间隔过短时，提示底色闪一下，给出明确的反馈。 */
 @keyframes scene-rotation-error-flash {
   0%, 100% { background-color: transparent; }
@@ -636,7 +629,7 @@
   gap: 8px;
   padding: 4px 3px 7px;
 }
-:is(.scene-strip, .scene-playback, .scene-local-card) > label {
+:is(.scene-strip, .scene-playback, .scene-local-card, .scene-playlist-cards) > label {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
@@ -653,9 +646,9 @@
   line-height: 1.24;
   cursor: pointer;
 }
-:is(.scene-strip, .scene-local-card) > label:hover { background: var(--hover); }
-:is(.scene-strip, .scene-local-card) > label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
-:is(.scene-strip, .scene-local-card) > label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.scene-strip, .scene-local-card, .scene-playlist-cards) > label:hover { background: var(--hover); }
+:is(.scene-strip, .scene-local-card, .scene-playlist-cards) > label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+:is(.scene-strip, .scene-local-card, .scene-playlist-cards) > label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 :is(.scene-strip, .scene-local-card) > label > input { grid-area: 2 / 2; margin: 0; accent-color: var(--accent); cursor: pointer; }
 :is(.scene-strip, .scene-local-card) > label > input:focus-visible { outline: none; }
 :is(.scene-strip, .scene-local-card) > label > :last-child { grid-area: 2 / 1; padding-inline-start: 2px; overflow-wrap: anywhere; }
@@ -665,10 +658,11 @@
   min-height: 64px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 8px 8px 0 0;
+  border-radius: 8px;
   font-size: inherit;
 }
 .scene-playback > .scene-shuffle { border-top: 1px solid var(--line); border-radius: 0; }
+.scene-playback > .scene-auto-add { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
 .scene-playback > .scene-random > input {
   grid-area: 1 / 2 / 3 / 3;
   justify-self: end;
@@ -681,6 +675,7 @@
 }
 @media (width < 880px) {
   .scene-dialog:has(.scene-gallery:not([hidden])) { max-height: calc(100dvh - 16px); }
+  .scene-dialog:has(.scene-playlist:not([hidden])) { max-height: min(82dvh, calc(100dvh - 16px)); }
   .scene-dialog:has(.scene-gallery:not([hidden])) .dialog-scroll { overflow: hidden; }
   .scene-dialog:has(.scene-gallery:not([hidden])) .scene-choices { padding: 8px 0 4px; }
   .scene-gallery {
@@ -777,7 +772,7 @@
   .scene .shenzhen-tower { transform: translateX(-84px); }
 }
 @media (forced-colors: active) {
-  :is(.scene-strip, .scene-local-card) > label:has(:checked) { border-color: Highlight; }
-  :is(.scene-strip, .scene-local-card) > label:has(:focus-visible) { outline-color: Highlight; }
+  :is(.scene-strip, .scene-local-card, .scene-playlist-cards) > label:has(:checked) { border-color: Highlight; }
+  :is(.scene-strip, .scene-local-card, .scene-playlist-cards) > label:has(:focus-visible) { outline-color: Highlight; }
   .scene-swatch { forced-color-adjust: none; }
 }

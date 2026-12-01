@@ -1,3 +1,19 @@
+export function reconcileRotationPlaylist(scenes, saved) {
+  const autoAdd = saved?.sceneRotationAutoAdd !== false;
+  // 旧版只存排除项。首次迁移时，当前目录中的壁纸都已见过。
+  const known = new Set(Array.isArray(saved?.sceneRotationKnown) ? saved.sceneRotationKnown : scenes);
+  const excluded = new Set(Array.isArray(saved?.sceneRotationExcluded) ? saved.sceneRotationExcluded : []);
+  for (const scene of scenes) {
+    if (!autoAdd && !known.has(scene)) excluded.add(scene);
+    known.add(scene);
+  }
+  return {
+    sceneRotationAutoAdd: autoAdd,
+    sceneRotationKnown: [...known],
+    sceneRotationExcluded: [...excluded],
+  };
+}
+
 export function rotationCandidates(scenes, excluded, current, previous = []) {
   return scenes.filter((scene) => scene !== current && !previous.includes(scene) && !excluded.includes(scene));
 }
