@@ -155,7 +155,7 @@ export default {
   sceneApply: 'Save settings',
   sceneApplied: 'Settings saved',
   sceneDiscardTitle: 'Discard unsaved settings?',
-  sceneDiscardDescription: 'Closing will discard unapplied background settings.',
+  sceneDiscardDescription: 'To save your changes, keep editing and select Save settings.',
   sceneDiscard: 'Discard changes',
   sceneKeepPreview: 'Keep editing',
   sceneLake: 'Mountain Lake',

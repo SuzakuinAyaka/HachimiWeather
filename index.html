@@ -1420,14 +1420,14 @@
     </form>
   </dialog>
   <dialog class="dialog scene-discard-dialog" id="scene-discard-dialog" aria-labelledby="scene-discard-title" aria-describedby="scene-discard-description">
-    <div class="dialog-scroll">
+    <form class="dialog-scroll" method="dialog">
       <h2 id="scene-discard-title" data-i18n="sceneDiscardTitle">放弃未保存的设置？</h2>
-      <p id="scene-discard-description" data-i18n="sceneDiscardDescription">关闭后会放弃未应用的背景设置。</p>
+      <p id="scene-discard-description" data-i18n="sceneDiscardDescription">若要保存改动，请继续编辑并点击「保存设置」。</p>
       <div class="scene-discard-actions">
-        <button class="scene-discard" id="scene-discard" type="button" data-i18n="sceneDiscard">放弃更改</button>
-        <button class="scene-apply" id="scene-keep-preview" type="button" data-i18n="sceneKeepPreview" autofocus>继续编辑</button>
+        <button class="scene-discard" id="scene-discard" type="submit" value="discard" data-i18n="sceneDiscard">放弃更改</button>
+        <button class="scene-apply" id="scene-keep-preview" type="submit" value="keep" data-i18n="sceneKeepPreview" autofocus>继续编辑</button>
       </div>
-    </div>
+    </form>
   </dialog>
   <p class="scene-apply-status" id="scene-apply-status" role="status"></p>
   <dialog class="dialog scene-discard-dialog" id="scene-delete-wallpaper-dialog" aria-labelledby="scene-delete-wallpaper-title" aria-describedby="scene-delete-wallpaper-name">

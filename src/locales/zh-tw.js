@@ -155,7 +155,7 @@ export default {
   sceneApply: '儲存設定',
   sceneApplied: '設定已儲存',
   sceneDiscardTitle: '放棄尚未儲存的設定？',
-  sceneDiscardDescription: '關閉後會放棄未套用的背景設定。',
+  sceneDiscardDescription: '若要儲存變更，請繼續編輯並按一下「儲存設定」。',
   sceneDiscard: '放棄變更',
   sceneKeepPreview: '繼續編輯',
   sceneLake: '山湖',
