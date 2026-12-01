@@ -68,6 +68,7 @@ const scenePlaylistUploadCards = byId('scene-playlist-upload-cards');
 const scenePlaylistBuiltinCards = byId('scene-playlist-built-in-cards');
 const sceneRotationNow = byId('scene-rotation-now');
 const sceneApply = byId('scene-apply');
+const sceneApplyControls = byId('scene-apply-controls');
 const sceneApplyStatus = byId('scene-apply-status');
 const sceneUploadInput = byId('scene-upload-input');
 const sceneUploadStatus = byId('scene-upload-status');
@@ -202,8 +203,10 @@ function save(key, value) {
   try {
     if (value === null) localStorage.removeItem(`hachimi.${key}`);
     else localStorage.setItem(`hachimi.${key}`, JSON.stringify(value));
+    return true;
   } catch {
-    // 浏览器禁用存储时，设置在本次打开期间仍然有效。
+    // 浏览器禁用存储时，即时设置在本次打开期间仍然有效。
+    return false;
   }
 }
 
@@ -248,7 +251,7 @@ let pendingSceneAppearance;
 let appearanceRequestId = 0;
 let sceneRotationTimer;
 let sceneRotationNeedsRestart = false;
-let sceneApplyStatusTimer;
+let sceneSaveFeedback = '';
 let sceneActionAfterDiscard = null;
 const sceneTabScrollPositions = new Map();
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
@@ -906,6 +909,7 @@ function updateRotationFields() {
 }
 
 function resetSceneSettingsDraft() {
+  if (sceneSaveFeedback === 'sceneSaveError') sceneSaveFeedback = '';
   sceneFollowLocalTime.checked = settings.sceneFollowLocalTime;
   wallpaperEffectsDraft.clear();
   const seconds = settings.sceneRotationSeconds;
@@ -960,7 +964,16 @@ function hasSceneSettingsChanges() {
 }
 
 function updateSceneApply() {
-  sceneApply.hidden = sceneWallpaperTab.getAttribute('aria-selected') === 'true' || !hasSceneSettingsChanges();
+  const dirty = Boolean(hasSceneSettingsChanges());
+  const saved = !dirty && sceneSaveFeedback === 'sceneApplied';
+  const failed = dirty && sceneSaveFeedback === 'sceneSaveError';
+  sceneApplyControls.hidden = sceneWallpaperTab.getAttribute('aria-selected') === 'true';
+  sceneApply.setAttribute('aria-disabled', String(!dirty));
+  const label = t(saved ? 'sceneApplied' : 'sceneApply');
+  if (sceneApply.textContent !== label) sceneApply.textContent = label;
+  const message = saved || failed ? t(sceneSaveFeedback) : '';
+  sceneApplyStatus.classList.toggle('visually-hidden', !failed);
+  if (sceneApplyStatus.textContent !== message) sceneApplyStatus.textContent = message;
 }
 
 function requestSceneClose(afterClose) {
@@ -1763,6 +1776,7 @@ byId('scene-open-display').addEventListener('click', () => {
 });
 sceneDialog.addEventListener('close', () => {
   if (sceneDialog.open) return;
+  sceneSaveFeedback = '';
   setBulkWallpaperMode(false);
   scenePreview = null;
   wallpaperEffectsDraft.clear();
@@ -1903,32 +1917,28 @@ scenePrevious.addEventListener('click', () => stepScene(-1));
 sceneNext.addEventListener('click', () => stepScene(1));
 byId('scene-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  if (!hasSceneSettingsChanges()) return;
-  settings.sceneRotationSeconds = readSceneRotation();
-  settings.sceneRotationExcluded = [
-    ...settings.sceneRotationExcluded.filter((scene) => !sceneOptions.includes(scene)),
-    ...readRotationExcluded(),
-  ];
-  settings.sceneRotationAutoAdd = sceneRotationAutoAdd.checked;
-  settings.sceneShuffle = sceneShuffle.checked;
-  settings.sceneFollowLocalTime = sceneFollowLocalTime.checked;
-  for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
-  save('settings', settings);
-  sceneDialog.close();
-  if (sceneList.inert) scheduleSceneRotation();
-  clearTimeout(sceneApplyStatusTimer);
-  for (const animation of sceneApplyStatus.getAnimations()) animation.cancel();
-  sceneApplyStatus.textContent = t('sceneApplied');
-  const duration = 2400;
-  if (settings.motion && !settings.performance && motionAllowed.matches) {
-    sceneApplyStatus.animate([
-      { opacity: 0, translate: '0 -4px', easing: 'ease-out' },
-      { opacity: 1, translate: '0 0', offset: .08 },
-      { opacity: 1, translate: '0 0', offset: .9, easing: 'ease-in' },
-      { opacity: 0, translate: '0 -4px' },
-    ], { duration, fill: 'both' });
+  if (sceneApplyControls.hidden || !hasSceneSettingsChanges()) return;
+  const next = {
+    ...settings,
+    sceneRotationSeconds: readSceneRotation(),
+    sceneRotationExcluded: [
+      ...settings.sceneRotationExcluded.filter((scene) => !sceneOptions.includes(scene)),
+      ...readRotationExcluded(),
+    ],
+    sceneRotationAutoAdd: sceneRotationAutoAdd.checked,
+    sceneShuffle: sceneShuffle.checked,
+    sceneFollowLocalTime: sceneFollowLocalTime.checked,
+    wallpaperEffects: { ...settings.wallpaperEffects, ...Object.fromEntries(wallpaperEffectsDraft) },
+  };
+  if (save('settings', next)) {
+    Object.assign(settings, next);
+    wallpaperEffectsDraft.clear();
+    sceneSaveFeedback = 'sceneApplied';
+    if (sceneList.inert) scheduleSceneRotation();
+  } else {
+    sceneSaveFeedback = 'sceneSaveError';
   }
-  sceneApplyStatusTimer = setTimeout(() => { sceneApplyStatus.textContent = ''; }, duration);
+  updateSceneApply();
 });
 languagePicker.addEventListener('change', () => {
   setLocale(languagePicker.value);

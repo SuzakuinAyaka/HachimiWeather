@@ -1426,7 +1426,10 @@
         <button class="scene-icon-button" type="button" id="scene-next" aria-label="下一个背景" data-i18n-label="sceneNext"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <button class="scene-rotation-now scene-edge-button" id="scene-rotation-now" type="button" data-i18n="sceneRotationNext" hidden>下一张</button>
       </div>
-      <button class="scene-apply" id="scene-apply" type="submit" data-i18n="sceneApply" hidden>保存设置</button>
+      <div class="scene-apply-controls" id="scene-apply-controls" hidden>
+        <p class="scene-apply-status visually-hidden" id="scene-apply-status" role="status"></p>
+        <button class="scene-apply" id="scene-apply" type="submit" aria-disabled="true">保存设置</button>
+      </div>
     </div>
     </form>
   </dialog>
@@ -1440,7 +1443,6 @@
       </div>
     </form>
   </dialog>
-  <p class="scene-apply-status" id="scene-apply-status" role="status"></p>
   <dialog class="dialog scene-discard-dialog" id="scene-delete-wallpaper-dialog" aria-labelledby="scene-delete-wallpaper-title" aria-describedby="scene-delete-wallpaper-name">
     <form class="dialog-scroll" id="scene-delete-wallpaper-form" method="dialog">
       <h2 id="scene-delete-wallpaper-title">删除这张壁纸？</h2>
