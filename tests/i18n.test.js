@@ -28,3 +28,18 @@ test('翻译使用所选字典，保留占位替换和英文的星期回退', as
     setLocale('zh-CN');
   }
 });
+
+test('屏保日期在星期前补空格，已有分隔符的格式不重复添加', async () => {
+  const { setLocale, formatDate } = await import('../src/i18n.js');
+  setLocale('zh-CN');
+  try {
+    assert.equal(formatDate('2026-12-01', 'full'), '12月1日 星期二');
+    // 单独星期样式在 Node 与浏览器的 ICU 数据中宽窄形式不同，只验证没有误加空格。
+    assert.doesNotMatch(formatDate('2026-12-01', 'weekday'), /^\s/);
+    assert.equal(formatDate('2026-12-01', 'short'), '12/1');
+    setLocale('en');
+    assert.equal(formatDate('2026-12-01', 'full'), 'Tuesday, December 1');
+  } finally {
+    setLocale('zh-CN');
+  }
+});

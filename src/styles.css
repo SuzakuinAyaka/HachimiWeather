@@ -457,7 +457,7 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 }
 .saver-clock { position: absolute; top: max(clamp(28px, 8vh, 90px), var(--safe-top)); left: var(--gutter-left); color: var(--hero-ink); pointer-events: none; }
 .saver-clock time { display: block; font-size: clamp(32px, 5.5vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.saver-clock p { font-size: 15px; font-weight: 500; }
+.saver-clock p { font-size: clamp(19px, 1.6vw, 22px); font-weight: 500; }
 .saver-clock time:not([hidden]) + p { margin-top: 8px; }
 .saver-editor {
   position: absolute;
@@ -993,7 +993,6 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   .temperature-line { font-size: clamp(58px, 8vw, 84px); }
   .saver-clock { position: static; margin: max(10px, var(--safe-top)) var(--gutter-right) 0 var(--gutter-left); }
   .saver-clock time { font-size: 36px; }
-  .saver-clock p { font-size: 13px; }
   .saver-tools { position: absolute; right: var(--gutter-right); top: max(10px, var(--safe-top)); margin: 0; }
   body[data-saver] .hero-bottom { padding-top: 12px; }
   body[data-saver] .saver-clock[hidden] + .saver-editor[hidden] + .hero-bottom { padding-top: 64px; }

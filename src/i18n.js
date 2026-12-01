@@ -61,7 +61,14 @@ export function formatDate(date, style) {
     // API 日期已是城市当地日期，按 UTC 格式化可避免浏览器时区改变日期。
     dateFormatters.set(key, new Intl.DateTimeFormat(currentLocale, { ...options[style], timeZone: 'UTC' }));
   }
-  return dateFormatters.get(key).format(new Date(`${date}T12:00:00Z`));
+  const parts = dateFormatters.get(key).formatToParts(new Date(`${date}T12:00:00Z`));
+  // 中文等语言日期与星期连写（如“12月1日星期二”），在星期前补空格便于阅读。
+  const weekdayIndex = parts.findIndex((part) => part.type === 'weekday');
+  const previous = weekdayIndex > 0 ? parts[weekdayIndex - 1] : null;
+  if (previous && !(previous.type === 'literal' && /\s$/.test(previous.value))) {
+    parts[weekdayIndex].value = ` ${parts[weekdayIndex].value}`;
+  }
+  return parts.map((part) => part.value).join('');
 }
 
 export function translatePage(document) {
