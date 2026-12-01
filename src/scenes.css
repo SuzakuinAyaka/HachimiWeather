@@ -483,7 +483,12 @@
 .scene-dialog:not(:has(#scene-wallpaper-tab[aria-selected='true'])) .scene-upload-status { display: none; }
 :is(.scene-uploaded-heading, .scene-bulk-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .scene-row .scene-uploaded-heading h3 { margin: 0; }
-.scene-uploaded-heading > button { margin-inline-start: auto; }
+.scene-uploaded-heading > button {
+  --glass-edge-width: 2px;
+  --glass-edge-bright: var(--accent);
+  --glass-edge-soft: color-mix(in srgb, var(--accent) 52%, transparent);
+  margin-inline-start: auto;
+}
 .scene-bulk-actions { padding-block: 4px; }
 .scene-bulk-actions p { margin-inline-end: auto; color: var(--muted); font-size: 13px; }
 .scene-bulk-actions button:disabled { opacity: .55; cursor: default; }

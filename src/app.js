@@ -1139,7 +1139,7 @@ function updateMotion() {
 
 function trackGlassEdge(event) {
   if (settings.performance || !glassMotion.matches || event.pointerType !== 'mouse') return;
-  const panel = event.target.closest('.panel, .quick-forecast, .hero-control, .scene-rotation-now:enabled');
+  const panel = event.target.closest('.panel, .quick-forecast, .hero-control, .scene-edge-button:enabled');
   if (!panel) return;
   glassPointer = { panel, x: event.clientX, y: event.clientY };
   if (glassFrame) return;
@@ -2073,7 +2073,9 @@ if (supportsGlassEdge) {
   quickForecast.addEventListener('pointermove', trackGlassEdge, { passive: true });
   // 封面、屏保工具栏与背景面板使用同一套鼠标边缘高亮。
   hero.addEventListener('pointermove', trackGlassEdge, { passive: true });
-  sceneRotationNow.addEventListener('pointermove', trackGlassEdge, { passive: true });
+  for (const button of [sceneRotationNow, sceneBulkToggle]) {
+    button.addEventListener('pointermove', trackGlassEdge, { passive: true });
+  }
 }
 
 byId('retry-weather').addEventListener('click', () => {
