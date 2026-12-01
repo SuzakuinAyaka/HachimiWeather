@@ -1,4 +1,4 @@
-import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, locationForecastArea, readCachedForecast, readCachedLocationForecast, searchCities } from './weather.js';
+import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localDayPeriod, localizeCity, locationForecastArea, readCachedForecast, readCachedLocationForecast, searchCities } from './weather.js';
 import { byId, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
@@ -47,6 +47,7 @@ const scenePreviewName = byId('scene-preview-name');
 const scenePrevious = byId('scene-prev');
 const sceneNext = byId('scene-next');
 const sceneRandom = byId('scene-random');
+const sceneFollowLocalTime = byId('scene-follow-local-time');
 const sceneShuffle = byId('scene-shuffle');
 const sceneWallpaperTab = byId('scene-wallpaper-tab');
 const scenePlaylistTab = byId('scene-playlist-tab');
@@ -87,9 +88,12 @@ const dialogs = [cityDialog, settingsDialog, sceneDialog];
 const saverTools = byId('saver-tools');
 const saverEditor = byId('saver-editor');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-// 调试用：`?theme=light|dark` 在本次会话中强制主题，优先于显示设置且不写入存储。
-const urlTheme = new URLSearchParams(location.search).get('theme');
+// 调试用：`?theme=light|dark` 和 `?period=day|night` 优先于设置，且不写入存储。
+const appearanceParams = new URLSearchParams(location.search);
+const urlTheme = appearanceParams.get('theme');
 const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
+const urlPeriod = appearanceParams.get('period');
+const forcedPeriod = ['day', 'night'].includes(urlPeriod) ? urlPeriod : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 // 桌面端（鼠标/触控板）走滚轮提示，触屏设备仍用「松手返回封面」。
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -199,6 +203,7 @@ for (const input of settingInputs) {
   if (typeof savedSettings?.[input.name] === 'boolean') settings[input.name] = savedSettings[input.name];
 }
 if (['light', 'dark'].includes(savedSettings?.theme)) settings.theme = savedSettings.theme;
+settings.sceneFollowLocalTime = savedSettings?.sceneFollowLocalTime !== false;
 if (savedSettings?.scene === 'random' || sceneOptions.includes(savedSettings?.scene)) settings.scene = savedSettings.scene;
 const savedRotation = savedSettings?.sceneRotationSeconds;
 if (Number.isInteger(savedRotation) && savedRotation > 0 && savedRotation <= maxSceneRotationSeconds) {
@@ -308,9 +313,22 @@ function render() {
 }
 
 function updateDaylight() {
-  if (saver) return;
-  const local = data ? cityTime(new Date(), data.timezone || weatherCity()?.timezone) : null;
-  renderDaylight(data?.daily, local);
+  const local = weatherLocalTime();
+  updateScenePeriod(local);
+  if (!saver) renderDaylight(data?.daily, local);
+}
+
+function weatherLocalTime() {
+  const timezone = data?.timezone || weatherCity()?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return cityTime(new Date(), timezone);
+}
+
+function updateScenePeriod(local) {
+  const followLocalTime = scenePreview ? sceneFollowLocalTime.checked : settings.sceneFollowLocalTime;
+  const period = forcedPeriod ?? (followLocalTime
+    ? localDayPeriod(local ?? weatherLocalTime(), data)
+    : (resolvedTheme() === 'dark' ? 'night' : 'day'));
+  if (hero.dataset.period !== period) hero.dataset.period = period;
 }
 
 function restoreCachedWeather(target) {
@@ -530,9 +548,13 @@ function applyAppearance({ automatic = false } = {}) {
   commitAppearance(scene, automatic);
 }
 
+function resolvedTheme() {
+  return forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
+}
+
 function commitAppearance(scene, automatic) {
   const root = document.documentElement;
-  const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
+  const theme = resolvedTheme();
   const previousScene = root.dataset.scene;
   const sceneChanged = previousScene !== scene;
   const themeChanged = root.dataset.theme !== theme;
@@ -569,7 +591,10 @@ function commitAppearance(scene, automatic) {
     applyWallpaperEffects(scene);
     root.dataset.scene = scene;
   }
-  if (themeChanged) root.dataset.theme = theme;
+  if (themeChanged) {
+    root.dataset.theme = theme;
+    updateScenePeriod();
+  }
   const updateThemeColor = () => {
     themeColor.content = getComputedStyle(root).backgroundColor;
   };
@@ -874,6 +899,7 @@ function hasSceneSettingsChanges() {
   return scenePreview && (readSceneRotation() !== settings.sceneRotationSeconds
     || sceneShuffle.checked !== settings.sceneShuffle
     || sceneRotationAutoAdd.checked !== settings.sceneRotationAutoAdd
+    || sceneFollowLocalTime.checked !== settings.sceneFollowLocalTime
     || wallpaperEffectsDraft.size > 0
     || sceneRotationInputs.some((input) => !input.checked !== settings.sceneRotationExcluded.includes(input.value)));
 }
@@ -1653,6 +1679,7 @@ document.querySelectorAll('.settings-trigger').forEach((button) => {
 settingsDialog.addEventListener('close', revealTools);
 document.querySelectorAll('.scene-trigger').forEach((button) => {
   button.addEventListener('click', () => {
+    sceneFollowLocalTime.checked = settings.sceneFollowLocalTime;
     previewScene(currentScenePreference(), activeScene);
     openRotationFields();
     selectSceneTab(sceneTabs.find((tab) => tab.dataset.sceneTab === settings.sceneTab));
@@ -1666,6 +1693,7 @@ sceneDialog.addEventListener('close', () => {
   if (sceneDialog.open) return;
   scenePreview = null;
   wallpaperEffectsDraft.clear();
+  updateScenePeriod();
   syncSceneSelection(currentScenePreference());
   applyAppearance();
   if (!sceneList.inert) scheduleSceneRotation();
@@ -1764,6 +1792,10 @@ sceneRotationError.addEventListener('animationend', (event) => {
 sceneRotationChecks.addEventListener('change', updateRotationPool);
 sceneShuffle.addEventListener('change', updateRotationPool);
 sceneRotationAutoAdd.addEventListener('change', updateSceneApply);
+sceneFollowLocalTime.addEventListener('change', () => {
+  updateScenePeriod();
+  updateSceneApply();
+});
 for (const [id, checked] of [['scene-rotation-select-all', true], ['scene-rotation-clear-all', false]]) {
   byId(id).addEventListener('click', () => {
     for (const input of sceneRotationInputs) input.checked = checked;
@@ -1783,6 +1815,7 @@ byId('scene-form').addEventListener('submit', (event) => {
   ];
   settings.sceneRotationAutoAdd = sceneRotationAutoAdd.checked;
   settings.sceneShuffle = sceneShuffle.checked;
+  settings.sceneFollowLocalTime = sceneFollowLocalTime.checked;
   for (const [value, effects] of wallpaperEffectsDraft) settings.wallpaperEffects[value] = effects;
   save('settings', settings);
   sceneDialog.close();

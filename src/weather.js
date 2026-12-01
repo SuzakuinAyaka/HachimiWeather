@@ -79,6 +79,20 @@ function minutesSinceMidnight(time) {
   return Number(parts[1]) * 60 + Number(parts[2]);
 }
 
+export function localDayPeriod({ date, clock }, forecast) {
+  const day = forecast?.daily?.find((item) => item.date === date);
+  const rise = minutesSinceMidnight(day?.sunrise);
+  const set = minutesSinceMidnight(day?.sunset);
+  const time = minutesSinceMidnight(clock);
+  if (set > rise) return time >= rise && time < set ? 'day' : 'night';
+  const current = forecast?.current;
+  if (current?.time?.slice(0, 10) === date && typeof current.night === 'boolean') {
+    return current.night ? 'night' : 'day';
+  }
+  // 缺少天气数据时，用当地 06:00 至 18:00 估算白天。
+  return time >= 6 * 60 && time < 18 * 60 ? 'day' : 'night';
+}
+
 export function daylightProgress(day, clock) {
   const rise = minutesSinceMidnight(day?.sunrise);
   const set = minutesSinceMidnight(day?.sunset);

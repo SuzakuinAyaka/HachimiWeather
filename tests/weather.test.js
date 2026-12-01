@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+test('壁纸在所选城市当地的日出进入白天、日落进入夜间', async () => {
+  const { cityTime, localDayPeriod } = await import('../src/weather.js');
+  const forecast = {
+    current: { time: '2026-12-01T16:55', night: false },
+    daily: [{ date: '2026-12-01', sunrise: '07:18', sunset: '16:57' }],
+  };
+  const periodAt = (time) => localDayPeriod(cityTime(new Date(time), 'Asia/Shanghai'), forecast);
+  assert.equal(periodAt('2026-11-30T23:17:00Z'), 'night');
+  assert.equal(periodAt('2026-11-30T23:18:00Z'), 'day');
+  assert.equal(periodAt('2026-12-01T08:56:00Z'), 'day');
+  assert.equal(periodAt('2026-12-01T08:57:00Z'), 'night');
+});
+
+test('缺少日出日落时使用同日的昼夜数据，离线时按当地时钟估算', async () => {
+  const { localDayPeriod } = await import('../src/weather.js');
+  const date = '2026-12-01';
+  const forecast = { current: { time: '2026-12-01T12:00', night: true }, daily: [{ date, sunrise: null, sunset: null }] };
+  assert.equal(localDayPeriod({ date, clock: '12:00' }, forecast), 'night');
+  assert.equal(localDayPeriod({ date: '2026-12-02', clock: '12:00' }, forecast), 'day');
+  assert.equal(localDayPeriod({ date, clock: '05:59' }, null), 'night');
+  assert.equal(localDayPeriod({ date, clock: '06:00' }, null), 'day');
+  assert.equal(localDayPeriod({ date, clock: '18:00' }, null), 'night');
+});
+
 test('按请求顺序批量获取各城市当地当天的最高和最低温', async () => {
   const { fetchCityRanges } = await import('../src/weather.js');
   const cities = [{ id: 1, latitude: 31.8, longitude: 119.9 }, { id: 2, latitude: 48.9, longitude: 2.4 }];

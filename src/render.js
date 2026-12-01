@@ -3,11 +3,9 @@ import { formatDate, locale, t } from './i18n.js';
 
 export const byId = (id) => document.getElementById(id);
 const svgNamespace = 'http://www.w3.org/2000/svg';
-// 调试用：`?weather=clear|partly|cloudy|fog|rain|storm|snow` 与 `?period=day|night`
-// 强制首页天气场景，便于直接查看各种场景画面，不影响真实天气数据。
+// 调试用：`?weather=clear|partly|cloudy|fog|rain|storm|snow` 强制首页天气画面，不影响真实天气数据。
 const urlScenes = new URLSearchParams(location.search);
 const forcedWeather = ['clear', 'partly', 'cloudy', 'fog', 'rain', 'storm', 'snow'].includes(urlScenes.get('weather')) ? urlScenes.get('weather') : null;
-const forcedPeriod = ['day', 'night'].includes(urlScenes.get('period')) ? urlScenes.get('period') : null;
 
 export function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -321,7 +319,6 @@ export function renderForecast({ data, status, unit = '°C', dateStyle }) {
   const today = data?.daily[0];
   const { label, scene } = condition(current?.code, current?.night, locale());
   byId('top').dataset.weather = forcedWeather ?? scene;
-  byId('top').dataset.period = forcedPeriod ?? (current?.night ? 'night' : 'day');
   byId('current-temperature').textContent = Number.isFinite(current?.temperature) ? Math.round(current.temperature) : '—';
   byId('current-unit').textContent = unit;
   byId('current-unit').hidden = !Number.isFinite(current?.temperature);

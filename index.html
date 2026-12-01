@@ -1269,6 +1269,11 @@
             <span id="scene-random-label" data-i18n="sceneRandom">随机背景</span>
             <span id="scene-random-hint" data-i18n="sceneRandomHint">每次打开页面时随机选择</span>
           </label>
+          <label class="scene-random scene-theme-source setting" for="scene-follow-local-time">
+            <input id="scene-follow-local-time" name="sceneFollowLocalTime" type="checkbox" switch role="switch" aria-labelledby="scene-follow-local-time-label" aria-describedby="scene-follow-local-time-hint" checked>
+            <span id="scene-follow-local-time-label" data-i18n="sceneFollowLocalTime">跟随当地时间</span>
+            <span id="scene-follow-local-time-hint" data-i18n="sceneFollowLocalTimeHint">关闭后，壁纸跟随设置里的明暗模式</span>
+          </label>
         </fieldset>
         </div>
         <div class="scene-playlist" id="scene-playlist-panel" role="tabpanel" aria-labelledby="scene-playlist-tab" hidden>
@@ -1417,7 +1422,7 @@
   <dialog class="dialog scene-discard-dialog" id="scene-discard-dialog" aria-labelledby="scene-discard-title" aria-describedby="scene-discard-description">
     <div class="dialog-scroll">
       <h2 id="scene-discard-title" data-i18n="sceneDiscardTitle">放弃未保存的设置？</h2>
-      <p id="scene-discard-description" data-i18n="sceneDiscardDescription">关闭后会放弃对轮播和壁纸遮罩的修改。</p>
+      <p id="scene-discard-description" data-i18n="sceneDiscardDescription">关闭后会放弃未应用的背景设置。</p>
       <div class="scene-discard-actions">
         <button class="scene-discard" id="scene-discard" type="button" data-i18n="sceneDiscard">放弃更改</button>
         <button class="scene-apply" id="scene-keep-preview" type="button" data-i18n="sceneKeepPreview" autofocus>继续编辑</button>
