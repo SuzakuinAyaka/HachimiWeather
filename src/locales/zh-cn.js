@@ -144,6 +144,7 @@ export default {
   sceneDesert: '沙漠',
   sceneEgypt: '埃及金字塔',
   sceneSydney: '悉尼',
+  sceneSanFrancisco: '旧金山',
   sceneList: '背景列表',
   scenePrevious: '上一个背景',
   sceneNext: '下一个背景',

@@ -144,6 +144,7 @@ export default {
   sceneDesert: 'Desert',
   sceneEgypt: 'Egyptian Pyramids',
   sceneSydney: 'Sydney',
+  sceneSanFrancisco: 'San Francisco',
   sceneList: 'Background list',
   scenePrevious: 'Previous background',
   sceneNext: 'Next background',

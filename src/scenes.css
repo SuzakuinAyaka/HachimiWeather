@@ -11,6 +11,7 @@
 :root[data-scene='tokyo'], [data-preview='tokyo'] { --land-hue: 352; --sky-hue: 17; --light-hue: 37; }
 :root[data-scene='paris'], [data-preview='paris'] { --land-hue: 34; --sky-hue: 207; --light-hue: 34; }
 :root[data-scene='sydney'], [data-preview='sydney'] { --land-hue: 181; --sky-hue: 194; --light-hue: 52; }
+:root[data-scene='san-francisco'], [data-preview='san-francisco'] { --land-hue: 198; --sky-hue: 199; --light-hue: 34; }
 :root[data-scene='volcano'], [data-preview='volcano'] { --land-hue: 8; --sky-hue: 9; --light-hue: 25; }
 :root[data-scene='desert'], [data-preview='desert'] { --land-hue: 44; --sky-hue: 34; --light-hue: 52; }
 :root[data-scene='egypt'], [data-preview='egypt'] { --land-hue: 52; --sky-hue: 185; --light-hue: 45; }
@@ -44,6 +45,7 @@
 :root[data-scene='tokyo'] .scene-tokyo,
 :root[data-scene='paris'] .scene-paris,
 :root[data-scene='sydney'] .scene-sydney,
+:root[data-scene='san-francisco'] .scene-san-francisco,
 :root[data-scene='volcano'] .scene-volcano,
 :root[data-scene='desert'] .scene-desert,
 :root[data-scene='egypt'] .scene-egypt,
@@ -64,6 +66,16 @@
 :root[data-scene='shenzhen'] .scene-shenzhen { display: inline; }
 
 .scene-uploaded:not([hidden]) { display: inline; }
+#art-san-francisco {
+  --golden-gate-orange: hsl(12 64% calc(var(--mid-light, 46%) + 17%));
+  --golden-gate-shadow: hsl(10 59% calc(var(--mid-light, 46%) + 5%));
+  --golden-gate-highlight: hsl(23 74% calc(var(--mid-light, 46%) + 27%));
+}
+
+@media (max-aspect-ratio: 2/3) {
+  .hero .scene #sydney-harbour-bridge { transform: translate(245px, 80px) scale(.88); }
+}
+
 :root[data-local-wallpaper] {
   --wallpaper-glass: rgb(249 251 254 / .8);
   --wallpaper-surface: #f5f7f9;
@@ -737,7 +749,6 @@
 [data-preview='shanghai'] { --preview-ridge: polygon(0 65%, 15% 65%, 15% 54%, 30% 54%, 30% 68%, 39% 68%, 42% 49%, 38% 44%, 38% 34%, 43% 29%, 45% 12%, 47% 12%, 49% 29%, 54% 34%, 54% 44%, 50% 49%, 52% 68%, 65% 68%, 67% 31%, 77% 22%, 82% 68%, 90% 68%, 90% 56%, 100% 56%, 100% 100%, 0 100%); }
 [data-preview='tokyo'] { --preview-ridge: polygon(0 66%, 18% 66%, 18% 54%, 32% 54%, 32% 70%, 43% 70%, 51% 39%, 54% 9%, 57% 39%, 66% 70%, 79% 70%, 79% 53%, 91% 53%, 91% 66%, 100% 66%, 100% 100%, 0 100%); }
 [data-preview='paris'] { --preview-ridge: polygon(0 64%, 12% 46%, 24% 63%, 35% 63%, 44% 50%, 49% 23%, 52% 8%, 55% 23%, 61% 50%, 71% 63%, 79% 63%, 89% 45%, 100% 62%, 100% 100%, 0 100%); }
-[data-preview='sydney'] { --preview-ridge: polygon(0 71%, 26% 71%, 29% 56%, 45% 34%, 42% 60%, 50% 50%, 69% 16%, 66% 44%, 64% 61%, 82% 38%, 78% 67%, 100% 71%, 100% 100%, 0 100%); }
 [data-preview='volcano'] { --preview-ridge: polygon(0 75%, 25% 68%, 39% 46%, 48% 24%, 57% 30%, 62% 23%, 77% 60%, 100% 76%, 100% 100%, 0 100%); }
 [data-preview='desert'] { --preview-ridge: polygon(0 63%, 12% 57%, 26% 57%, 41% 61%, 57% 50%, 71% 46%, 83% 48%, 100% 58%, 100% 100%, 0 100%); }
 [data-preview='egypt'] { --preview-ridge: polygon(0 71%, 19% 71%, 34% 43%, 43% 63%, 55% 24%, 74% 69%, 82% 47%, 96% 72%, 100% 72%, 100% 100%, 0 100%); }
