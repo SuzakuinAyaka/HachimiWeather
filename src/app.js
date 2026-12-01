@@ -16,6 +16,9 @@ const detailsSection = byId('details');
 const snapHint = byId('snap-hint');
 const snapHintLabel = snapHint.querySelector('span');
 const quickForecast = byId('quick-forecast');
+const quickForecastSlot = byId('quick-forecast-slot');
+const forecastCardPanel = byId('forecast-card-panel');
+const forecastRestorePanel = byId('forecast-restore-panel');
 const forecastToggle = byId('forecast-toggle');
 const forecastPin = byId('forecast-pin');
 const forecastMobileCollapse = byId('forecast-mobile-collapse');
@@ -1813,10 +1816,12 @@ function setForecastExpanded(expanded) {
 function syncForecastVisibility() {
   const canCollapse = !saver && mobileForecastLayout.matches;
   const collapsed = canCollapse && settings.mobileForecastCollapsedFrom !== null;
-  quickForecast.parentElement.hidden = saver && !settings.forecast;
-  quickForecast.hidden = collapsed;
+  quickForecastSlot.hidden = saver && !settings.forecast;
+  quickForecastSlot.toggleAttribute('data-mobile-fold', canCollapse);
+  forecastCardPanel.inert = collapsed;
+  forecastRestorePanel.hidden = !canCollapse;
+  forecastRestorePanel.inert = !collapsed;
   forecastMobileCollapse.hidden = !canCollapse;
-  forecastMobileRestore.hidden = !collapsed;
 }
 mobileForecastLayout.addEventListener('change', syncForecastVisibility);
 forecastMobileCollapse.addEventListener('click', () => {

@@ -349,6 +349,19 @@ a { color: inherit; }
 .forecast-mobile-collapse:active { background: color-mix(in srgb, currentColor 8%, transparent); }
 .forecast-mobile-restore { display: flex; width: fit-content; margin-inline-start: auto; }
 .forecast-mobile-restore .icon { width: 14px; height: 14px; transform: rotate(-90deg); }
+.forecast-mobile-restore:focus-visible { outline-offset: -3px; }
+[data-mobile-fold] .forecast-fold-panel { display: grid; grid-template-rows: 1fr; opacity: 1; }
+[data-mobile-fold] .forecast-fold-panel[inert] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+[data-mobile-fold] .forecast-fold-clip { min-height: 0; overflow: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-performance]) .hero[data-motion='on'] [data-mobile-fold] .forecast-fold-panel {
+    transition: grid-template-rows .24s ease, opacity .16s ease, visibility 0s;
+  }
+  /* 退场时保留画面到动画结束，入场时立即可见，便于接收键盘焦点。 */
+  :root:not([data-performance]) .hero[data-motion='on'] [data-mobile-fold] .forecast-fold-panel[inert] {
+    transition-delay: 0s, 0s, .24s;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .forecast-toggle:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }

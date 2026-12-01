@@ -718,20 +718,28 @@
 
         <div class="details-cue"><a class="details-link" href="#details"><span data-i18n="details">天气详情</span><svg class="details-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M0 0h14L7 8Z"/></svg></a></div>
 
-        <div class="quick-forecast-slot">
-          <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
-            <div class="quick-header">
-              <h2 id="quick-title">未来 3 天</h2>
-              <div class="quick-actions">
-                <button class="forecast-toggle" id="forecast-toggle" type="button" aria-expanded="false" aria-controls="quick-more"><span>展开 7 天</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-                <button class="forecast-mobile-collapse" id="forecast-mobile-collapse" type="button" aria-expanded="true" aria-controls="quick-forecast" hidden><span data-i18n="hideForecast">收起预报</span></button>
-                <button class="forecast-pin" id="forecast-pin" type="button" aria-pressed="true" aria-label="固定封面天气卡片" data-i18n-label="pinCoverForecast"><svg class="icon" aria-hidden="true"><use href="#i-pushpin"/></svg></button>
-              </div>
+        <div class="quick-forecast-slot" id="quick-forecast-slot">
+          <div class="forecast-fold-panel" id="forecast-card-panel">
+            <div class="forecast-fold-clip">
+              <section class="quick-forecast" id="quick-forecast" aria-labelledby="quick-title">
+                <div class="quick-header">
+                  <h2 id="quick-title">未来 3 天</h2>
+                  <div class="quick-actions">
+                    <button class="forecast-toggle" id="forecast-toggle" type="button" aria-expanded="false" aria-controls="quick-more"><span>展开 7 天</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                    <button class="forecast-mobile-collapse" id="forecast-mobile-collapse" type="button" aria-expanded="true" aria-controls="quick-forecast" hidden><span data-i18n="hideForecast">收起预报</span></button>
+                    <button class="forecast-pin" id="forecast-pin" type="button" aria-pressed="true" aria-label="固定封面天气卡片" data-i18n-label="pinCoverForecast"><svg class="icon" aria-hidden="true"><use href="#i-pushpin"/></svg></button>
+                  </div>
+                </div>
+                <ul id="quick-days" class="quick-days"></ul>
+                <div id="quick-more" class="forecast-expansion" inert><div class="forecast-clip"><ul id="quick-extra-days" class="quick-days quick-more"></ul></div></div>
+              </section>
             </div>
-            <ul id="quick-days" class="quick-days"></ul>
-            <div id="quick-more" class="forecast-expansion" inert><div class="forecast-clip"><ul id="quick-extra-days" class="quick-days quick-more"></ul></div></div>
-          </section>
-          <button class="hero-control forecast-mobile-restore" id="forecast-mobile-restore" type="button" aria-expanded="false" aria-controls="quick-forecast" hidden><span data-i18n="weatherForecast">天气预报</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </div>
+          <div class="forecast-fold-panel" id="forecast-restore-panel" hidden inert>
+            <div class="forecast-fold-clip">
+              <button class="hero-control forecast-mobile-restore" id="forecast-mobile-restore" type="button" aria-expanded="false" aria-controls="quick-forecast"><span data-i18n="weatherForecast">天气预报</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
