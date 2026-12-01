@@ -15,6 +15,9 @@
 @property --surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --field-border { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --scene-shade-start { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --scene-shade-mid { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --scene-shade-end { syntax: '<color>'; inherits: false; initial-value: transparent; }
 
 :root {
   color: var(--ink);
@@ -153,6 +156,7 @@ a { color: inherit; }
 .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
 .hero {
+  --scene-fade-duration: .56s;
   --sky-top: #88ada6;
   --sky-low: #f0cfaa;
   --glow: #ffcc88;
@@ -210,9 +214,9 @@ a { color: inherit; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 /* 切换场景时叠在上方的旧画面快照，只负责淡出。 */
 @keyframes scene-ghost-out { to { opacity: 0; } }
-.scene-ghost { pointer-events: none; animation: scene-ghost-out .56s ease-out both; }
+.scene-ghost { pointer-events: none; animation: scene-ghost-out var(--scene-fade-duration) ease-out both; }
 @media (hover: none), (pointer: coarse) {
-  .scene-ghost { animation-duration: .32s; }
+  .hero { --scene-fade-duration: .32s; }
 }
 .scene-sun, .scene-moon, .scene-stars, .scene-fog, .scene-snow, .scene-lights { display: none; }
 [data-period='night'] .scene-lights { display: inline; }
@@ -271,7 +275,23 @@ a { color: inherit; }
   to { transform: skewX(-18deg) translateY(var(--tile-size)); }
 }
 
-.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 49%, var(--hero-fade-start) 65%, var(--hero-fade)); }
+.hero::after {
+  --scene-shade-start: var(--hero-fade-start);
+  --scene-shade-mid: var(--hero-fade-mid);
+  --scene-shade-end: var(--hero-fade);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 49%, var(--scene-shade-start) 65%, var(--scene-shade-end));
+}
+
+/* 遮罩和旧壁纸以相同的时长过渡，雨幕仍在原来的层级连续播放。 */
+.hero[data-scene-fading]::after {
+  transition: var(--scene-fade-duration) ease-out;
+  transition-property: --scene-shade-start, --scene-shade-mid, --scene-shade-end;
+}
 
 @supports (animation-timeline: view()) and (animation-range: exit 5% exit 65%) {
   @media (prefers-reduced-motion: no-preference) {
@@ -923,7 +943,7 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 @media (max-width: 520px) {
   :root { --page-gutter: clamp(14px, 4.8vw, 22px); }
   .hero { min-height: 100svh; }
-  .hero::after { background: linear-gradient(180deg, transparent 42%, var(--hero-fade-mid) 59%, var(--hero-fade)); }
+  .hero::after { background: linear-gradient(180deg, transparent 42%, var(--scene-shade-mid) 59%, var(--scene-shade-end)); }
   .hero-bottom { grid-template-columns: 1fr; gap: 12px; padding-top: 12px; }
   .brand { gap: 4px; font-size: 15px; }
   .hero-actions { gap: 8px; }

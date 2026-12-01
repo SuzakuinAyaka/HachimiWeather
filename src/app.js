@@ -375,7 +375,7 @@ function scheduleSceneRotation() {
   sceneRotationTimer = setTimeout(() => {
     if (document.hidden || sceneDialog.open) return;
     activeScene = next;
-    applyAppearance();
+    applyAppearance({ automatic: true });
     scheduleSceneRotation();
   }, settings.sceneRotationSeconds * 1000);
 }
@@ -412,6 +412,7 @@ function clearSceneGhost() {
   if (!sceneGhost) return;
   const ghost = sceneGhost;
   sceneGhost = null;
+  hero.removeAttribute('data-scene-fading');
   for (const animation of ghost.getAnimations()) animation.cancel();
   ghost.remove();
 }
@@ -463,7 +464,7 @@ function freezeSceneMotion(original, copy) {
   copy.style.opacity = style.opacity;
 }
 
-function applyAppearance() {
+function applyAppearance({ automatic = false } = {}) {
   const scene = scenePreview?.scene ?? activeScene;
   const url = localWallpaperUrls.get(scene);
   if (url && document.documentElement.dataset.scene !== scene) {
@@ -471,15 +472,15 @@ function applyAppearance() {
     void wallpaperPreloader.prepare(url).then(() => true, () => false).then((ready) => {
       if ((scenePreview?.scene ?? activeScene) === scene && localWallpaperUrls.get(scene) === url) {
         const visible = document.documentElement.dataset.scene;
-        commitAppearance(ready ? scene : (sceneOptions.includes(visible) ? visible : defaults.scene));
+        commitAppearance(ready ? scene : (sceneOptions.includes(visible) ? visible : defaults.scene), automatic);
       }
     });
     return;
   }
-  commitAppearance(scene);
+  commitAppearance(scene, automatic);
 }
 
-function commitAppearance(scene) {
+function commitAppearance(scene, automatic) {
   const root = document.documentElement;
   const theme = forcedTheme ?? (settings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : settings.theme);
   const previousScene = root.dataset.scene;
@@ -492,9 +493,10 @@ function commitAppearance(scene) {
   clearSceneGhost();
   const animateScene = Boolean(previousScene && sceneChanged && !hero.hasAttribute('data-paused') &&
     settings.motion && !settings.performance && motionAllowed.matches);
-  // 触屏只淡出旧画面，避免全页配色和壁纸同时逐帧更新。
+  // 触屏只过渡壁纸和封面遮罩，避免逐帧更新全页配色。
   const animatePalette = animateScene && !themeChanged && finePointer.matches;
   const ghost = animateScene ? captureScene() : null;
+  hero.toggleAttribute('data-scene-fading', Boolean(ghost));
   root.toggleAttribute('data-scene-transition', animatePalette);
   if (sceneChanged) {
     if (previousScene) {
@@ -515,7 +517,8 @@ function commitAppearance(scene) {
   const updateThemeColor = () => {
     themeColor.content = getComputedStyle(root).backgroundColor;
   };
-  updateThemeColor();
+  // 触屏自动轮播时保留地址栏颜色，避免系统界面跟着壁纸突然换色。
+  if (!automatic || finePointer.matches || themeChanged) updateThemeColor();
   clearTimeout(themeColorTimer);
   if (animatePalette) {
     // --ground 还在渐变，等插值结束后再把地址栏主题色同步到最终值。

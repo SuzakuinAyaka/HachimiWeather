@@ -66,14 +66,14 @@
 :root[data-scene='shenzhen'] .scene-shenzhen { display: inline; }
 
 .scene-uploaded:not([hidden]) { display: inline; }
-#art-san-francisco {
+.art-san-francisco {
   --golden-gate-orange: hsl(12 64% calc(var(--mid-light, 46%) + 17%));
   --golden-gate-shadow: hsl(10 59% calc(var(--mid-light, 46%) + 5%));
   --golden-gate-highlight: hsl(23 74% calc(var(--mid-light, 46%) + 27%));
 }
 
 @media (max-aspect-ratio: 2/3) {
-  .hero .scene #sydney-harbour-bridge { transform: translate(245px, 80px) scale(.88); }
+  .hero .scene .sydney-harbour-bridge { transform: translate(245px, 80px) scale(.88); }
 }
 
 :root[data-local-wallpaper] {
