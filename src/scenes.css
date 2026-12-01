@@ -342,9 +342,10 @@
 }
 
 .scene-dialog {
+  --scene-dialog-height: min(82dvh, calc(100dvh - 16px));
   inset: auto 8px 8px;
   width: min(650px, calc(100% - 16px));
-  max-height: min(62dvh, calc(100dvh - 16px));
+  max-block-size: var(--scene-dialog-height);
   margin: 0 auto;
   background: var(--ground);
 }
@@ -352,9 +353,9 @@
 .scene-form { display: flex; flex-direction: column; min-height: 0; }
 @media (min-width: 880px) {
   .scene-dialog {
+    --scene-dialog-height: calc(100dvh - 32px);
     inset: 0 clamp(12px, 1.8vw, 28px) 0 auto;
     width: 440px;
-    max-height: calc(100dvh - 32px);
     margin: auto 0;
   }
 }
@@ -370,7 +371,12 @@
 }
 .scene-list[inert] { grid-template-rows: 0fr; opacity: 0; }
 .scene-list-content { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.scene-list .dialog-scroll { padding: 0; }
+.scene-list .dialog-scroll {
+  /* 展开时由视口决定弹窗高度，滚动区在标题、页签与底栏之间收缩。 */
+  block-size: var(--scene-dialog-height);
+  padding: 0;
+  scrollbar-gutter: stable;
+}
 .scene-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -674,8 +680,6 @@
   font-size: 13px;
 }
 @media (width < 880px) {
-  .scene-dialog:has(.scene-gallery:not([hidden])) { max-height: calc(100dvh - 16px); }
-  .scene-dialog:has(.scene-playlist:not([hidden])) { max-height: min(82dvh, calc(100dvh - 16px)); }
   .scene-dialog:has(.scene-gallery:not([hidden])) .dialog-scroll { overflow: hidden; }
   .scene-dialog:has(.scene-gallery:not([hidden])) .scene-choices { padding: 8px 0 4px; }
   .scene-gallery {
