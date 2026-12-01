@@ -868,9 +868,9 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 .segmented label:has(input:checked) { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* 设置对话框里的「编辑屏保」行；屏保工具栏的同名按钮行走 .hero-control 样式。 */
-.settings-group .saver-edit-trigger { width: 100%; padding: 0 3px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; text-align: left; }
-.settings-group .saver-edit-trigger:hover { background: var(--hover); }
-.settings-group .saver-edit-trigger .icon { width: 14px; height: 14px; color: var(--muted); }
+:is(.settings-group .saver-edit-trigger, .settings-navigation) { width: 100%; padding: 0 3px; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; text-align: left; }
+:is(.settings-group .saver-edit-trigger, .settings-navigation):hover { background: var(--hover); }
+:is(.settings-group .saver-edit-trigger, .settings-navigation) .icon { width: 14px; height: 14px; color: var(--muted); }
 
 @supports (backdrop-filter: blur(1px)) {
   :root:not([data-performance]) .hero-control { backdrop-filter: blur(12px); }

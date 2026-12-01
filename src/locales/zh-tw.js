@@ -100,6 +100,7 @@ export default {
   appearance: '外觀',
   theme: '明暗模式',
   backgroundTheme: '背景',
+  backgroundSettings: '背景設定',
   sceneShanghai: '上海',
   sceneTokyo: '東京',
   sceneParis: '巴黎',

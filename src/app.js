@@ -51,6 +51,7 @@ const sceneFollowLocalTime = byId('scene-follow-local-time');
 const sceneShuffle = byId('scene-shuffle');
 const sceneWallpaperTab = byId('scene-wallpaper-tab');
 const scenePlaylistTab = byId('scene-playlist-tab');
+const sceneSettingsTab = byId('scene-settings-tab');
 const sceneTabs = [...byId('scene-tabs').querySelectorAll('[role="tab"]')];
 const sceneRotation = byId('scene-rotation');
 const sceneRotationCustom = byId('scene-rotation-custom');
@@ -248,7 +249,7 @@ let appearanceRequestId = 0;
 let sceneRotationTimer;
 let sceneRotationNeedsRestart = false;
 let sceneApplyStatusTimer;
-let sceneTabAfterDiscard = null;
+let sceneActionAfterDiscard = null;
 const sceneTabScrollPositions = new Map();
 // 单位与日期格式等非布尔设置走各自的选项初始化，同样要从存储恢复。
 for (const key of ['unit', 'dateFormat', 'dateSeparator']) {
@@ -962,19 +963,20 @@ function updateSceneApply() {
   sceneApply.hidden = sceneWallpaperTab.getAttribute('aria-selected') === 'true' || !hasSceneSettingsChanges();
 }
 
-function requestSceneClose() {
-  if (!hasSceneSettingsChanges()) {
+function requestSceneClose(afterClose) {
+  const close = () => {
     sceneDialog.close();
-    return;
-  }
-  confirmSceneDiscard();
+    afterClose?.();
+  };
+  if (hasSceneSettingsChanges()) confirmSceneDiscard(close);
+  else close();
 }
 
-function confirmSceneDiscard(nextTab = null) {
+function confirmSceneDiscard(action, focusOnCancel) {
   if (sceneDiscardDialog.open) return;
-  sceneTabAfterDiscard = nextTab;
+  sceneActionAfterDiscard = action;
   // 取消切换时，让原生弹窗把焦点还给当前页签。
-  if (nextTab) sceneTabs.find((tab) => tab.getAttribute('aria-selected') === 'true').focus({ preventScroll: true });
+  focusOnCancel?.focus({ preventScroll: true });
   sceneDiscardDialog.showModal();
 }
 
@@ -1689,7 +1691,7 @@ async function handleSearch(event) {
 }
 
 for (const dialog of dialogs) {
-  const dismiss = dialog === sceneDialog ? requestSceneClose : () => dialog.close();
+  const dismiss = dialog === sceneDialog ? () => requestSceneClose() : () => dialog.close();
   dialog.querySelector('.close-button').addEventListener('click', dismiss);
   if (!('closedBy' in dialog)) {
     dialog.addEventListener('click', (event) => {
@@ -1739,16 +1741,25 @@ document.querySelectorAll('.settings-trigger').forEach((button) => {
   button.addEventListener('click', () => settingsDialog.showModal());
 });
 settingsDialog.addEventListener('close', revealTools);
+function openSceneDialog({ tab = sceneTabs.find((option) => option.dataset.sceneTab === settings.sceneTab), expanded = settings.sceneListExpanded } = {}) {
+  resetSceneSettingsDraft();
+  previewScene(currentScenePreference(), activeScene);
+  selectSceneTab(tab);
+  setSceneListExpanded(expanded);
+  sceneDialog.showModal();
+  if (!sceneList.inert) scheduleSceneRotation();
+  showSelectedScene();
+}
 document.querySelectorAll('.scene-trigger').forEach((button) => {
-  button.addEventListener('click', () => {
-    resetSceneSettingsDraft();
-    previewScene(currentScenePreference(), activeScene);
-    selectSceneTab(sceneTabs.find((tab) => tab.dataset.sceneTab === settings.sceneTab));
-    setSceneListExpanded(settings.sceneListExpanded);
-    sceneDialog.showModal();
-    if (!sceneList.inert) scheduleSceneRotation();
-    showSelectedScene();
-  });
+  button.addEventListener('click', () => openSceneDialog());
+});
+byId('settings-open-background').addEventListener('click', () => {
+  settingsDialog.close();
+  openSceneDialog({ tab: sceneSettingsTab, expanded: true });
+  sceneListScroll.scrollTop = 0;
+});
+byId('scene-open-display').addEventListener('click', () => {
+  requestSceneClose(() => settingsDialog.showModal());
 });
 sceneDialog.addEventListener('close', () => {
   if (sceneDialog.open) return;
@@ -1767,21 +1778,11 @@ sceneDialog.addEventListener('cancel', (event) => {
   requestSceneClose();
 });
 sceneDiscardDialog.addEventListener('close', () => {
-  const tab = sceneTabAfterDiscard;
-  sceneTabAfterDiscard = null;
+  const action = sceneActionAfterDiscard;
+  sceneActionAfterDiscard = null;
   const discard = sceneDiscardDialog.returnValue === 'discard';
   sceneDiscardDialog.returnValue = '';
-  if (!discard) return;
-  if (!tab) {
-    sceneDialog.close();
-    return;
-  }
-  resetSceneSettingsDraft();
-  updateScenePeriod();
-  syncWallpaperEffectControls(scenePreview.scene);
-  applyWallpaperEffects(scenePreview.scene);
-  selectSceneTab(tab);
-  tab.focus();
+  if (discard) action?.();
 });
 function setSceneListExpanded(expanded) {
   sceneList.inert = !expanded;
@@ -1819,12 +1820,22 @@ function selectSceneTab(tab) {
 }
 function requestSceneTab(tab) {
   if (tab.getAttribute('aria-selected') === 'true') return;
+  const select = () => {
+    selectSceneTab(tab);
+    tab.focus();
+  };
   if (hasSceneSettingsChanges()) {
-    confirmSceneDiscard(tab);
+    const current = sceneTabs.find((option) => option.getAttribute('aria-selected') === 'true');
+    confirmSceneDiscard(() => {
+      resetSceneSettingsDraft();
+      updateScenePeriod();
+      syncWallpaperEffectControls(scenePreview.scene);
+      applyWallpaperEffects(scenePreview.scene);
+      select();
+    }, current);
     return;
   }
-  selectSceneTab(tab);
-  tab.focus();
+  select();
 }
 for (const tab of sceneTabs) {
   tab.addEventListener('click', (event) => {

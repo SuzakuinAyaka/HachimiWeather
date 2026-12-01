@@ -692,8 +692,9 @@
   border-radius: 8px;
   font-size: inherit;
 }
-.scene-playback > .scene-shuffle { border-top: 1px solid var(--line); border-radius: 0; }
-.scene-playback > :is(.scene-auto-add, .scene-theme-source) { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.scene-playback > :is(.scene-shuffle, .scene-theme-source) { border-top: 1px solid var(--line); border-radius: 0; }
+.scene-playback > :is(.scene-auto-add, .settings-navigation) { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.scene-playback > .settings-navigation { padding-inline: 12px; }
 .scene-playback > .scene-random > input {
   grid-area: 1 / 2 / 3 / 3;
   justify-self: end;

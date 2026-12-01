@@ -100,6 +100,7 @@ export default {
   appearance: 'Appearance',
   theme: 'Color mode',
   backgroundTheme: 'Background',
+  backgroundSettings: 'Background settings',
   sceneShanghai: 'Shanghai',
   sceneTokyo: 'Tokyo',
   sceneParis: 'Paris',
