@@ -133,7 +133,7 @@ function appendRotationInput(radio) {
   return input;
 }
 const themeColor = document.querySelector('meta[name="theme-color"]');
-const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '-', datePadZero: true, theme: 'system', scene: 'lake', sceneRotationSeconds: 0 };
+const defaults = { clock: true, date: true, city: true, temperature: true, forecast: false, compactRange: false, expandedForecast: false, saverExpanded: false, motion: true, performance: false, location: false, unit: 'celsius', dateFormat: 'md', dateSeparator: '/', datePadZero: true, theme: 'system', scene: 'lake', sceneRotationSeconds: 0 };
 const interval = 15 * 60 * 1000;
 // 浏览器计时器的延迟上限是 32 位有符号整数毫秒。
 const maxSceneRotationSeconds = 2_147_483;
