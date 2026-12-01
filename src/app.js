@@ -184,6 +184,7 @@ settings.wallpaperEffects = Object.fromEntries([...localWallpaperUrls.keys()]
 // 旧版的随机背景同时控制启动与轮播，迁移已经在使用的随机轮播。
 settings.sceneShuffle = typeof savedSettings?.sceneShuffle === 'boolean' ? savedSettings.sceneShuffle
   : settings.scene === 'random' && settings.sceneRotationSeconds > 0;
+settings.sceneListExpanded = savedSettings?.sceneListExpanded !== false;
 let activeScene = resolveScene(settings.scene);
 const previousScenes = [];
 let scenePreview = null;
@@ -1540,7 +1541,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
     previewScene(currentScenePreference(), activeScene);
     openRotationFields();
     selectSceneTab(sceneWallpaperTab);
-    setSceneListExpanded(true);
+    setSceneListExpanded(settings.sceneListExpanded);
     sceneDialog.showModal();
     scheduleSceneRotation();
     showSelectedScene();
@@ -1610,7 +1611,9 @@ for (const tab of sceneTabs) {
   });
 }
 sceneListToggle.addEventListener('click', () => {
-  setSceneListExpanded(sceneList.inert);
+  settings.sceneListExpanded = sceneList.inert;
+  setSceneListExpanded(settings.sceneListExpanded);
+  save('settings', settings);
   if (!sceneList.inert) selectSceneTab(sceneWallpaperTab);
   showSelectedScene();
 });
