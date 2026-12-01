@@ -196,6 +196,7 @@ settings.wallpaperEffects = Object.fromEntries([...localWallpaperUrls.keys()]
 settings.sceneShuffle = typeof savedSettings?.sceneShuffle === 'boolean' ? savedSettings.sceneShuffle
   : settings.scene === 'random' && settings.sceneRotationSeconds > 0;
 settings.sceneListExpanded = savedSettings?.sceneListExpanded !== false;
+settings.sceneTab = savedSettings?.sceneTab === 'settings' ? 'settings' : 'wallpaper';
 let activeScene = resolveScene(settings.scene);
 const previousScenes = [];
 let scenePreview = null;
@@ -1630,7 +1631,7 @@ document.querySelectorAll('.scene-trigger').forEach((button) => {
   button.addEventListener('click', () => {
     previewScene(currentScenePreference(), activeScene);
     openRotationFields();
-    selectSceneTab(sceneWallpaperTab);
+    selectSceneTab(settings.sceneTab === 'settings' ? sceneSettingsTab : sceneWallpaperTab);
     setSceneListExpanded(settings.sceneListExpanded);
     sceneDialog.showModal();
     if (!sceneList.inert) scheduleSceneRotation();
@@ -1673,6 +1674,11 @@ function selectSceneTab(tab) {
     byId(option.getAttribute('aria-controls')).hidden = !selected;
   }
   sceneListScroll.scrollTop = settingsTab ? 0 : sceneGalleryScrollTop;
+  const tabKey = settingsTab ? 'settings' : 'wallpaper';
+  if (settings.sceneTab !== tabKey) {
+    settings.sceneTab = tabKey;
+    save('settings', settings);
+  }
   if (sceneDialog.open && settings.motion && !settings.performance && motionAllowed.matches) {
     const panel = byId(tab.getAttribute('aria-controls'));
     for (const animation of panel.getAnimations()) animation.cancel();
@@ -1706,7 +1712,6 @@ sceneListToggle.addEventListener('click', () => {
   settings.sceneListExpanded = sceneList.inert;
   setSceneListExpanded(settings.sceneListExpanded);
   save('settings', settings);
-  if (!sceneList.inert) selectSceneTab(sceneWallpaperTab);
   showSelectedScene();
 });
 sceneRotation.addEventListener('change', updateRotationFields);
