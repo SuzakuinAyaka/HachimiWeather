@@ -83,6 +83,7 @@
   --wallpaper-chart-rain: #376d90;
   --wallpaper-chart-high: #9c4727;
   --wallpaper-chart-low: #315b83;
+  --dialog-background: var(--wallpaper-surface);
 }
 :root[data-local-wallpaper][data-theme='dark'] {
   --wallpaper-glass: rgb(29 32 38 / .88);
@@ -128,7 +129,7 @@
   --hero-rule: var(--wallpaper-line);
   color: var(--hero-text);
 }
-:root[data-local-wallpaper] :is(.scene-dialog, .settings-dialog, .saver-editor) {
+:root[data-local-wallpaper] :is(.dialog, .saver-editor) {
   --ground: var(--wallpaper-surface);
   --glass-dialog: var(--wallpaper-glass);
   --glass-highlight: var(--wallpaper-border);
@@ -146,6 +147,7 @@
   --accent-soft: var(--wallpaper-accent-soft);
   --accent-strong: var(--wallpaper-action);
   --accent-strong-hover: var(--wallpaper-action-hover);
+  --scroll-thumb: color-mix(in srgb, var(--muted) 65%, transparent);
 }
 :root[data-local-wallpaper] .saver-editor { --surface: var(--wallpaper-surface); }
 :root[data-local-wallpaper] .details {

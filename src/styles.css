@@ -546,7 +546,7 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 /* 滚动交给内层 .dialog-scroll：外层圆角容器 overflow hidden 裁掉滚动条超出圆角的部分。 */
 @property --fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.dialog { inset: var(--safe-top) var(--gutter-right) var(--safe-bottom) var(--gutter-left); width: min(480px, calc(100% - 32px)); max-width: calc(100% - var(--gutter-left) - var(--gutter-right)); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); overflow: hidden; }
+.dialog { inset: var(--safe-top) var(--gutter-right) var(--safe-bottom) var(--gutter-left); width: min(480px, calc(100% - 32px)); max-width: calc(100% - var(--gutter-left) - var(--gutter-right)); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px); border: 1px solid var(--line); border-radius: 22px; background: var(--dialog-background, var(--surface)); color: var(--ink); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog-scroll {
   --fade-top: 0px;
