@@ -214,23 +214,62 @@ a { color: inherit; }
 @media (hover: none), (pointer: coarse) {
   .scene-ghost { animation-duration: .32s; }
 }
-.scene-sun, .scene-moon, .scene-stars, .scene-fog, .scene-rain, .scene-snow, .scene-lights { display: none; }
+.scene-sun, .scene-moon, .scene-stars, .scene-fog, .scene-snow, .scene-lights { display: none; }
 [data-period='night'] .scene-lights { display: inline; }
 [data-period='day']:is([data-weather='clear'], [data-weather='partly']) .scene-sun { display: inline; }
 [data-period='night']:is([data-weather='clear'], [data-weather='partly']) :is(.scene-moon, .scene-stars) { display: inline; }
-[data-weather='fog'] .scene-fog, [data-weather='snow'] .scene-snow, :is([data-weather='rain'], [data-weather='storm']) .scene-rain { display: inline; }
+[data-weather='fog'] .scene-fog, [data-weather='snow'] .scene-snow { display: inline; }
 .scene-cloud { animation: cloud-drift 48s ease-in-out infinite alternate; }
 [data-weather='clear'] .scene-cloud { opacity: .68; }
 .scene-water { animation: water-drift 10s ease-in-out infinite alternate; }
 .scene-fog { animation: cloud-drift 22s ease-in-out infinite alternate; }
-.scene-rain line { animation: rain-drop calc(var(--d, .8s) * var(--speed, 1)) linear infinite; animation-delay: var(--dl, 0s); }
 .scene-snow { animation: snow-drift 13s linear infinite; }
-[data-weather='storm'] .scene-rain { --speed: .62; }
-.hero:is([data-motion='off'], [data-paused]) :is(.motion, .scene-rain line) { animation-play-state: paused; }
+.hero:is([data-motion='off'], [data-paused]) .motion { animation-play-state: paused; }
 @keyframes cloud-drift { from { transform: translateX(-35px); } to { transform: translateX(48px); } }
 @keyframes water-drift { from { transform: translateX(-13px); opacity: .66; } to { transform: translateX(18px); opacity: .92; } }
-@keyframes rain-drop { from { transform: translate(0, -130px); } to { transform: translate(var(--dx, 0px), 1150px); } }
 @keyframes snow-drift { to { transform: translate(0, 190px); } }
+
+/* 雨幕独立于壁纸快照，换图时两层雨纹继续沿原时间轴移动。 */
+.scene-rain { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-performance]) .hero:is([data-weather='rain'], [data-weather='storm']) .scene-rain {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scene-rain::before, .scene-rain::after {
+    content: '';
+    position: absolute;
+    /* 预留一块雨纹的高度，以及斜切后覆盖画面左侧所需的宽度。 */
+    inset: calc(-1 * var(--tile-size)) 0 0 calc(-1 * max(200px, 34vh));
+    background: url('../assets/rain-streaks.svg') repeat;
+    background-size: var(--tile-size) var(--tile-size);
+    transform-origin: center bottom;
+    animation: rain-fall calc(var(--rain-duration) * var(--rain-speed, 1)) linear infinite;
+  }
+  .scene-rain::before {
+    --tile-size: 400px;
+    --rain-duration: .32s;
+    opacity: .55;
+  }
+  .scene-rain::after {
+    --tile-size: 520px;
+    --rain-duration: .34s;
+    background-position: 137px 79px;
+    opacity: .85;
+  }
+  [data-weather='storm'] .scene-rain { --rain-speed: .62; }
+  .hero:is([data-motion='off'], [data-paused]) .scene-rain::before,
+  .hero:is([data-motion='off'], [data-paused]) .scene-rain::after { animation-play-state: paused; }
+}
+
+@keyframes rain-fall {
+  from { transform: skewX(-18deg) translateY(0); }
+  to { transform: skewX(-18deg) translateY(var(--tile-size)); }
+}
 
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 49%, var(--hero-fade-start) 65%, var(--hero-fade)); }
 
@@ -969,7 +1008,7 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   .saver-editor-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-:root[data-performance] :is(.scene .motion, .scene-rain line, .details-arrow, .dialog-scroll, .location-choice > .icon) {
+:root[data-performance] :is(.scene .motion, .details-arrow, .dialog-scroll, .location-choice > .icon) {
   animation: none;
 }
 :root[data-performance] :is(.forecast-expansion, .location-detail, .saver-tools, .saver-editor, .dialog),

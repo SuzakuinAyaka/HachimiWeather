@@ -1,5 +1,5 @@
 import { cacheIsUsable, cityTime, defaultCity, degrees, fetchCityRanges, fetchForecast, isCity, localizeCity, locationForecastArea, readCachedForecast, readCachedLocationForecast, searchCities } from './weather.js';
-import { byId, createRainDrops, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
+import { byId, element, icon, renderCity, renderDaylight, renderForecast } from './render.js';
 import { formatDate, initializeLanguagePicker, locale, resolveLocale, setLocale, t, translatePage } from './i18n.js';
 import { cityNameInLocale } from './city-names.js';
 import { lookupLocationName, readBrowserPosition } from './location.js';
@@ -427,7 +427,7 @@ function captureScene() {
     const copy = layer.cloneNode(true);
     if (layer.localName !== 'defs') {
       copy.style.display = display;
-      const animated = '.motion, .scene-rain line';
+      const animated = '.motion';
       const originals = layer.querySelectorAll(animated);
       const copies = copy.querySelectorAll(animated);
       for (const [index, node] of originals.entries()) freezeSceneMotion(node, copies[index]);
@@ -2068,7 +2068,6 @@ document.addEventListener('wheel', (event) => {
     snapTo(detailsSection);
   }
 }, { passive: false });
-createRainDrops();
 if (!followsLocation) {
   refreshCityName(city);
   void loadWeather();
