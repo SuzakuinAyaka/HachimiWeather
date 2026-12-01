@@ -18,6 +18,8 @@ const snapHintLabel = snapHint.querySelector('span');
 const quickForecast = byId('quick-forecast');
 const forecastToggle = byId('forecast-toggle');
 const forecastPin = byId('forecast-pin');
+const forecastMobileCollapse = byId('forecast-mobile-collapse');
+const forecastMobileRestore = byId('forecast-mobile-restore');
 const cityDialog = byId('city-dialog');
 const savedCitiesList = byId('saved-cities');
 const cityAddToggle = byId('city-add-toggle');
@@ -80,6 +82,7 @@ const forcedTheme = ['light', 'dark'].includes(urlTheme) ? urlTheme : null;
 const glassMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 // 桌面端（鼠标/触控板）走滚轮提示，触屏设备仍用「松手返回封面」。
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const mobileForecastLayout = matchMedia('(max-width: 520px), (max-width: 1024px) and (pointer: coarse)');
 const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
 const supportsGlassEdge = CSS.supports('backdrop-filter', 'blur(1px)') && CSS.supports('mask-composite', 'exclude');
 const settingInputs = [...document.querySelectorAll('[data-setting]')];
@@ -159,6 +162,8 @@ function save(key, value) {
 const savedSettings = read('settings');
 const settings = { ...defaults };
 settings.coverForecastPinned = savedSettings?.coverForecastPinned !== false;
+settings.mobileForecastCollapsedFrom = [3, 7].includes(savedSettings?.mobileForecastCollapsedFrom)
+  ? savedSettings.mobileForecastCollapsedFrom : null;
 forecastPin.setAttribute('aria-pressed', String(settings.coverForecastPinned));
 const languagePicker = byId('language');
 setLocale(resolveLocale(read('locale'), navigator.languages));
@@ -788,7 +793,7 @@ function applySettings() {
   // 屏保与普通模式的默认展开互不影响。
   setForecastExpanded(forecastExpanded);
   byId('weather-message').hidden = status !== 'cached' || (saver && !settings.temperature);
-  quickForecast.parentElement.hidden = saver && !settings.forecast;
+  syncForecastVisibility();
   saverEditor.querySelector('input[name="saverExpanded"]').disabled = !settings.forecast;
   byId('saver-clock').hidden = !saver || (!settings.clock && !settings.date);
   byId('clock').hidden = !settings.clock;
@@ -1805,6 +1810,29 @@ function setForecastExpanded(expanded) {
   forecastToggle.querySelector('span').textContent = t(expanded ? 'collapse' : 'show7');
   byId('quick-title').textContent = t(expanded ? 'next7' : 'next3');
 }
+function syncForecastVisibility() {
+  const canCollapse = !saver && mobileForecastLayout.matches;
+  const collapsed = canCollapse && settings.mobileForecastCollapsedFrom !== null;
+  quickForecast.parentElement.hidden = saver && !settings.forecast;
+  quickForecast.hidden = collapsed;
+  forecastMobileCollapse.hidden = !canCollapse;
+  forecastMobileRestore.hidden = !collapsed;
+}
+mobileForecastLayout.addEventListener('change', syncForecastVisibility);
+forecastMobileCollapse.addEventListener('click', () => {
+  settings.mobileForecastCollapsedFrom = forecastExpanded ? 7 : 3;
+  save('settings', settings);
+  syncForecastVisibility();
+  forecastMobileRestore.focus({ preventScroll: true });
+});
+forecastMobileRestore.addEventListener('click', () => {
+  forecastExpanded = settings.mobileForecastCollapsedFrom === 7;
+  settings.mobileForecastCollapsedFrom = null;
+  save('settings', settings);
+  setForecastExpanded(forecastExpanded);
+  syncForecastVisibility();
+  forecastMobileCollapse.focus({ preventScroll: true });
+});
 forecastToggle.addEventListener('click', () => {
   // 点按只改变当前视图，默认值由封面设置与屏保编辑器分别控制。
   forecastExpanded = !forecastExpanded;

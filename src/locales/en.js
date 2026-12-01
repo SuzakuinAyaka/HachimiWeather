@@ -26,6 +26,8 @@ export default {
   next3: 'Next 3 days',
   next7: 'Next 7 days',
   show7: 'Show 7 days',
+  hideForecast: 'Hide forecast',
+  weatherForecast: 'Weather forecast',
   collapse: 'Show less',
   next24: 'Next 24 hours',
   temperature: 'Temperature',

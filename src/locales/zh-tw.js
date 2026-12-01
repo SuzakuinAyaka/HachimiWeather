@@ -26,6 +26,8 @@ export default {
   next3: '未來 3 天',
   next7: '未來 7 天',
   show7: '展開 7 天',
+  hideForecast: '收起預報',
+  weatherForecast: '天氣預報',
   collapse: '收合',
   next24: '未來 24 小時',
   temperature: '氣溫',

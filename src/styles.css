@@ -342,9 +342,13 @@ a { color: inherit; }
 }
 .quick-forecast h2 { color: var(--hero-text); font-size: 13px; font-weight: 600; }
 .forecast-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 3px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 12px; }
-/* 扩大原按钮的点击范围，整张卡片共用一个键盘焦点和展开状态。 */
+/* 预报天数按钮覆盖卡片，独立的收起和图钉按钮放在点击区域上方。 */
 .forecast-toggle::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
 .forecast-toggle:active::after { background: color-mix(in srgb, currentColor 8%, transparent); }
+.forecast-mobile-collapse { position: relative; z-index: 2; min-height: 44px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 12px; }
+.forecast-mobile-collapse:active { background: color-mix(in srgb, currentColor 8%, transparent); }
+.forecast-mobile-restore { display: flex; width: fit-content; margin-inline-start: auto; }
+.forecast-mobile-restore .icon { width: 14px; height: 14px; transform: rotate(-90deg); }
 @media (hover: hover) and (pointer: fine) {
   .forecast-toggle:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }

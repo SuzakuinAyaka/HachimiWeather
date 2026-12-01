@@ -26,6 +26,8 @@ export default {
   next3: '未来 3 天',
   next7: '未来 7 天',
   show7: '展开 7 天',
+  hideForecast: '收起预报',
+  weatherForecast: '天气预报',
   collapse: '收起',
   next24: '未来 24 小时',
   temperature: '气温',
