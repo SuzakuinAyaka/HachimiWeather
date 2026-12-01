@@ -347,8 +347,8 @@
   }
 }
 .scene-heading-actions { display: flex; gap: 6px; }
-.scene-list-toggle .icon { transform: rotate(-90deg); }
-.scene-list-toggle[aria-expanded='false'] .icon { transform: rotate(90deg); }
+.scene-list-toggle .icon { transform: rotate(90deg); }
+.scene-list-toggle[aria-expanded='false'] .icon { transform: rotate(-90deg); }
 .scene-list {
   display: grid;
   grid-template-rows: 1fr;
