@@ -2191,20 +2191,44 @@ setInterval(() => {
 setInterval(() => { if (!document.hidden) updateClock(); }, 1_000);
 setTimeout(() => { hero.dataset.detailsQuiet = ''; }, 5_000);
 // 滚轮与触摸滑屏的整页切换：首屏向下滚进详情，详情顶部向上滚回首屏。
-// 滚动动画走 CSS scroll-behavior 的原生平滑滚动，这里只判定手势并合并连发。
+// 切页仍由原生平滑滚动完成，提示遮罩跟随实际滚动进度。
 let snapHold = 0;
 let snapRelease;
+let snapHintFade;
+function releaseSnap() {
+  clearTimeout(snapRelease);
+  window.removeEventListener('scrollend', onSnapScrollEnd);
+  snapHold = 0;
+  if (!snapHintFade) return;
+  snapHintFade = null;
+  setSnapHint(false);
+  snapHint.style.removeProperty('--snap-hint-opacity');
+  snapHint.removeAttribute('data-scroll-fade');
+}
+function onSnapScrollEnd() {
+  // 松手可能先收到拖拽本身的 scrollend，切页还没到目标位置。
+  if (snapHintFade && Math.abs(window.scrollY - (snapHintFade.start + snapHintFade.distance)) > 1) return;
+  releaseSnap();
+}
 function snapTo(target) {
   boundaryAt = 0; // 任何整页滚动都结束越界会话
   clearTimeout(boundaryIdleTimer);
   // 切页动画期间吞掉后续连发，落位（scrollend）或短暂超时后放行。
   snapHold = Date.now() + 500;
   clearTimeout(snapRelease);
-  snapRelease = setTimeout(() => { snapHold = 0; }, 500);
-  window.addEventListener('scrollend', () => {
-    clearTimeout(snapRelease);
-    snapHold = 0;
-  }, { once: true });
+  snapRelease = setTimeout(releaseSnap, 500);
+  window.addEventListener('scrollend', onSnapScrollEnd);
+  if (snapHintActive) {
+    const distance = target.getBoundingClientRect().top;
+    if (Math.abs(distance) > 1) {
+      const opacity = Number(getComputedStyle(snapHint).opacity);
+      snapHintFade = { start: window.scrollY, distance, opacity };
+      snapHint.style.setProperty('--snap-hint-opacity', opacity);
+      snapHint.setAttribute('data-scroll-fade', '');
+    } else {
+      setSnapHint(false);
+    }
+  }
   target.scrollIntoView({ block: 'start' });
 }
 const edgeLimit = () => window.innerHeight / 4;
@@ -2242,8 +2266,15 @@ window.addEventListener('scroll', () => {
   const detailsTop = detailsSection.getBoundingClientRect().top;
   const heroTop = hero.getBoundingClientRect().top;
   const over = detailsTop > 0 && Math.abs(heroTop) >= edgeLimit();
-  // 桌面端向上滚出详情页顶即亮「继续滚动返回封面」，再滚一格就吸附回封面。
-  if (!touchOrigin && finePointer.matches) {
+  if (snapHintFade) {
+    const { start, distance, opacity } = snapHintFade;
+    const progress = Math.min(1, Math.max(0, (scrollTop - start) / distance));
+    snapHint.style.setProperty('--snap-hint-opacity', opacity * (1 - progress));
+    // 不支持 scrollend 的浏览器也能在停止滚动后清除遮罩。
+    clearTimeout(snapRelease);
+    snapRelease = setTimeout(releaseSnap, 500);
+  } else if (!touchOrigin && finePointer.matches) {
+    // 桌面端向上滚出详情页顶即亮提示，再滚一格就吸附回封面。
     setSnapHint(scrollingUp && heroTop < 0 && detailsTop > 0, 'snapToTopWheel');
   }
   if (over && !boundaryAt) {
@@ -2297,30 +2328,27 @@ document.addEventListener('touchend', (event) => {
   const [touch] = event.changedTouches;
   const origin = touchOrigin;
   const confirmed = snapHintActive;
-  const cancelled = !!origin && !confirmed && origin.everConfirmed;
   touchOrigin = null;
-  setSnapHint(false);
-  if (!origin || !touch) return;
-  const dx = touch.clientX - origin.x;
-  const dy = touch.clientY - origin.y;
-  if (cancelled) {
-    // 拖出过详情页又拖回取消：吸附回详情顶部，不停在半路；取消不受滑动距离门槛限制。
-    if (saver || dialogs.some((dialog) => dialog.open)) return;
-    if (event.cancelable) event.preventDefault();
-    snapTo(detailsSection);
+  if (!origin || !touch || saver || dialogs.some((dialog) => dialog.open)) {
+    setSnapHint(false);
     return;
   }
-  if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40) return;
-  if (saver || dialogs.some((dialog) => dialog.open)) return;
-  const deeper = dy < 0; // 手指上划 = 视口走向文档深处
+  const cancelled = !confirmed && origin.everConfirmed;
+  const dx = touch.clientX - origin.x;
+  const dy = touch.clientY - origin.y;
+  if (!cancelled && (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 40)) {
+    setSnapHint(false);
+    return;
+  }
   let target;
-  if (deeper) {
-    if (origin.detailsTop <= 0) return; // 详情页内向深处划：没有切换目标
+  if (cancelled || (dy < 0 && origin.detailsTop > 0)) {
+    // 拖回取消或从封面向下翻页时，归位到详情顶部。
     target = detailsSection;
-  } else if (confirmed) {
+  } else if (dy > 0 && confirmed) {
     target = hero; // 松手时封面仍露着 → 确认回封面
   } else {
-    return; // 未拖出详情页：普通滚动
+    setSnapHint(false);
+    return;
   }
   if (event.cancelable) event.preventDefault(); // 可以取消时，用切页取代松手后的惯性滚动。
   snapTo(target);

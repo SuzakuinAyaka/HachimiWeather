@@ -510,36 +510,43 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   -webkit-user-select: none;
   user-select: none;
 }
-/* 向顶拖动时的「松手回到顶部」浮层：跟随手指亮起，拖回即熄灭。 */
+/* 返回封面的提示与遮罩同步显隐，滚轮和触摸手势可以穿过遮罩。 */
 .snap-hint {
-  --hint-surface: var(--wallpaper-surface, var(--surface));
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 14px);
-  left: 50%;
+  inset: 0;
   z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
+  background-color: rgb(0 0 0 / .36);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, visibility .18s;
+}
+.snap-hint[data-active] { opacity: var(--snap-hint-opacity, 1); visibility: visible; }
+.snap-hint[data-scroll-fade] { transition: none; }
+.snap-hint-content {
+  --hint-surface: var(--wallpaper-surface, var(--surface));
   display: flex;
   align-items: center;
   gap: 7px;
   padding: 10px 17px;
   color: var(--wallpaper-ink, var(--ink));
   background-color: var(--hint-surface);
-  /* 高不透明度的遮罩保证亮暗壁纸上的文字对比度。 */
   background-color: color-mix(in oklab, var(--hint-surface) 92%, transparent);
   border-radius: 999px;
   box-shadow: 0 5px 18px -5px var(--glass-shadow);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  translate: -50% -10px;
-  transition: opacity .18s ease, translate .18s ease, visibility .18s;
+  translate: 0 -10px;
+  transition: translate .18s ease;
 }
-.snap-hint[data-active] { opacity: 1; visibility: visible; translate: -50% 0; }
+.snap-hint[data-active] .snap-hint-content { translate: none; }
 .snap-hint-arrow { width: 12px; height: 8px; fill: currentColor; }
-:root:not([data-performance]) .snap-hint { backdrop-filter: blur(12px); }
-@media (prefers-reduced-motion: reduce) { .snap-hint { transition-duration: 0s; } }
+:root:not([data-performance]) .snap-hint-content { backdrop-filter: blur(12px); }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); align-items: start; gap: 16px; }
 .detail-column { display: grid; min-width: 0; gap: 16px; }
 /* 纯色面板档（性能模式 / 不支持磨砂的老设备）靠柔和投影浮起；磨砂档会覆盖此 box-shadow。 */
@@ -933,7 +940,8 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 }
 
 @media (forced-colors: active) {
-  .snap-hint { color: CanvasText; background-color: Canvas; }
+  .snap-hint { background-color: transparent; }
+  .snap-hint-content { color: CanvasText; background-color: Canvas; }
   .setting input { appearance: auto; width: 19px; height: 19px; }
   .select-control select { appearance: auto; padding-inline-end: 8px; border-color: ButtonText; }
   .select-control .icon { display: none; }
