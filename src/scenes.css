@@ -359,7 +359,30 @@
     margin: auto 0;
   }
 }
-.scene-heading-actions { display: flex; gap: 6px; }
+.scene-dialog > .dialog-heading { flex-wrap: wrap; }
+.scene-heading-actions { display: flex; gap: 6px; margin-inline-start: auto; }
+@media (pointer: coarse) {
+  .scene-heading-actions { gap: 10px; }
+  .scene-heading-actions > .close-button { margin-inline-start: 4px; }
+}
+.scene-list-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  inline-size: auto;
+  min-inline-size: 44px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* 两种文案占用同一位置，展开与收起时按钮宽度保持一致。 */
+.scene-list-toggle-label { display: grid; }
+.scene-list-toggle-label > span { grid-area: 1 / 1; }
+.scene-list-toggle[aria-expanded='true'] .scene-list-expand,
+.scene-list-toggle[aria-expanded='false'] .scene-list-collapse { visibility: hidden; }
 .scene-list-toggle .icon { transform: rotate(90deg); }
 .scene-list-toggle[aria-expanded='false'] .icon { transform: rotate(-90deg); }
 .scene-list {

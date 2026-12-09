@@ -1886,6 +1886,16 @@ sceneListToggle.addEventListener('click', () => {
   setSceneListExpanded(sceneList.inert, { remember: true });
   showSelectedScene();
 });
+sceneDialog.querySelector('.scene-heading-actions').addEventListener('touchend', (event) => {
+  const button = event.target.closest('button');
+  const [touch] = event.changedTouches;
+  if (!button || !touch || !event.cancelable) return;
+  // 以手指实际落点为准，避免浏览器将按钮间隙的轻触吸附到相邻按钮。
+  const { left, right, top, bottom } = button.getBoundingClientRect();
+  if (touch.clientX < left || touch.clientX >= right || touch.clientY < top || touch.clientY >= bottom) {
+    event.preventDefault();
+  }
+}, { passive: false });
 sceneRotation.addEventListener('change', () => {
   updateRotationFields();
   updateRotationPool();
