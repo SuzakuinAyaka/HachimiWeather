@@ -122,14 +122,14 @@
   --ground: var(--wallpaper-detail-ground);
 }
 :root[data-local-wallpaper] .hero-header { text-shadow: 0 1px 5px #000; }
-:root[data-local-wallpaper] :is(.hero-control, .snap-hint) {
+:root[data-local-wallpaper] .hero-control {
   --hero-ink: var(--wallpaper-ink);
   --hero-border: var(--wallpaper-border);
   --hero-control: var(--wallpaper-surface);
   --hero-control-hover: color-mix(in srgb, var(--wallpaper-surface) 84%, var(--wallpaper-ink));
 }
 @supports (backdrop-filter: blur(1px)) {
-  :root[data-local-wallpaper]:not([data-performance]) :is(.hero-control, .snap-hint) { --hero-control: var(--wallpaper-glass); }
+  :root[data-local-wallpaper]:not([data-performance]) .hero-control { --hero-control: var(--wallpaper-glass); }
 }
 :root[data-local-wallpaper] .quick-forecast {
   --quick-background: var(--wallpaper-surface);

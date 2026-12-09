@@ -61,8 +61,7 @@
   --glass-edge-soft: #acd9c5ad;
   /* 半透明滑块，透出下方内容，滚动条更轻。 */
   --scroll-thumb: #6d8277a6;
-  /* 封面控件的基础墨色与磨砂底，供封面外的浮层（如回封面提示）沿用设置按钮观感；
-     封面内仍由 .hero 按天气与昼夜覆盖。 */
+  /* 封面控件的基础配色可随天气与昼夜变化。 */
   --hero-ink: #143831;
   --hero-control: #f3f4e4b8;
   --hero-control-hover: #fffeeced;
@@ -512,8 +511,8 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   user-select: none;
 }
 /* 向顶拖动时的「松手回到顶部」浮层：跟随手指亮起，拖回即熄灭。 */
-/* 浮层配色沿用封面设置按钮的磨砂玻璃配方（基础变量见 :root）。 */
 .snap-hint {
+  --hint-surface: var(--wallpaper-surface, var(--surface));
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
   left: 50%;
@@ -521,11 +520,13 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 16px;
-  color: var(--hero-ink);
-  background: var(--hero-control);
-  border: 1px solid var(--hero-border);
+  padding: 10px 17px;
+  color: var(--wallpaper-ink, var(--ink));
+  background-color: var(--hint-surface);
+  /* 高不透明度的遮罩保证亮暗壁纸上的文字对比度。 */
+  background-color: color-mix(in oklab, var(--hint-surface) 92%, transparent);
   border-radius: 999px;
+  box-shadow: 0 5px 18px -5px var(--glass-shadow);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -932,6 +933,7 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 }
 
 @media (forced-colors: active) {
+  .snap-hint { color: CanvasText; background-color: Canvas; }
   .setting input { appearance: auto; width: 19px; height: 19px; }
   .select-control select { appearance: auto; padding-inline-end: 8px; border-color: ButtonText; }
   .select-control .icon { display: none; }
