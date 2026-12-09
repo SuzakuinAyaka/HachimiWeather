@@ -43,6 +43,7 @@ const sceneDiscardDialog = byId('scene-discard-dialog');
 const sceneList = byId('scene-list');
 const sceneListScroll = sceneList.querySelector('.dialog-scroll');
 const sceneListToggle = byId('scene-list-toggle');
+const sceneSettingsShortcut = byId('scene-settings-shortcut');
 const scenePreviewName = byId('scene-preview-name');
 const scenePrevious = byId('scene-prev');
 const sceneNext = byId('scene-next');
@@ -1798,9 +1799,14 @@ sceneDiscardDialog.addEventListener('close', () => {
   sceneDiscardDialog.returnValue = '';
   if (discard) action?.();
 });
-function setSceneListExpanded(expanded) {
+function setSceneListExpanded(expanded, { remember = false } = {}) {
   sceneList.inert = !expanded;
   sceneListToggle.setAttribute('aria-expanded', String(expanded));
+  sceneSettingsShortcut.hidden = expanded;
+  if (remember) {
+    settings.sceneListExpanded = expanded;
+    save('settings', settings);
+  }
   updateSceneStepper();
   if (sceneDialog.open) scheduleSceneRotation();
 }
@@ -1832,13 +1838,18 @@ function selectSceneTab(tab) {
     ], { duration: 180, easing: 'ease-out' });
   }
 }
-function requestSceneTab(tab) {
-  if (tab.getAttribute('aria-selected') === 'true') return;
+function requestSceneTab(tab, { expand = false } = {}) {
+  const switching = tab.getAttribute('aria-selected') !== 'true';
+  if (!switching && !expand) return;
   const select = () => {
     selectSceneTab(tab);
-    tab.focus();
+    if (expand) {
+      setSceneListExpanded(true, { remember: true });
+      sceneListScroll.scrollTop = 0;
+    }
+    tab.focus({ preventScroll: expand });
   };
-  if (hasSceneSettingsChanges()) {
+  if (switching && hasSceneSettingsChanges()) {
     const current = sceneTabs.find((option) => option.getAttribute('aria-selected') === 'true');
     confirmSceneDiscard(() => {
       resetSceneSettingsDraft();
@@ -1846,7 +1857,7 @@ function requestSceneTab(tab) {
       syncWallpaperEffectControls(scenePreview.scene);
       applyWallpaperEffects(scenePreview.scene);
       select();
-    }, current);
+    }, expand ? sceneSettingsShortcut : current);
     return;
   }
   select();
@@ -1870,10 +1881,9 @@ for (const tab of sceneTabs) {
     requestSceneTab(target);
   });
 }
+sceneSettingsShortcut.addEventListener('click', () => requestSceneTab(sceneSettingsTab, { expand: true }));
 sceneListToggle.addEventListener('click', () => {
-  settings.sceneListExpanded = sceneList.inert;
-  setSceneListExpanded(settings.sceneListExpanded);
-  save('settings', settings);
+  setSceneListExpanded(sceneList.inert, { remember: true });
   showSelectedScene();
 });
 sceneRotation.addEventListener('change', () => {
