@@ -510,15 +510,14 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   -webkit-user-select: none;
   user-select: none;
 }
-/* 返回封面的提示与遮罩同步显隐，滚轮和触摸手势可以穿过遮罩。 */
+/* 遮罩覆盖封面，提示贴在可见封面顶部，两者随滚动同步淡出。 */
 .snap-hint {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 4;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
   background-color: rgb(0 0 0 / .36);
   opacity: 0;
   visibility: hidden;
@@ -529,6 +528,8 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 .snap-hint[data-scroll-fade] { transition: none; }
 .snap-hint-content {
   --hint-surface: var(--wallpaper-surface, var(--surface));
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
   display: flex;
   align-items: center;
   gap: 7px;
