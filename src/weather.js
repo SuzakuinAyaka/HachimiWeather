@@ -100,17 +100,6 @@ export function daylightProgress(day, clock) {
   return set > rise && current >= rise && current <= set ? (current - rise) / (set - rise) : null;
 }
 
-// 夜间进度：从当天日落到次日日出（凌晨按跨午夜折算），日出日落之间返回 null。
-// 次日日出用当天日出近似，误差只有几分钟。
-export function nightProgress(day, clock) {
-  const rise = minutesSinceMidnight(day?.sunrise);
-  const set = minutesSinceMidnight(day?.sunset);
-  const current = minutesSinceMidnight(clock);
-  if (!(set > rise)) return null;
-  const elapsed = current >= set ? current - set : current < rise ? current + 1440 - set : null;
-  return elapsed === null ? null : elapsed / (1440 - set + rise);
-}
-
 export function temperatureExtremes(hours) {
   let low = -1;
   let high = -1;
@@ -171,7 +160,7 @@ export function forecastUrl(city, unit = 'celsius') {
     longitude: city.longitude,
     current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m',
     hourly: 'temperature_2m,precipitation_probability',
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,moonrise,moonset,precipitation_probability_max',
     timezone: 'auto',
     forecast_days: '8',
     wind_speed_unit: 'ms',
@@ -210,6 +199,8 @@ export function normalizeForecast(data) {
       rain: number(daily.precipitation_probability_max?.[index]),
       sunrise: timeOfDay(daily.sunrise?.[index]),
       sunset: timeOfDay(daily.sunset?.[index]),
+      moonrise: timeOfDay(daily.moonrise?.[index]),
+      moonset: timeOfDay(daily.moonset?.[index]),
     })),
   };
 }

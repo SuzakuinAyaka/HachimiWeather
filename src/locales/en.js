@@ -45,6 +45,8 @@ export default {
   daylight: 'Sunrise & sunset',
   sunrise: 'Sunrise',
   sunset: 'Sunset',
+  moonrise: 'Moonrise',
+  moonset: 'Moonset',
   daylightProgress: '{time} local time, {percent}% of daylight elapsed',
   weatherSource: 'Weather data',
   citySource: 'Place names',

@@ -51,7 +51,27 @@ test('预报请求按当地时区覆盖今天和未来七天', async () => {
   assert.equal(url.searchParams.get('timezone'), 'auto');
   assert.equal(url.searchParams.get('forecast_days'), '8');
   assert.ok(url.searchParams.get('current').split(',').includes('is_day'));
-  assert.ok(url.searchParams.get('daily').split(',').includes('sunset'));
+  const daily = url.searchParams.get('daily').split(',');
+  assert.ok(daily.includes('sunset'));
+  assert.ok(daily.includes('moonrise'));
+  assert.ok(daily.includes('moonset'));
+});
+
+test('月出月落保留城市当地时间，独立处理当天缺少的事件', async () => {
+  const { normalizeForecast } = await import('../src/weather.js');
+  const data = normalizeForecast({
+    timezone: 'Asia/Shanghai',
+    current: { time: '2026-12-17T12:00' },
+    hourly: { time: [] },
+    daily: {
+      time: ['2026-12-17', '2026-12-18', '2026-12-19'],
+      moonrise: ['2026-12-17T11:51', '2026-12-18T12:19'],
+      moonset: [null, '2026-12-18T00:20', '2026-12-19T01:21'],
+    },
+  });
+  assert.deepEqual(data.daily.map(({ moonrise, moonset }) => [moonrise, moonset]), [
+    ['11:51', null], ['12:19', '00:20'], [null, '01:21'],
+  ]);
 });
 
 test('逐小时预报跳过已开始的小时，跨午夜连续提供 24 项', async () => {
@@ -264,19 +284,6 @@ test('白昼进度以日出和日落为边界，夜间或缺少有效时间时�
   assert.equal(daylightProgress({ sunrise: null, sunset: '17:00' }, '12:00'), null);
   assert.equal(daylightProgress({ sunrise: '17:00', sunset: '07:00' }, '12:00'), null);
   assert.equal(daylightProgress(day, '12:60'), null);
-});
-
-test('夜间进度从日落到次日日出，白昼时段与无效时间返回 null', async () => {
-  const { nightProgress } = await import('../src/weather.js');
-  const day = { sunrise: '06:00', sunset: '18:00' };
-  assert.equal(nightProgress(day, '18:00'), 0);
-  assert.equal(nightProgress(day, '22:00'), 240 / 720);
-  assert.equal(nightProgress(day, '00:00'), 360 / 720);
-  assert.equal(nightProgress(day, '05:00'), 660 / 720);
-  assert.equal(nightProgress(day, '12:00'), null);
-  assert.equal(nightProgress(day, '06:00'), null);
-  assert.equal(nightProgress({ sunrise: '17:00', sunset: '07:00' }, '22:00'), null);
-  assert.equal(nightProgress(day, '12:60'), null);
 });
 
 test('温度极值跳过缺失值，并列取最早，恒温只标记一个点', async () => {

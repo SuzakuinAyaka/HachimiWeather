@@ -610,9 +610,9 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
 .daylight-baseline, .daylight-path, .daylight-progress { fill: none; stroke: #91a59a; }
 .daylight-path { stroke-dasharray: 4 4; }
 .daylight-arc .daylight-sun { fill: #eec789; stroke: #a9703c; }
-.daylight-arc .daylight-moon { fill: #d3dded; stroke: #5c718f; }
 .daylight-times { padding-top: 10px; }
-.daylight-times div:last-child { text-align: right; }
+.daylight-times + .daylight-times { margin-top: 10px; border-top: 1px solid var(--line); }
+.daylight-times div:last-child { margin-inline-start: auto; text-align: right; }
 .daylight-times dt { margin-bottom: 3px; color: var(--muted); font-size: 13px; }
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 32px; padding-block: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .footer a { text-underline-offset: 3px; }
@@ -890,6 +890,11 @@ body[data-saver] .quick-forecast-slot { grid-column: 2; }
   :root:not([data-performance]) .dialog:not(.scene-dialog)::backdrop { background: var(--scrim); }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* 给 3px 上浮和 1px 边缘高亮留出绘制空间，保留收起时的裁切。 */
+    :root:not([data-performance]) [data-mobile-fold] #forecast-card-panel > .forecast-fold-clip {
+      margin-block-start: -4px;
+      padding-block-start: 4px;
+    }
     :root:not([data-performance]) :is(.details .panel, .quick-forecast) { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
     :root:not([data-performance]) :is(.details .panel, .quick-forecast):hover { transform: translateY(-3px); box-shadow: 0 14px 28px -14px var(--glass-shadow), inset 0 1px var(--glass-highlight); }
 

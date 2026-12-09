@@ -1,4 +1,4 @@
-import { condition, daylightProgress, nightProgress, dayNumber, degrees, temperatureExtremes } from './weather.js';
+import { condition, daylightProgress, dayNumber, degrees, temperatureExtremes } from './weather.js';
 import { formatDate, locale, t } from './i18n.js';
 
 export const byId = (id) => document.getElementById(id);
@@ -275,28 +275,27 @@ function hourlyForecast(hours, message) {
 export function renderDaylight(days, local) {
   const day = days?.find(({ date }) => date === local?.date);
   const progress = daylightProgress(day, local?.clock);
-  const night = progress === null ? nightProgress(day, local?.clock) : null;
   byId('sunrise').textContent = day?.sunrise || '—';
   byId('sunset').textContent = day?.sunset || '—';
+  byId('lunar-times').hidden = !day?.moonrise && !day?.moonset;
+  for (const event of ['moonrise', 'moonset']) {
+    const time = byId(event);
+    time.parentElement.hidden = !day?.[event];
+    time.textContent = day?.[event] ?? '';
+  }
+
   const sun = byId('daylight-sun');
-  const moon = byId('daylight-moon');
+  const drawn = byId('daylight-progress');
   sun.toggleAttribute('hidden', progress === null);
-  moon.toggleAttribute('hidden', night === null);
+  drawn.toggleAttribute('hidden', progress === null);
   byId('daylight-status').textContent = progress === null ? '' :
     t('daylightProgress', { time: local.clock, percent: Math.round(progress * 100) });
-  if (progress === null && night === null) return;
-  // 白天由太阳走弧线，夜间换成月亮从日落位置走到次日日出位置。
+  if (progress === null) return;
   // 弧线底为虚线，实线叠加层只显示已走过的部分。
   const arc = byId('daylight-path');
-  const drawn = byId('daylight-progress');
   const total = arc.getTotalLength();
-  const body = progress ?? night;
-  const point = arc.getPointAtLength(total * body);
-  drawn.setAttribute('stroke-dasharray', `${total * body} ${total}`);
-  if (progress === null) {
-    moon.setAttribute('transform', `translate(${point.x} ${point.y})`);
-    return;
-  }
+  const point = arc.getPointAtLength(total * progress);
+  drawn.setAttribute('stroke-dasharray', `${total * progress} ${total}`);
   sun.setAttribute('cx', point.x);
   sun.setAttribute('cy', point.y);
 }

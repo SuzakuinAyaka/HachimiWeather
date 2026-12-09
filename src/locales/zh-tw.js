@@ -45,6 +45,8 @@ export default {
   daylight: '日出與日落',
   sunrise: '日出',
   sunset: '日落',
+  moonrise: '月出',
+  moonset: '月落',
   daylightProgress: '當地 {time}，白晝已過 {percent}%',
   weatherSource: '天氣資料',
   citySource: '地名資料',
