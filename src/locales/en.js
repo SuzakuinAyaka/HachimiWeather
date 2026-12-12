@@ -134,6 +134,7 @@ export default {
   scenePaintedStarryNight: 'The Starry Night',
   sceneUpload: 'Upload wallpaper',
   sceneUploaded: 'My wallpapers',
+  sceneLoadError: 'Could not load this wallpaper. The previous background is still visible. Please try again.',
   sceneUploading: 'Adding…',
   sceneUploadAdded: 'Wallpaper saved in this browser',
   sceneUploadInvalid: 'Choose a readable PNG, JPG, WebP, AVIF, GIF, or BMP image.',

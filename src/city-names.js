@@ -1,5 +1,3 @@
-import { simplifiedToTraditional, traditionalToSimplified } from './chinese-characters.js';
-
 function characterMap(pairs) {
   const map = new Map();
   const characters = Array.from(pairs);
@@ -9,10 +7,23 @@ function characterMap(pairs) {
   return map;
 }
 
-const simplified = characterMap(traditionalToSimplified);
-const traditional = characterMap(simplifiedToTraditional);
+let simplified;
+let traditional;
+
+export async function loadCityCharacters(...parts) {
+  if (simplified || !parts.some((part) => /\p{Script=Han}/u.test(part))) return;
+  try {
+    const pairs = await import('./chinese-characters.js');
+    if (simplified) return;
+    simplified = characterMap(pairs.traditionalToSimplified);
+    traditional = characterMap(pairs.simplifiedToTraditional);
+  } catch {
+    // 离线时仍可显示、查询原地名。
+  }
+}
 
 function convert(text, map) {
+  if (!map) return text;
   return Array.from(text, (character) => map.get(character) ?? character).join('');
 }
 

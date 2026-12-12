@@ -91,6 +91,25 @@ test('逐小时预报跳过已开始的小时，跨午夜连续提供 24 项', a
   assert.equal(data.current.temperature, 8);
 });
 
+test('缓存逐小时预报按城市当前时间向后补齐，旧缓存只展示仍在未来的记录', async () => {
+  const { normalizeForecast, upcomingHours } = await import('../src/weather.js');
+  const time = Array.from({ length: 40 }, (_, i) =>
+    new Date(Date.UTC(2026, 11, 12, 10 + i)).toISOString().slice(0, 16));
+  const data = normalizeForecast({
+    current: { time: '2026-12-12T10:45' },
+    hourly: { time, temperature_2m: time.map((_, i) => i) },
+    daily: { time: ['2026-12-12'] },
+  });
+  const local = { date: '2026-12-12', clock: '13:59' };
+  const hours = upcomingHours(data, local);
+  assert.equal(hours.length, 24);
+  assert.equal(hours[0].time, '2026-12-12T14:00');
+  assert.equal(hours.at(-1).time, '2026-12-13T13:00');
+  assert.equal(hours.at(-1).temperature, 27);
+  assert.equal(upcomingHours({ hourly: data.hourly }, local).length, 21);
+  assert.equal(data.hourly[0].time, '2026-12-12T11:00');
+});
+
 test('缺失的温度与零度分别显示，天气码映射到对应的场景', async () => {
   const { degrees, condition } = await import('../src/weather.js');
   assert.equal(degrees(null), '—');

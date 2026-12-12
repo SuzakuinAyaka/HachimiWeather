@@ -134,6 +134,7 @@ export default {
   scenePaintedStarryNight: '星夜',
   sceneUpload: '上傳桌布',
   sceneUploaded: '我的桌布',
+  sceneLoadError: '桌布載入失敗，已保留原背景，請重試。',
   sceneUploading: '正在新增…',
   sceneUploadAdded: '桌布已儲存到此瀏覽器',
   sceneUploadInvalid: '請選擇可開啟的 PNG、JPG、WebP、AVIF、GIF 或 BMP 圖片',

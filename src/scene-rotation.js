@@ -23,7 +23,7 @@ export function nextRotationScene(scenes, excluded, current, { direction = 1, sh
     const choices = rotationCandidates(scenes, excluded, current, previous);
     return choices[Math.floor(sample() * choices.length)] ?? current;
   }
-  const sequence = direction < 0 ? [...scenes].reverse() : scenes;
+  const sequence = direction < 0 ? scenes.toReversed() : scenes;
   const split = sequence.indexOf(current) + 1;
   const ordered = [...sequence.slice(split), ...sequence.slice(0, split)];
   return ordered.find((scene) => scene !== current && !excluded.includes(scene)) ?? current;

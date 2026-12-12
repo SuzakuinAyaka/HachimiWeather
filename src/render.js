@@ -128,7 +128,7 @@ function bindHourlyScroll(scroller, headings, rows) {
       clipped = next;
     });
   };
-  scroller.addEventListener('scroll', schedule, { passive: true });
+  scroller.onscroll = schedule;
   // 列的边界只在尺寸变化时读取，横向滚动只使用缓存。
   hourlyScrollResize = new ResizeObserver(() => {
     visibleWidth = scroller.clientWidth;
@@ -141,9 +141,16 @@ function bindHourlyScroll(scroller, headings, rows) {
   for (const cell of headings.cells) hourlyScrollResize.observe(cell);
 }
 
-function hourlyTable(hours, extremes) {
-  const details = element('details', 'hourly-table');
-  const scroller = element('div', 'hourly-scroll');
+function hourlyTable(hours, extremes, details) {
+  const scroller = details.querySelector('.hourly-scroll') ?? element('div', 'hourly-scroll');
+  const left = scroller.scrollLeft;
+  // 以首个完整可见的小时为锚点，整点移除过期列时仍能阅读同一时段。
+  const previous = scroller.querySelector('thead tr');
+  const anchor = left > 0 && previous
+    ? [...previous.cells].find((cell) => cell.offsetLeft >= left + previous.cells[0].offsetWidth)
+    : null;
+  const anchorTime = anchor?.querySelector('time')?.dateTime;
+  const anchorOffset = anchor ? anchor.offsetLeft - left : 0;
   scroller.tabIndex = 0;
   scroller.setAttribute('role', 'region');
   scroller.setAttribute('aria-label', t('hourlyValues'));
@@ -179,13 +186,17 @@ function hourlyTable(hours, extremes) {
     rain.insertCell().append(element('span', 'hourly-value', percent(hour.rain)));
     previousDate = date;
   }
-  scroller.append(table);
+  scroller.replaceChildren(table);
+  if (!scroller.isConnected) details.append(element('summary'), scroller);
+  details.querySelector('summary').textContent = t('hourlyData');
+  if (left > 0) {
+    const index = hours.findIndex((hour) => hour.time === anchorTime);
+    scroller.scrollLeft = index < 0 ? left : heading.cells[index + 1].offsetLeft - anchorOffset;
+  }
   bindHourlyScroll(scroller, heading, [heading, temperature, rain]);
-  details.append(element('summary', null, t('hourlyData')), scroller);
-  return details;
 }
 
-function hourlyPlot(hours, extremes) {
+function hourlyPlot(hours, extremes, unit) {
   const width = 576;
   const height = 120;
   const gap = width / hours.length;
@@ -219,7 +230,7 @@ function hourlyPlot(hours, extremes) {
       if (extreme) {
         dot.dataset.extreme = extreme;
         dot.setAttribute('vector-effect', 'non-scaling-stroke');
-        const label = element('span', 'chart-point-label', `${degrees(hour.temperature)}C`);
+        const label = element('span', 'chart-point-label', `${Math.round(hour.temperature)}${unit}`);
         label.dataset.extreme = extreme;
         label.style.setProperty('--point-x', `${x / width * 100}%`);
         label.style.setProperty('--point-y', `${y / height * 100}%`);
@@ -241,35 +252,39 @@ function hourlyPlot(hours, extremes) {
   return plot;
 }
 
-function hourlyExtremeKey(hours, extremes) {
+function hourlyExtremeKey(hours, extremes, unit) {
   const key = element('p', 'hourly-extreme-key');
   for (const [index, type] of extremes) {
     const item = element('span', null, t(type));
     item.dataset.extreme = type;
-    item.append(element('span', 'visually-hidden', ` ${degrees(hours[index].temperature)}C`));
+    item.append(element('span', 'visually-hidden', ` ${Math.round(hours[index].temperature)}${unit}`));
     key.append(item);
   }
   return key;
 }
 
-function hourlyForecast(hours, message) {
+function hourlyForecast(hours, message, unit) {
   const figure = byId('hourly-figure');
   const empty = byId('hourly-empty');
   figure.hidden = !hours.length;
   empty.hidden = Boolean(hours.length);
   empty.textContent = message;
-  const wasOpen = figure.querySelector('details')?.open;
   hourlyScrollResize?.disconnect();
   if (!hours.length) {
     figure.replaceChildren();
     return;
   }
   const extremes = hourlyExtremes(hours);
-  const table = hourlyTable(hours, extremes);
-  table.open = Boolean(wasOpen);
-  const items = [hourlyPlot(hours, extremes)];
-  if (extremes.size) items.push(hourlyExtremeKey(hours, extremes));
-  figure.replaceChildren(...items, table);
+  // 保留 details、summary 和滚动容器本身，以免刷新打断键盘操作。
+  const details = figure.querySelector('details') ?? element('details', 'hourly-table');
+  if (!details.isConnected) figure.append(details);
+  hourlyTable(hours, extremes, details);
+  const plot = hourlyPlot(hours, extremes, unit);
+  const previous = figure.querySelector('.hourly-plot');
+  if (previous) previous.replaceWith(plot);
+  else details.before(plot);
+  figure.querySelector('.hourly-extreme-key')?.remove();
+  if (extremes.size) details.before(hourlyExtremeKey(hours, extremes, unit));
 }
 
 export function renderDaylight(days, local) {
@@ -334,6 +349,6 @@ export function renderForecast({ data, status, unit = '°C', dateStyle }) {
   byId('humidity').textContent = percent(current?.humidity);
   byId('wind').textContent = windValue(current);
   quickForecast(data?.daily ?? [], dateStyle);
-  hourlyForecast(data?.hourly ?? [], t(status === 'loading' ? 'loadingHourly' : 'noHourly'));
+  hourlyForecast(data?.hourly ?? [], t(status === 'loading' ? 'loadingHourly' : 'noHourly'), unit);
   dailyForecast(data?.daily.slice(0, 7) ?? [], t(status === 'loading' ? 'loadingDaily' : 'noDaily'), dateStyle);
 }

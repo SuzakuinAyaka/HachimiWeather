@@ -1,4 +1,4 @@
-import { cityNameInLocale } from './city-names.js';
+import { cityNameInLocale, loadCityCharacters } from './city-names.js';
 
 function validCoordinates(coords) {
   return Number.isFinite(coords?.latitude) && Math.abs(coords.latitude) <= 90 &&
@@ -36,6 +36,7 @@ export async function lookupLocationName(coords, locale, { signal, fetcher = fet
   const { city, locality, principalSubdivision, countryName } = await response.json();
   const place = [city, locality].find((part) => typeof part === 'string' && part.trim());
   if (!place) return null;
+  if (locale.startsWith('zh')) await loadCityCharacters(place, principalSubdivision, countryName);
   const name = cityNameInLocale(place.trim(), locale);
   const region = [principalSubdivision, countryName]
     .filter((part) => typeof part === 'string' && part.trim())

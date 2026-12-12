@@ -134,6 +134,7 @@ export default {
   scenePaintedStarryNight: '星月夜',
   sceneUpload: '上传壁纸',
   sceneUploaded: '我的壁纸',
+  sceneLoadError: '壁纸加载失败，已保留原背景，请重试。',
   sceneUploading: '正在添加…',
   sceneUploadAdded: '壁纸已保存到此浏览器',
   sceneUploadInvalid: '请选择可打开的 PNG、JPG、WebP、AVIF、GIF 或 BMP 图片',

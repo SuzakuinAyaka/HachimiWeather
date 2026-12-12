@@ -1,4 +1,4 @@
-import { cityNameInLocale, cityQueries } from './city-names.js';
+import { cityNameInLocale, cityQueries, loadCityCharacters } from './city-names.js';
 import { defaultLocale, t } from './i18n.js';
 
 export const defaultCity = {
@@ -111,21 +111,31 @@ export function temperatureExtremes(hours) {
   return { low, high };
 }
 
+const cityFormatters = new Map();
+
 export function cityTime(now, timezone) {
-  let formatter;
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
-  try {
-    formatter = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone || 'UTC' });
-  } catch {
-    formatter = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' });
+  const zone = timezone || 'UTC';
+  let formatter = cityFormatters.get(zone);
+  if (!formatter) {
+    try {
+      formatter = new Intl.DateTimeFormat('en-GB', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+        hourCycle: 'h23', timeZone: zone,
+      });
+    } catch {
+      return cityTime(now, 'UTC');
+    }
+    cityFormatters.set(zone, formatter);
   }
   const parts = Object.fromEntries(formatter.formatToParts(now).map(({ type, value }) => [type, value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, clock: `${parts.hour}:${parts.minute}` };
 }
 
+const cacheHours = 3;
+
 export function cacheIsUsable(data, savedAt, now) {
   const age = now.getTime() - savedAt;
-  return Number.isFinite(savedAt) && age >= 0 && age <= 3 * 60 * 60 * 1000 &&
+  return Number.isFinite(savedAt) && age >= 0 && age <= cacheHours * 60 * 60 * 1000 &&
     typeof data?.current?.time === 'string' && data.current.time.slice(0, 10) === cityTime(now, data.timezone).date;
 }
 
@@ -169,10 +179,26 @@ export function forecastUrl(city, unit = 'celsius') {
   return url;
 }
 
+export function upcomingHours(data, { date, clock }) {
+  const now = `${date}T${clock}`;
+  return data.hourly.concat(data.hourlyReserve ?? []).filter(({ time }) => time > now).slice(0, 24);
+}
+
 export function normalizeForecast(data) {
   const { current, hourly, daily } = data;
   if (typeof current?.time !== 'string' || !Array.isArray(hourly?.time) || !Array.isArray(daily?.time)) {
     throw new Error('预报响应缺少时间数据');
+  }
+  // 缓存有效期内补足未来 24 小时，多留一小时覆盖数据时间与请求时间的偏差。
+  const hours = [];
+  for (const [index, time] of hourly.time.entries()) {
+    if (time <= current.time) continue;
+    hours.push({
+      time,
+      temperature: number(hourly.temperature_2m?.[index]),
+      rain: number(hourly.precipitation_probability?.[index]),
+    });
+    if (hours.length === 24 + cacheHours + 1) break;
   }
   return {
     timezone: data.timezone,
@@ -186,11 +212,8 @@ export function normalizeForecast(data) {
       code: number(current.weather_code),
       night: current.is_day === 0,
     },
-    hourly: hourly.time.map((time, index) => ({
-      time,
-      temperature: number(hourly.temperature_2m?.[index]),
-      rain: number(hourly.precipitation_probability?.[index]),
-    })).filter(({ time }) => time > current.time).slice(0, 24),
+    hourly: hours.slice(0, 24),
+    hourlyReserve: hours.slice(24),
     daily: daily.time.map((date, index) => ({
       date,
       code: number(daily.weather_code?.[index]),
@@ -272,9 +295,17 @@ export async function searchCities(query, { locale = defaultLocale, signal, fetc
   // 中文地名可能只在中文索引中有记录，匹配后按 ID 获取英文显示名。
   const matchingLocale = locale.split('-')[0] === 'en' && /\p{Script=Han}/u.test(query) ? defaultLocale : locale;
   const count = 8;
+  await loadCityCharacters(query);
+  signal?.throwIfAborted();
   const responses = await Promise.allSettled(cityQueries(query).map((name) =>
     getJson(geocodingUrl('search', matchingLocale, { name, count }), signal, fetcher)));
   signal?.throwIfAborted();
+  // 拼音或英文查询也可能返回中文地名。
+  if (matchingLocale.startsWith('zh')) {
+    const places = responses.flatMap((response) => response.value?.results ?? []).filter(isCity);
+    await loadCityCharacters(...places.flatMap(({ name, admin1, country }) => [name, admin1, country]));
+    signal?.throwIfAborted();
+  }
   const cities = new Map();
   for (const response of responses) {
     if (response.status !== 'fulfilled') continue;
@@ -304,6 +335,7 @@ export async function localizeCity(city, locale, { signal, fetcher = fetch } = {
   if (data?.id !== city.id || typeof data.name !== 'string' || !data.name.trim()) {
     throw new Error('地名响应缺少城市信息');
   }
+  if (locale.startsWith('zh')) await loadCityCharacters(data.name, data.admin1, data.country);
   const { name, region } = normalizeCity(data, locale);
   return { ...city, name, region, locale };
 }

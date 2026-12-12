@@ -8,6 +8,7 @@
   <meta name="description" content="随天气变化的风景屏保，以及你所在城市的逐小时和七天预报。">
   <title>Hachimi Weather · 天气</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
   <link rel="stylesheet" href="./src/styles.css">
   <link rel="stylesheet" href="./src/scenes.css">
   <script type="module" src="./src/app.js"></script>
@@ -20,7 +21,6 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-    <symbol id="i-pushpin" viewBox="0 0 24 24"><path d="m16 3 5 5-3 1-3 4v3l-1 1-7-7 1-1h3l4-3 1-3ZM10.5 13.5 4 20"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
@@ -162,811 +162,6 @@
             <use href="#fir" transform="translate(1554 701) scale(2.28)"/><use href="#fir" transform="translate(1508 750) scale(1.44)"/><use href="#fir" transform="translate(1472 782) scale(1.45)"/><use href="#fir" transform="translate(1436 791) scale(1.19)"/><use href="#fir" transform="translate(1387 820) scale(1.08)"/><use href="#fir" transform="translate(1349 840) scale(.84)"/>
           </g>
         </g>
-        <g class="scene-landscape scene-coast">
-          <path fill="url(#lake)" d="M0 557Q800 550 1600 557v443H0Z"/>
-          <path fill="var(--water-light)" opacity=".42" d="M0 557q800-7 1600 0v2H0Z"/>
-          <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round">
-            <path opacity=".54" d="M530 624q350-18 699-1m-416 34q225-14 560-5m-731 59q294-29 676-16m-420 51q310-23 685-4m-569 45q318-17 554-4"/>
-            <path opacity=".32" stroke-width="2" d="M996 594h56m87 0h111m-432 46 101-4m128 38 181-4m-453 59 104-7m329 69 276-3"/>
-          </g>
-          <path fill="var(--ridge-mid)" d="M0 517Q183 531 309 582t257 48l-20 31q-93 36-246 29L0 708Z"/>
-          <path fill="var(--ridge-low)" d="M0 553q198 15 325 68l169 33-71 42L0 752Z"/>
-          <path fill="url(#near)" d="M0 604q202 30 352 108t325 60q-88 53-109 100t44 128H0Z"/>
-          <path fill="var(--shore)" d="M0 698q151 21 277 94t179 208H0Zm1600 147q-142 42-206 155h206Z"/>
-          <path fill="none" stroke="var(--water-light)" opacity=".61" stroke-width="2" d="M350 712q151 82 327 60-84 51-106 95t32 130m-183-274q130 43 282 37-89 60-111 111"/>
-          <path fill="var(--ridge-near)" d="m1238 727 30-17 21 4 28 14Zm133 41 17-13 30-3 25 17Z"/>
-        </g>
-        <g class="scene-landscape scene-canyon">
-          <path fill="var(--ridge-far)" d="M0 542 185 528l32-35 110 2 28 26 96 11 53-17 91 7 36 43 158 31 108-18 52-51 88-1 38 36 124 5 75-18 66-61 262-13 98 13v512H0Z"/>
-          <path fill="var(--ridge-mid)" d="M0 508h162l35 13 23 49 55 12 15 44 98 43 128 18 115 82v231H0Zm1600-15-224 15-54 25-18 57-88 26-61 74-154 53-198 74v183h797Z"/>
-          <path fill="var(--ridge-high)" opacity=".52" d="m0 521 165 5 34 10 16 32 55 17-68-10-23-26-179-9Zm1600-14-215 12-56 23-21 49-95 30-25 29 20-43 87-29 20-49 64-28 221-11Z"/>
-          <path fill="var(--ridge-low)" d="M0 601 207 614l65 24 66 62 97 12 87 58 203 25 37 205H0Zm1600-15-164 17-46 31-20 49-115 21-107 53-170 13-155 64 12 166h765Z"/>
-          <path fill="url(#near)" d="M0 679l165 14 73 37 94 11 76 67 177 23 150 53 26 116H0Zm1600 20-212 25-55 57-115 21-117 49-169 11-141 64-25 74h834Z"/>
-          <path fill="var(--water-light)" opacity=".48" d="M833 775q-161 22-120 49c28 20 138 18 137 41-2 22-165 34-181 63-15 26 26 49 64 72h111c-67-26-110-49-97-68 13-22 141-43 142-66 2-29-124-30-153-48q-29-18 97-43Z"/>
-          <path fill="none" stroke="var(--ridge-high)" stroke-width="2" opacity=".47" d="m0 625 210 13 53 21 47 46 123 27m-433-22 162 14 77 40 97 10 64 57m1200-214-148 20-42 26-21 47-139 30-95 45m445-56-199 22-53 55-126 27"/>
-        </g>
-        <g class="scene-landscape scene-alpine">
-          <path fill="var(--ridge-far)" d="m0 655 156-96 108 37 147-143 63 44 114-71 130 167 73-39 91 69 142-117 97 62 77-82 93 87 106-77 203 111v393H0Z"/>
-          <path fill="var(--ridge-mid)" d="M0 603 147 512l82 44 106-48 121 108L726 438l104 87 115-100 170 203 95-47 97 76 149-104 144 56v391H0Z"/>
-          <path fill="var(--ridge-high)" d="m456 616 270-178 104 87 115-100 170 203-117-90-54-70-51 67-33 15 39 41-72-35-103-80-48 56-87 31-73 59Zm-403-45 94-59 82 44 106-48 65 58-67-30-52 30-43 15-89-41Z"/>
-          <path fill="var(--ridge-low)" d="M0 654q139-18 309 40l222 21 123 47 163 3 150-40 153 6 126-63 354-27v359H0Z"/>
-          <path fill="url(#lake)" d="M0 800q402-33 742-43 375-20 858 33v210H0Z"/>
-          <path fill="var(--ridge-high)" opacity=".42" d="M563 788q179-30 391-22l-77 18 98 3-177 10 63 10-199 28 64-33Z"/>
-          <path fill="url(#near)" d="M0 714q146-10 288 55t302 82q-122 42-173 149H0Zm1600-20q-151 15-273 78t-313 70q177 59 214 158h372Z"/>
-          <path fill="var(--ridge-high)" opacity=".48" d="M0 714q146-10 288 55t302 82l-49 15-111-13-28-21-158-38-97-47-147-10Zm1600-20q-151 15-273 78t-313 70l53 18 160-24 34-25 83-19 102-50 154-22Z"/>
-        </g>
-        <g class="scene-landscape scene-chinese">
-          <path fill="var(--ridge-far)" d="M0 590q225-151 423-28 116-155 281 29 133-148 269-26 171-141 329 8 158-113 298-14v441H0Z"/>
-          <path fill="url(#lake)" d="M0 710q713-29 1600 0v290H0Z"/>
-          <path fill="var(--ridge-low)" d="M0 672q194-101 357-27l324 81q-360 23-681 156Zm1600-50q-248-65-415 51l-247 75q361-24 662 106Z"/>
-          <path fill="var(--shore)" d="M465 790q91-32 174-25 98-28 216-10 137-40 234-12l119 60-195 39-197-28-197 35Z"/>
-          <path fill="var(--ridge-low)" d="M469 665h668v96H469Z"/>
-          <path fill="var(--ridge-high)" opacity=".72" d="M480 670h640v11H480ZM454 746h692v17H454Z"/>
-          <g fill="var(--ridge-near)">
-            <path d="M479 626h146v99H479ZM975 626h146v99H975Z"/>
-            <path d="M451 634q33-17 51-53h101q18 36 51 53l-21 12H472Zm495 0q33-17 51-53h101q18 36 51 53l-21 12H967Z"/>
-          </g>
-          <path fill="none" stroke="var(--ridge-far)" stroke-width="5" d="M477 639h149M973 639h148M496 653v61m28-61v61m56-61v61m28-61v61M994 653v61m28-61v61m56-61v61m28-61v61"/>
-          <path fill="var(--ridge-mid)" d="M590 706h420v28H590Zm-22 28h464v19H568Zm-21 19h506v15H547Z"/>
-          <path fill="var(--ridge-high)" opacity=".8" d="M599 712h402v5H599Zm-19 27h440v4H580Zm-17 19h474v4H563Z"/>
-          <path fill="var(--ridge-low)" d="M619 579h362v126H619Z"/>
-          <path fill="var(--shore)" d="M634 609h332v96H634Z"/>
-          <path fill="var(--ridge-high)" opacity=".8" d="M646 623h33v37h-33zm60 0h32v37h-32zm156 0h32v37h-32zm59 0h33v37h-33z"/>
-          <path fill="none" stroke="var(--ridge-mid)" stroke-width="3" d="M662 623v37m-16-18h33M722 623v37m-16-18h32M878 623v37m-16-18h32M937 623v37m-16-18h33"/>
-          <path fill="hsl(10 43% var(--mid-light, 42%))" d="M628 596h10v109h-10zm59 0h10v109h-10zm60 0h10v109h-10zm96 0h10v109h-10zm60 0h10v109h-10zm59 0h10v109h-10zM771 625h58v80h-58z"/>
-          <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".72" d="M800 630v73M791 666v10m18-10v10"/>
-          <path fill="var(--ridge-near)" d="M562 581q95-37 137-113 101 8 202 0 42 76 137 113l-36 19H598Z"/>
-          <path fill="var(--shore)" d="M572 585q229 13 456 0l-26 15H598Z"/>
-          <path fill="none" stroke="var(--ridge-far)" stroke-linecap="round" stroke-width="3" opacity=".72" d="M596 574q202 12 408 0M700 476q100 6 200 0M711 481q-26 48-77 92M746 484q-14 46-52 92M782 485l-18 93M818 485l18 93M854 484q14 46 52 92M889 481q26 48 77 92"/>
-          <path fill="var(--ridge-high)" opacity=".58" d="M625 601h350v4H625Z"/>
-          <path fill="var(--ridge-far)" d="M766 705h68l31 66H735Z"/>
-          <path fill="none" stroke="var(--ridge-low)" stroke-width="3" d="M766 716h68M759 728h82M753 740h94M747 752h106M742 763h116"/>
-          <path fill="none" stroke="var(--water-light)" opacity=".55" d="M690 855q182-23 424 8m-343 32q222-17 368 5m-541 29q184-20 339-7"/>
-          <path fill="var(--shore)" d="M0 802q252-61 462 69l136 129H0Zm1600-95q-227 50-385 177l-88 116h473Z"/>
-        </g>
-        <g class="scene-landscape scene-japanese">
-          <path fill="var(--ridge-far)" d="M0 641Q291 603 557 534l173-137q24 8 57-2l165 149q143 76 330 92l318-30v394H0Z"/>
-          <path fill="var(--ridge-high)" d="m628 478 102-81q24 8 57-2l89 80-72-18-31-19-37 20-28-11Z"/>
-          <path fill="var(--ridge-mid)" d="M0 681q147-46 344-8l195-14 113 41 204-24q96-58 215-13l177 17 352-43v363H0Z"/>
-          <path fill="url(#lake)" d="M0 768q335-46 530-28 332 23 668-15 212-22 402 54v221H0Z"/>
-          <path fill="var(--ridge-low)" d="M505 743q230-37 460 7l-68 27-269-7Z"/>
-          <g fill="none" stroke="var(--shore)" stroke-linecap="round">
-            <path stroke-width="15" d="m662 648-22 105m158-104 21 104"/>
-            <path stroke-width="10" d="M630 681h201m-104-39v39"/>
-            <path stroke-width="12" d="M595 622q135 37 266-2m-244 24q112 12 222-2"/>
-          </g>
-          <path fill="none" stroke="var(--water-light)" opacity=".43" d="M495 805q226-13 418 0m-294 40 315-7m-196 42 340-10"/>
-          <path fill="var(--shore)" d="M0 822q266-103 498 25l98 153H0Zm1600-69q-227 58-368 173l-39 74h407Z"/>
-          <path fill="none" stroke="var(--ridge-near)" stroke-width="11" d="M1339 964q6-197-26-287m17 142q-73-42-114-138m107 52q105-78 145-159"/>
-          <path fill="var(--ridge-high)" opacity=".86" d="M1243 682q-123-3-148-52 68-42 141 13 26-101 111-91 73 21 34 65 51-65 135-63 79 36-5 75-91 39-220 44Z"/>
-        </g>
-        <g class="scene-landscape scene-london">
-          <path fill="url(#lake)" d="M0 777q768-29 1600-6v229H0Z"/>
-          <path fill="var(--ridge-far)" d="M0 630h92v-18h58v142H0ZM247 746V593h101v153ZM378 741V629h71v112ZM485 743V598h91v145ZM625 742V571h88v171ZM757 740V604h69v136ZM977 742V600h90v142ZM1100 744V577h92v167ZM1254 742V618h83v124ZM1370 747V584h86v163ZM1493 752V626h107v126Z"/>
-          <g fill="var(--ridge-mid)">
-            <path d="M0 765V688h108v77ZM149 762V652l68-49 68 49v110ZM306 761V679l41-29 42 29v82ZM410 761V662l55-44 56 44v99ZM1188 760V647l70-52 74 52v113ZM1351 762V687h82v75ZM1457 765V674l68-38 75 38v91Z"/>
-            <path fill="var(--ridge-low)" d="M217 603l68 49v110h-32V652Zm248 15 56 44v99h-29v-99Zm793-23 74 52v113h-35V647Z"/>
-          </g>
-          <path fill="var(--ridge-near)" d="M539 766V693h24v-33h18v-31h9v31h19v20h44v-26h36v26h78v-25h31v25h52v86Zm404 0v-86h42v-25h33v25h59v-18h18v-31h8v31h19v29h47v75Z"/>
-          <path fill="var(--shore)" d="M850 763V501h20v-37l27-50 26 50v37h20v262ZM534 763h635v20H534Z"/>
-          <path fill="var(--ridge-low)" d="M861 528h70v203h-70z"/>
-          <circle fill="var(--ridge-high)" cx="897" cy="555" r="22"/>
-          <path fill="none" stroke="var(--shore)" stroke-width="3" stroke-linecap="round" d="M897 541v14l10 6"/>
-          <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="5" opacity=".83" d="M177 673v18M208 670v21M239 673v18M330 694v16M363 693v16M435 678v20M465 674v24M493 678v20M583 698v23M625 699v22M670 694v27M710 697v24M751 699v22M790 693v28M827 700v21M873 601v24M897 601v24M921 601v24M873 641v24M897 641v24M921 641v24M967 700v21M1001 694v27M1041 699v22M1098 695v26M1138 708v17M1212 672v23M1245 668v27M1281 672v23M1380 702v18M1410 702v18M1492 690v21M1531 687v24M1565 690v21"/>
-          <path fill="var(--shore)" d="M0 757q252-5 534 6v17q-235-10-534-3Zm1169 6q185-9 431-10v25q-203-6-431 5ZM0 793q140-6 299 36t301 27l67 21q-182-12-353 38L123 1000H0Z"/>
-          <path fill="none" stroke="var(--water-light)" opacity=".61" d="M707 820q246-19 483-2m-384 36q230-24 500-19m-247 62 386-18"/>
-        </g>
-        <g class="scene-landscape scene-manhattan">
-          <path fill="var(--ridge-far)" d="M0 628h187v-46h59v42h94v-79h79v93h117v-52h125v51h114v-72h81v32h89v-56h84v91h113v-53h73v59h85v-91h93v67h97v-31h110v417H0Z"/>
-          <path fill="url(#lake)" d="M0 789q734-22 1600-3v214H0Z"/>
-          <path id="manhattan-mid" fill="var(--ridge-mid)" d="M0 673h118v-68h59v-20h69v124h82V590h96v76h68v-88h66v-48h85v48h24v97h72v-84h111v93h101V551h65v-22h52v22h29v137h88V584h109v93h81v-55h92v69h33v114H0Z"/>
-          <g clip-path="url(#manhattan-mid-clip)" fill="none">
-            <path stroke="var(--ridge-high)" stroke-width="3" opacity=".32" d="M348 611h56M348 630h56M348 649h56M567 547h67M567 562h67M548 594h101M548 612h101M967 565h113M967 583h113M967 601h113M967 619h113M1198 599h82M1198 617h82M1198 635h82"/>
-            <path class="scene-lights" stroke="var(--water-light)" stroke-width="5" stroke-dasharray="5 10 8 12" opacity=".78" d="M191 611h46M200 629h35M191 648h46M348 620h56M356 641h48M572 553h61M567 602h69M584 620h64M974 574h103M985 592h90M971 610h103M1200 609h82M1212 628h67M1390 642h61M1398 661h52"/>
-          </g>
-          <path id="manhattan-front" fill="var(--shore)" d="M0 779h284v-61h101v56h142v-76h98v81h330v-74h65v74h83v-98h33v-14h61v16h41v96h86v-71h80v71h196v30H0Z"/>
-          <g clip-path="url(#manhattan-front-clip)" fill="none">
-            <path stroke="var(--ridge-high)" stroke-width="3" opacity=".28" d="M1114 696h109M1114 721h109M1114 746h109"/>
-            <path class="scene-lights" stroke="var(--water-light)" stroke-width="5" stroke-dasharray="5 10 8 12" opacity=".87" d="M304 738h64M1117 708h105M1129 733h93M1117 758h97M1338 733h50M1338 750h45"/>
-          </g>
-          <g id="manhattan-chrysler">
-            <path fill="var(--ridge-near)" d="M531 781V652h23v-88h16v-36h13v-25q6-20 20-24 6-16 16-21l3-52 4 52q10 5 16 21 14 4 20 24v25h13v36h14v103h19v114Z"/>
-            <path fill="var(--ridge-low)" d="M631 517h26v54h16v210h-42Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".85" d="M622 411v52M585 514q5-14 16-18 6-15 21-24 15 9 21 24 11 4 16 18M590 521q11-20 32-30 21 10 32 30M597 525q11-14 25-20 14 6 25 20M582 533h81"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".35" d="M567 572h108M568 599h106M568 626h106M568 653h106M549 680h133M549 707h133M549 734h133"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 9" opacity=".79" d="M585 552h76M567 587h106M573 613h97M567 641h106M571 668h101M542 695h139M545 722h139M552 749h128"/>
-          </g>
-          <g id="manhattan-empire-state" transform="translate(0 -67) scale(1 1.085)">
-            <path fill="var(--ridge-near)" d="M721 781V535h17v-35h15v-25h14v-23h6v-34h4v34h6v23h15v25h16v35h19v246Z"/>
-            <path fill="var(--ridge-low)" d="M780 482h16v24h16v30h21v245h-53Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="3" opacity=".76" d="M739 539v219M755 507v251M773 479v279M789 479v279M807 508v250M821 539v219"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 8" opacity=".88" d="M758 489h33M744 519h61M730 551h96M729 575h95M733 599h92M729 623h96M733 647h93M730 671h95M729 695h93M732 719h94M730 743h95"/>
-            <path class="scene-lights" fill="none" stroke="var(--ridge-high)" stroke-width="3" stroke-linecap="round" d="M775 424v28M766 463h17M757 477h35"/>
-          </g>
-          <g id="manhattan-one-world">
-            <path fill="var(--ridge-near)" d="M906 781V721l19-276h59l26 276v60Z"/>
-            <path fill="var(--ridge-low)" d="M925 445h59l-25 336h-53Z"/>
-            <path fill="var(--ridge-mid)" opacity=".64" d="M925 445h59l-35 188Z"/>
-            <path fill="var(--tower-frame)" d="M949 445v-22h4v-54h2v-39h3v39h2v54h4v22Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".52" d="M926 447h56M925 457h60M922 483h63M918 545h74M913 617h86M909 695h96"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 11" opacity=".81" d="M931 471h43M930 497h48M928 523h51M927 550h55M925 575h62M921 600h70M920 632h73M919 660h76M916 683h82M916 710h84M916 740h86"/>
-          </g>
-          <path fill="none" stroke="var(--water-light)" opacity=".49" d="M559 848q181-7 405-14m-283 37q112-9 270-10m201 26 213-9m-959 46 365-24m97 53 296-14"/>
-          <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="2.5" stroke-linecap="round" opacity=".37" d="M573 807h85M592 822h58M726 804h108M738 821h91M950 802h80M929 819h106M960 841h74"/>
-          <path fill="var(--shore)" d="M0 881q208-39 347 13l211 106H0Zm1600-17q-175 34-255 136h255Z"/>
-        </g>
-        <g class="scene-landscape scene-shanghai">
-          <path fill="var(--ridge-far)" d="M0 647h114v-36h88v24h82v-63h72v47h102v-44h78v76h171v-38h62v24h124v-52h105v47h116v-46h93v47h120v-32h106v43h167v356H0Z"/>
-          <path id="shanghai-skyline" fill="var(--ridge-mid)" d="M0 668h88v-38h94v38h98v-62h105v68h68v-35h120v57h104v-77h71v73h57V532h12v-23h55v23h14v160h32l18-213 27-42 18 24 20 241h57v-86h102v73h78v-56h78v40h103v-32h81v359H0Z"/>
-          <path fill="var(--ridge-high)" opacity=".61" d="M936 479l27-42 18 24 20 241h-13l-20-210-15-20-18 24Z"/>
-          <path class="scene-lights" clip-path="url(#shanghai-skyline-clip)" fill="none" stroke="var(--water-light)" opacity=".78" stroke-width="4" stroke-dasharray="3 9" d="M103 646h63M297 623h69M307 641h59M472 655h83M478 675h76M821 550h49M826 568h45M820 587h49M824 606h47M944 511h22M940 534h29M938 558h32M936 584h36M935 610h39M1073 636h72M1082 655h62M1250 646h54M1255 663h48"/>
-          <path fill="var(--shore)" d="M0 751h549l41-22h327l42 19h641v25H0Z"/>
-          <path fill="url(#lake)" d="M0 772q800-8 1600 0v228H0Z"/>
-          <g id="shanghai-oriental-pearl">
-            <path fill="var(--ridge-low)" d="M685 485h10v267h-10Z"/>
-            <path fill="var(--tower-frame)" d="M684 408h12l5 79h-22Zm1-25h10l3 26h-16Zm2-31h6l2 31h-10Zm2-36h2l2 36h-6Z"/>
-            <path fill="none" stroke="var(--pearl-band)" stroke-width="2.5" d="M690 326v13M690 356v12M690 376v6M686 391h8M684 427h12M683 435h14M683 443h14M682 452h16"/>
-            <g fill="var(--pearl-rose)">
-              <ellipse cx="690" cy="409" rx="9" ry="7"/>
-              <ellipse cx="690" cy="488" rx="26" ry="20"/>
-              <ellipse cx="690" cy="663" rx="30" ry="23"/>
-            </g>
-            <path fill="var(--pearl-band)" d="M664 486h52v5h-52ZM660 660h60v6h-60Z"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="2" opacity=".65" d="M668 478q22-6 44 0M668 496q22 7 44 0M664 652q26-7 52 0M664 673q26 8 52 0"/>
-            <path fill="none" stroke="var(--tower-frame)" stroke-width="9" d="M675 503v143M705 503v143M677 681v70M704 681v70"/>
-            <path fill="var(--tower-frame)" d="M671 677l8 5-34 70h-13Zm34 4 8-5 34 76h-12Zm-12 1 8-2 24 72h-11Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="2.5" d="M673 509v134M703 509v134M673 686l-33 63M708 685l33 64M677 690v58"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="4" d="M652 720l25 16 28-19 22 11"/>
-            <g fill="var(--pearl-rose)" stroke="var(--ridge-far)" stroke-width="1">
-              <circle cx="690" cy="527" r="4"/><circle cx="690" cy="548" r="4"/><circle cx="690" cy="569" r="4"/><circle cx="690" cy="590" r="4"/><circle cx="690" cy="611" r="4"/>
-            </g>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="2" stroke-dasharray="2 3" opacity=".88" d="M666 489h47M662 663h56"/>
-            <path fill="var(--tower-frame)" d="M642 748h96l16 12H625Z"/>
-          </g>
-          <path fill="none" stroke="var(--water-light)" opacity=".53" d="M404 845q361-14 700-14m-627 50 372-8m-59 46 406-12"/>
-        </g>
-        <g class="scene-landscape scene-tokyo">
-          <path fill="var(--ridge-far)" d="M0 652h93v-62h102v37h103v-48h106v43h65v-61h77v78h218v-72h115v71h124v-41h122v36h82v-48h122v36h77v-54h113v64h81v369H0Z"/>
-          <path id="tokyo-skyline" fill="var(--ridge-mid)" d="M0 690h145v-73h80v55h76v-37h113v63h51v-46h98v45h84v-35h70v38h107v-56h91v57h96v-73h124v59h60v-50h105v61h99v-76h83v73h118v305H0Z"/>
-          <path class="scene-lights" clip-path="url(#tokyo-skyline-clip)" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="6 11" opacity=".8" d="M159 639h51M162 658h49M316 653h82M327 671h71M479 673h66M1028 647h89M1036 667h78M1208 656h76M1222 674h62M1410 641h59M1414 661h55"/>
-          <path fill="var(--ridge-low)" d="M0 747h319v-38h116v39h89v-36h116v46h103v-35h132v34h103v-29h146v24h74v-41h115v37h287v252H0Z"/>
-          <g fill="var(--ridge-near)">
-            <path id="tokyo-towers" d="M16 777V589h64v-23h34v23h31v188ZM178 765V547l28-12h62v34h18v196ZM302 767V609h39v-55h23v-39h49v39h25v213ZM454 764V604l29-25h55v185ZM837 761V598l17-15h54v178ZM968 765V575h33v-42h67v232ZM1086 761V625h36v-67h33V470l32-16 32 17v90h24v200ZM1250 759V536l35-19h53l22 19v223ZM1381 762V623h28v-45h54v184ZM1486 758V547h91v211Z"/>
-          </g>
-          <use href="#tokyo-towers" class="scene-lights" fill="url(#city-windows)" opacity=".73"/>
-          <path fill="var(--ridge-mid)" opacity=".66" d="M226 537h42v230h-24ZM390 515h23v39h25v213h-39ZM1165 479l22-25 32 17v290h-33ZM1337 520l23 16v223h-23Z"/>
-          <g id="tokyo-azabudai">
-            <path fill="var(--ridge-low)" d="M531 759V517q18-4 20-26 2-17 14-17t18 17q7 12 16 0 9-14 19-13 14 2 17 25 4 15 18 18v238Z"/>
-            <path fill="var(--ridge-near)" d="M599 491q9-14 19-13 14 2 17 25 4 15 18 18v238h-54Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".45" d="M548 524v221M566 503v242M585 510v233M604 512v231M625 506v237M640 528v216"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 11" opacity=".9" d="M541 540h103M541 562h104M543 584h101M543 606h99M542 628h102M541 650h104M542 672h102M543 694h100M543 716h99"/>
-          </g>
-          <g id="tokyo-skytree">
-            <path fill="var(--ridge-low)" d="M917 756q15-90 21-190l2-52 3-26 3-44h5l3 44 3 26 2 52q7 101 20 190Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".74" d="M949 424v65M945 615l-7 123m14-123 10 123M942 561l16 53-24 62 35 60M955 563l-16 51 24 62-38 60"/>
-            <path fill="var(--ridge-far)" d="M934 551q14-5 30 0l-3 13h-24Zm-7 57q21-8 42 0l-4 17h-34Z"/>
-            <path class="scene-lights" fill="none" stroke="#d0c5ed" stroke-width="2" opacity=".82" d="M935 554h27M930 612h36M940 629l-10 115m25-115 12 115"/>
-          </g>
-          <path fill="var(--tower-frame)" d="M624 747h292v29H624zM641 736h257v15H641z"/>
-          <path fill="none" stroke="url(#tokyo-steel)" stroke-width="10" stroke-linejoin="round" d="M639 746q53-63 81-142t45-181v-34h13v34q18 103 48 181t77 142"/>
-          <path fill="none" stroke="url(#tokyo-steel)" stroke-width="5" stroke-linejoin="round" d="M757 476h31M746 520h52M731 572h83M710 629h126M680 685h186M757 476l41 44-67 52 105 57-156 56 211 46M788 476l-42 44 68 52-104 57 156 56-213 46"/>
-          <path fill="var(--tower-white)" d="M750 469h43l-3 13h-37Zm-33 98h110l-7 21h-96Z"/>
-          <path fill="none" stroke="var(--tower-frame)" stroke-width="5" d="M725 575h94"/>
-          <path fill="none" stroke="var(--tower-white)" stroke-width="3" d="M771 346v44"/>
-          <path fill="none" stroke="var(--tokyo-orange)" stroke-width="4" d="M771 349v9m0 12v10"/>
-          <path fill="url(#near)" d="M0 784h308v-24h80v31h173l169 61 155 16 173-67h89v-31h164v34h289v196H0Z"/>
-          <path fill="none" stroke="var(--water-light)" opacity=".44" stroke-width="2" d="M644 1000q97-96 227-132m57 0q96 43 158 132m-345-83h221m-290 49h350"/>
-          <g id="tokyo-zojoji">
-            <path fill="var(--shore)" d="M821 839h167l14 12H803Z"/>
-            <path fill="var(--ridge-low)" d="M834 761h142v79H834Z"/>
-            <path fill="var(--ridge-near)" d="M791 790q52-21 66-51h88q19 31 69 48l-21 12H815Z"/>
-            <path fill="var(--shore)" d="M818 751q32-14 48-42h70q15 27 53 39l-17 11H833Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".61" d="M839 749q65 3 127-1M812 790q88 4 175-2M862 807v31M898 805v33M937 805v33M961 807v31"/>
-            <path class="scene-lights" fill="var(--water-light)" opacity=".62" d="M843 808h12v14h-12Zm25 0h14v14h-14Zm62 0h13v14h-13Zm16 0h11v14h-11Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-paris">
-          <path fill="var(--ridge-far)" d="M0 632q337-138 627-10 388-112 973-6v384H0Z"/>
-          <path id="paris-roofs" fill="var(--ridge-mid)" d="M0 706h81v-37l35-38h69l40 40v39h54v-29l27-31h71l35 31v34h74v-49l25-28h101l33 28v52h337v-30h63v-34l46-45h76l42 45v47h92v-40l31-35h82l29 34v45h177v280H0Z"/>
-          <g clip-path="url(#paris-roofs-clip)" fill="none">
-            <path stroke="var(--ridge-high)" stroke-width="4" opacity=".34" d="M85 672h136M284 684h123M490 670h150M1052 658h150M1307 664h111"/>
-            <path class="scene-lights" stroke="var(--water-light)" stroke-width="7" stroke-dasharray="6 13" opacity=".85" d="M108 692h91M304 703h88M510 692h114M1070 681h107M1070 701h108M1324 682h78M1334 701h68"/>
-          </g>
-          <path id="paris-tower" fill="var(--shore)" d="M799 362h5v49h11q15 159 39 224 17 54 66 115h-43q-21-43-75-43t-75 43h-44q49-64 67-115 22-62 39-224h10Zm-19 205-10 52 64 1-8-53Z" fill-rule="evenodd" clip-rule="evenodd"/>
-          <g clip-path="url(#paris-tower-clip)" fill="none" stroke="var(--ridge-high)" opacity=".76">
-            <path stroke-width="4" d="M786 438h32M780 470h44M774 505h56M767 548h68M753 629h96M739 661h125M727 692h148"/>
-            <path stroke-width="3" d="m787 439 36 31-45 35 56 43m-17-109-37 31 49 35-61 43m-16 82 109 62m-11-62-117 62m-5 0-23 52m54-47-24 37m113-39 27 44m-1-47 26 49"/>
-            <path class="scene-lights" stroke="var(--water-light)" stroke-width="5" stroke-dasharray="2 8" d="M798 414v142M755 636h94M741 665h121M730 695h144"/>
-          </g>
-          <path fill="url(#lake)" d="M0 776q800-23 1600-3v227H0Z"/>
-          <path fill="var(--shore)" d="M0 772q165-33 419-26l268 71-285-27Q166 795 0 878Zm1600-9q-162-22-345 4l-197 74 233-28q192-8 309 37Z"/>
-          <path fill="none" stroke="var(--water-light)" opacity=".52" d="M663 860q218-18 432-6m-504 43q246-9 427-9m-326 45 407-17"/>
-        </g>
-        <g class="scene-landscape scene-sydney">
-          <g id="art-sydney">
-            <path fill="var(--ridge-far)" d="M0 658q200-87 427-48 183 42 380 9 354-90 793-33v414H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 672h48v-73h56v52h57v-64h46v63h84v-38h67v40h115v-64h36v47h79v-59h70v73h129v-56h52v55h79v-76h62v76h68v-46h77v34h33v-72h76v58h49v-62h65v62h73v-69h72v72h68v-33h40v47H0Z"/>
-            <g fill="var(--ridge-near)">
-              <path id="sydney-towers" d="M897 704V576h67v128ZM989 706V548l24-10h51v168ZM1076 702V576h25v-81h81v207ZM1199 701V541l19-26h56v186ZM1300 703V482h37v-22h45v243ZM1410 697V534h66v163ZM1496 695V575h104v120Z"/>
-            </g>
-            <use href="#sydney-towers" class="scene-lights" fill="url(#city-windows)" opacity=".74"/>
-            <path fill="var(--ridge-low)" d="M1056 702l5-184h6l4 184Zm-13-180 7-17h29l8 17-5 10h-32Zm21-109h3v92h-3Zm-5 87 8-51 8 51Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".76" d="M1048 519h33M1052 510h25M1066 420v75"/>
-            <path fill="url(#lake)" d="M0 709q795-12 1600-13v304H0Z"/>
-            <path fill="var(--shore)" d="M0 700q107-30 236 0l-77 20-159 7Zm1090 4q158-21 510-14v28l-182 3-153-7-111 4Z"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-dasharray="5 9" opacity=".72" d="M38 701h113M1106 706h68M1200 703h182M1403 702h172"/>
-            <g class="sydney-harbour-bridge">
-              <path fill="none" stroke="var(--ridge-far)" stroke-width="7" d="M148 663C224 450 531 438 654 657M152 670C273 490 509 485 646 665"/>
-              <path id="sydney-bridge-arc" fill="none" stroke="var(--ridge-near)" stroke-width="8" d="M153 670C253 457 525 455 659 667L659 671Z"/>
-              <path fill="none" stroke="var(--ridge-near)" stroke-width="6" d="M153 670C266 504 512 501 659 667"/>
-              <g clip-path="url(#sydney-bridge-clip)" fill="none" stroke="var(--ridge-mid)" stroke-width="4">
-                <path d="M182 600v69M231 560v109M280 540v129M329 517v152M378 510v159M427 510v159M476 517v152M525 540v129M574 560v109M622 600v69"/>
-                <path d="m153 670 78-107 49 31 49-67 49 36 49-42 49 47 49-19 49 63 48-3 37 58"/>
-              </g>
-              <path fill="var(--shore)" d="M0 662h762v14H0Z"/>
-              <path fill="var(--ridge-far)" d="M129 622h39v79h-39Zm508-2h38v82h-38Z"/>
-              <path fill="var(--ridge-mid)" d="M120 626h57v12h-57Zm9 47h39v8h-39Zm500-49h54v12h-54Zm8 48h38v8h-38Z"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-dasharray="3 12" opacity=".76" d="M76 666h44M174 666h456M677 666h58"/>
-            </g>
-            <g id="sydney-opera-house">
-              <path fill="var(--ridge-mid)" d="M593 764l85-29 297-4 73 29-89 35-326 9-74-21Z"/>
-              <path fill="var(--shore)" d="M559 783l74 21 326-9 89-35v18l-90 30-327 10-72-22Z"/>
-              <path fill="var(--ridge-high)" d="M632 755q45-67 96-102-6 74-52 105Z"/>
-              <path fill="var(--ridge-high)" d="M661 756q66-132 165-175-4 120-86 177Z"/>
-              <path fill="var(--ridge-far)" d="M682 756q63-130 144-175-18 82-100 171Z"/>
-              <path fill="var(--ridge-high)" d="M735 756q66-148 164-177-8 117-107 180Z"/>
-              <path fill="var(--ridge-far)" d="M757 755q71-136 142-176-31 96-102 177Z"/>
-              <path fill="var(--ridge-high)" d="M818 758q57-110 142-137-19 96-89 139Z"/>
-              <path fill="var(--ridge-far)" d="M842 758q51-90 118-137-32 80-89 139Z"/>
-              <path fill="var(--ridge-high)" d="M897 758q42-62 98-79-16 53-58 81Z"/>
-              <path fill="var(--ridge-near)" d="M633 758h327l-6 20-322 7Z"/>
-              <path fill="none" stroke="var(--ridge-mid)" opacity=".64" stroke-width="2.5" d="M663 751q30-59 64-92M705 754q56-108 121-173M777 755q60-113 122-176M860 754q43-74 100-133"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="3.5" stroke-dasharray="5 8" opacity=".88" d="M642 767h88M744 765h105M861 764h87M634 804l321-9"/>
-            </g>
-            <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round" stroke-width="3" opacity=".49">
-              <path d="M207 757q140-11 236-4M165 807q136-12 265-7M446 872q141-23 291-17M650 909q182-16 398-22M939 824q118-9 220-9M1080 914q138-12 331-10M839 953q160-10 323-10"/>
-            </g>
-            <path fill="var(--shore)" d="M862 840h148l-20 19H878Z"/>
-            <path fill="var(--ridge-high)" d="M881 826h103l14 14H870Zm19-14h75l10 13h-98Z"/>
-            <path fill="none" stroke="var(--ridge-near)" stroke-width="5" stroke-dasharray="8 5" d="M888 834h97M901 819h71"/>
-            <path fill="none" stroke="var(--water-light)" opacity=".54" stroke-width="3" d="M867 857q-52 7-112 4m245 11q57 0 118-8"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-san-francisco">
-          <g id="art-san-francisco" class="art-san-francisco">
-            <path fill="var(--ridge-far)" d="M0 602q168-72 265-15 105 56 219 37 79-10 150 25 123-57 252-74 156-17 248-89 123-86 241 10 95 62 225 43v206H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 618q143-50 255-6 144 72 297 79L0 804Zm1600-92q-131-25-234 29-81 51-160 76-91 27-182 72l576 68Z"/>
-            <path fill="var(--water-top)" d="M0 723q158-63 298-44 359 41 711 4 283-39 591 14v303H0Z"/>
-            <path fill="var(--ridge-low)" opacity=".56" d="M0 825q202-30 421-13 259 34 521-10 379-31 658 40v158H0Z"/>
-            <path fill="var(--ridge-high)" opacity=".24" d="M1028 567q130-41 234-26 108 15 218-14 73-14 143-4l-23 22q-87-4-149 14-126 32-218 18-98-12-205 10Z"/>
-            <g fill="none" stroke="var(--golden-gate-shadow)" stroke-linecap="round">
-              <path stroke-width="5" d="M226 700Q429 635 635 352Q807 875 977 399Q1204 615 1381 658"/>
-              <path stroke-width="3" opacity=".78" d="M395 609v88M474 540v153M548 462v229M698 510v174M768 607v74M841 620v59M910 548v128M1020 439v232M1100 506v162M1180 564v101M1260 611v51M1340 646v13"/>
-            </g>
-            <path fill="var(--ridge-near)" d="M570 795h87l17 11-19 10h-91l-15-9Zm360-37h73l14 10-15 9h-77l-13-9Z"/>
-            <g fill="var(--golden-gate-shadow)">
-              <path d="M630 352h13v144h2v125h2v177h-20V620h2V494h1Zm344 47h11v105h2v108h2v150h-17V610h1V502h1Z"/>
-              <path d="M598 453h41v17h-41Zm0 83h42v17h-42Zm-2 82h46v18h-46Zm-3 83h53v16h-53ZM948 476h36v13h-36Zm-1 69h38v14h-38Zm-1 65h40v15h-40Zm-2 74h43v14h-43Z"/>
-            </g>
-            <path fill="none" stroke="var(--golden-gate-orange)" stroke-width="2.4" opacity=".78" d="M263 683v19M301 662v38M339 636v63M377 607v90M415 574v122M452 536v158M490 494v199M528 448v243M566 398v292M639 440v247M674 516v169M708 571v113M743 606v76M778 621v60M813 616v64M848 590v88M882 544v133M917 478v197M995 430v242M1038 467v204M1081 501v168M1124 532v135M1167 560v105M1209 585v79M1252 608v54M1295 627v33M1338 644v15"/>
-            <path fill="none" stroke="var(--golden-gate-orange)" stroke-width="5.5" stroke-linecap="round" d="M225 700Q414.5 625 604 344Q778 875 952 391Q1166.5 595 1381 658"/>
-            <path fill="var(--golden-gate-shadow)" d="m208 704 1169-47v15l-1169 62Zm163-3h15v75h-15Zm924-39h12v62h-12Z"/>
-            <path fill="none" stroke="var(--golden-gate-orange)" stroke-width="4" d="m208 706 1169-47M208 728l1169-58"/>
-            <path fill="none" stroke="var(--golden-gate-orange)" stroke-width="2.5" opacity=".72" d="m273 725 31-23 33 20 31-23 32 20 32-23 33 20 31-22 33 19 31-22m87 17 34-22 39 19 34-22 39 18 34-22 39 19 34-21m90 16 34-20 37 17 36-20 37 16 35-20 37 16 35-19 36 16"/>
-            <path fill="var(--golden-gate-orange)" d="M590 344h19v151h2v125h3v183h-28V619h2V493h2Zm350 47h16v112h2v109h2v154h-23V611h2V502h1Z"/>
-            <path fill="none" stroke="var(--golden-gate-highlight)" stroke-width="2.5" opacity=".78" d="M594 351v143l-3 126v176M944 398v104l-3 110v150M604 453h32M604 536h33M605 619h34M951 476h31M951 545h33M951 610h34"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-dasharray="2 11" opacity=".8" d="m247 706 1114-46"/>
-            <g class="scene-lights" fill="var(--golden-gate-highlight)"><circle cx="601" cy="342" r="3"/><circle cx="949" cy="389" r="3"/></g>
-            <path fill="var(--ridge-near)" d="M0 694q137-53 248 6l-58 39-21 30L0 799Zm1600-92q-146-33-269 32l-46 53 42-15q124 21 273 55Z"/>
-            <path fill="var(--ridge-far)" opacity=".62" d="M0 696q137-49 248 4l-39 24q-114-30-209 13Zm1600-94q-146-33-269 32l-21 25q127-49 290-9Z"/>
-            <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round" stroke-width="3" opacity=".56">
-              <path d="M237 778q105-14 203-10M386 819q91-12 180-11M678 777q93 12 170 6M634 849q159-20 291-11M994 801q112-14 215-8M1060 864q132-8 273-13M697 901q179-12 399-7M237 956q138-12 317-15"/>
-            </g>
-            <path fill="var(--shore)" d="M0 903q156-25 303 52l80 45H0Zm1600-57q-170 39-281 154h281Z"/>
-            <path fill="var(--ridge-near)" opacity=".72" d="M0 903q156-25 303 52l-93-13-58-24-152 20Zm1600-57q-170 39-281 154l89-43 58-36 134-46Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-volcano">
-          <path fill="var(--ridge-far)" d="M0 607q138-14 275-76l177 62 127-64 156 112 196-116 153 53 123-47 191 45 202-65v489H0Z"/>
-          <path fill="var(--ridge-mid)" d="M135 771q200-45 383-178l170-109 71-88 75 20 45-23 78 78 226 142 222 158v229H135Z"/>
-          <path fill="var(--ridge-low)" d="M175 802q181-45 339-141l165-83 97-135 36 40 37-33 58 42 92 133 109 51 224 109v215H175Z"/>
-          <path fill="var(--shore)" d="M0 747q202-52 365-26l130 38 141-17 181 40 108-21 233 30 442-46v255H0Z"/>
-          <path fill="var(--volcano-ember)" d="m759 396 75 20 45-23-31 42-56-8-21 33 6-37Z"/>
-          <path fill="var(--volcano-ember)" d="m827 427 23 4-34 73 50 69-20 73 35 47-24 58 22 35-47 24 10-54-30-57 16-59-38-69 20-72Z"/>
-          <path fill="var(--ridge-near)" d="M0 886q245-65 500-34l100 53-58 95H0Zm1600-16q-195-8-386 32l-110 98h496Z"/>
-          <path fill="var(--cloud)" opacity=".51" d="M773 386q-37-27-24-53 4-21-58-41-34-11-82-68 93 44 147 47 75 4 93 55 13 30-5 68Z"/>
-        </g>
-        <g class="scene-landscape scene-desert">
-          <path fill="var(--ridge-far)" d="M0 613q304-72 500-54 291 27 478 1 253-35 622 31v409H0Z"/>
-          <path fill="var(--ridge-high)" opacity=".8" d="M0 677q357-135 561-76 149 43 304 36l185 13q-275 72-469 54L0 790Z"/>
-          <path fill="var(--ridge-mid)" d="M0 741q270-85 506-64 182 16 398-39 348-89 696 91v271H0Z"/>
-          <path fill="var(--ridge-high)" opacity=".55" d="M505 677q182 16 399-39 348-89 696 91-266-109-503-52-367 89-592 0Z"/>
-          <path fill="var(--ridge-low)" d="M0 810q267-134 509-83 280 59 451 34 312-47 640 49v190H0Z"/>
-          <path fill="none" stroke="var(--ridge-high)" opacity=".43" stroke-width="2" d="M-30 819q311-128 559-59 222 62 387 45m-875 41q242-85 401-63m439 42q268-44 556-6"/>
-          <path fill="var(--shore)" d="M0 903q322-113 546-30 362 133 661-45 156-93 393-18v190H0Z"/>
-        </g>
-        <g class="scene-landscape scene-suzhou-garden">
-          <g id="art-suzhou-garden">
-            <path fill="var(--ridge-far)" d="M0 572q148-75 301-26 163-132 342-13 102-66 213-18 206-120 418 10 161-92 326-32v283H0Z"/>
-            <path fill="var(--water-top)" d="M0 717q712-49 1600-1v284H0Z"/>
-            <g opacity=".86">
-              <path fill="var(--ridge-near)" d="M471 602q-8-33 4-94l-47-37 6-5 45 23 20-53 8 3-11 54 49-47 7 7-51 61 6 88Z"/>
-              <use href="#garden-canopy" fill="var(--ridge-mid)" transform="translate(457 477) scale(.73 .48)"/>
-              <use href="#garden-canopy" fill="var(--ridge-low)" transform="translate(529 456) scale(.58 .47)"/>
-              <use href="#garden-canopy" fill="var(--ridge-mid)" transform="translate(567 481) scale(.42 .34)"/>
-            </g>
-            <path fill="var(--ridge-high)" fill-rule="evenodd" d="M0 562q305 40 735 22v153H0ZM576 737v-32a62 62 0 0 1 124 0v32ZM410 655l30-24 30 24-30 24Z"/>
-            <path fill="var(--ridge-low)" d="M0 549q318 40 746 22l-11 16Q295 606 0 567Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="6" d="M576 736v-31a62 62 0 0 1 124 0v31M410 655l30-24 30 24-30 24Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="3" d="M421 647h38M421 663h38M432 638v34M448 638v34M0 577q296 40 730 15"/>
-            <path fill="var(--ridge-low)" d="M1035 672h301v65h-301Z"/>
-            <path fill="var(--ridge-high)" opacity=".58" d="M1050 684h276v48h-276Z"/>
-            <path fill="var(--ridge-near)" d="M1013 683q39-8 70-37h217q28 23 60 31l-16 11h-315Z"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="6" d="M1106 683v50m38-50v50m38-50v50m38-50v50m38-50v50m38-50v50m-194-20h224"/>
-            <path fill="var(--ridge-near)" d="M884 628h198v113H884Z"/>
-            <path fill="var(--ridge-high)" opacity=".82" d="M898 650h170v81H898Z"/>
-            <path fill="var(--shore)" d="M832 642q76-18 138-86l17-19 17 18q59 60 143 75l-32 22-242 7Zm36 92h236v23H868Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="3" opacity=".73" d="M861 642q115-9 258-7M987 544q-32 59-84 88m84-88q33 57 88 83"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="8" d="M913 655v76m43-77v76m52-78v78m49-79v79m-151-27h160"/>
-            <path fill="var(--ridge-low)" fill-rule="evenodd" d="M653 814q123-116 257-22l-12 27q-125-54-236 14Zm59-15q70-33 143-14-74-43-143 14Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".73" d="M662 813q117-106 239-21M690 791l7 12M725 771l5 13M760 759l3 14M795 756l-1 14M830 760l-3 15M864 773l-5 13"/>
-            <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-linecap="round">
-              <path d="M576 862q91-9 181 3m62-22q89-14 225 6m-139 30q99-4 197 10m-585 45q205-27 434-12"/>
-            </g>
-            <path fill="var(--ridge-near)" d="M0 779q168-39 303 3l104 78q94 1 149 140H0Zm1600-102q-167-26-271 63l-117 149q-103 30-139 111h527Z"/>
-            <path fill="var(--ridge-mid)" fill-rule="evenodd" d="m1117 907 25-53 53-26 27-71 56-19 38 20 10 45 47 37-7 82Zm126-49 22-15 6-29 13-16 7 26-9 28-19 20Zm38 43 26-21 14 6-18 22Zm-253 54 30-47 54 15 22 54Z"/>
-            <path fill="var(--ridge-high)" opacity=".42" d="m1147 861 67-26 29-69 36-14-21 34 7 37-44 19-25 50Zm109 41 35-42 15-46 10 11 43 36-34-6-22 31Z"/>
-            <g fill="var(--ridge-mid)">
-              <ellipse cx="490" cy="887" rx="38" ry="8"/><ellipse cx="535" cy="903" rx="25" ry="6"/><ellipse cx="589" cy="875" rx="21" ry="5"/>
-              <ellipse cx="946" cy="824" rx="26" ry="6"/><ellipse cx="986" cy="836" rx="34" ry="7"/><ellipse cx="1033" cy="816" rx="20" ry="5"/>
-            </g>
-            <path fill="var(--ridge-high)" d="M483 885q-13-19 1-16 7-16 13 0 15-3 3 15ZM980 833q-11-15 1-14 6-13 11 0 12-2 2 14Z"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="3" stroke-linecap="round" d="M1152 824q-9-39-27-51m26 48q0-29 10-46m-16 47-21-22m48 5q1-36 18-58m-18 53 20-17"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-mountain-onsen">
-          <g id="art-mountain-onsen">
-            <path fill="var(--ridge-far)" d="M0 565 207 432l102-30 132 55 147 152 163 64 120-77 161-162 83-41 196 90 289 48v469H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 491q224 25 411 197 91 54 239 67l186 245H0Zm1600-24q-218-17-422 169-101 95-332 129l-102 235h856Z"/>
-            <g fill="var(--ridge-low)">
-              <use href="#fir" transform="translate(239 509) scale(3)"/><use href="#fir" transform="translate(322 573) scale(2.7)"/>
-              <use href="#fir" transform="translate(471 654) scale(2.1)"/><use href="#fir" transform="translate(1133 560) scale(3)"/>
-              <use href="#fir" transform="translate(1244 502) scale(3.6)"/><use href="#fir" transform="translate(1361 454) scale(4.2)"/>
-            </g>
-            <path fill="var(--ridge-low)" d="M0 749q400-29 785-10 435-78 815-9v270H0Z"/>
-            <path fill="var(--ridge-near)" d="M648 631h332v139H648Zm302 53h179v88H950Z"/>
-            <path fill="var(--shore)" d="m608 640 156-116 80 1 180 111-29 15-351 2Zm339 45 109-65 101 61-19 12H942Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="3" opacity=".6" d="m646 632 124-94 66 1 153 92m-323-2 113-86m-63 86 76-85m168 86-121-85"/>
-            <path fill="var(--water-light)" d="M674 660h78v77h-78zm102 0h77v77h-77zm102 0h78v77h-78zm109 45h110v42H987Z"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="5" opacity=".8" d="M699 660v77m27-77v77m76-77v77m25-77v77m76-77v77m26-77v77m90-31v42m40-42v42m-386-52h286m28 28h110"/>
-            <path fill="var(--shore)" d="M620 739h372v14H620Zm43 21h283v10H663Zm17 15h250v10H680Z"/>
-            <path fill="var(--ridge-near)" d="M456 857q114-71 313-60l198 13q91 23 152 95l-100 95H424Z"/>
-            <path fill="var(--water-top)" d="M478 864q103-62 285-52l190 13q82 23 143 82l-109 93H448Z"/>
-            <path fill="var(--water-light)" opacity=".35" d="m735 820 141 8-44 14 78 8-139 15 48-16-115-5Z"/>
-            <path class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-width="8" stroke-opacity=".5" stroke-linecap="round" d="M679 818q-24-25 8-46 21-15 9-31m98 89q-23-21 14-44 34-21 20-40m58 79q-14-19 16-34 33-17 25-33"/>
-            <path fill="var(--shore)" d="M0 786q203-34 354 68l117 146H0Zm1600-52q-199 30-338 127l-158 139h496Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-maple-mountains">
-          <g id="art-maple-mountains">
-            <path fill="var(--ridge-far)" d="M0 607 196 516l134 30 203-145 66 19 126-98 183 131 65-38 162 104 124-56 341 169v368H0Z"/>
-            <path fill="var(--ridge-high)" opacity=".47" d="m400 500 133-99 66 19 126-98 183 131-187-91-103 83-77-22Zm457 10 116-95 162 104-148-68Z"/>
-            <path fill="var(--ridge-mid)" d="M0 559q195-58 384 32l208 143 168 32 196-35q253-169 644-165v434H0Z"/>
-            <path fill="var(--ridge-low)" d="M0 611q423-58 688 197l102 192H0Zm1600-8q-322 11-603 195l-131 202h734Z"/>
-            <path fill="var(--water-top)" d="M809 752q-76 27-57 46 15 12 131 22 114 16 64 43-30 19-142 31-112 15-94 41 17 25 103 65H604q-60-56-20-92 35-30 191-55 58-8 61-17 3-8-90-20-106-15 63-64Z"/>
-            <path fill="none" stroke="var(--water-light)" stroke-width="3" opacity=".52" d="M810 817q102 14 94 26-6 15-107 28m-112 33q-43 36 48 84"/>
-            <g fill="var(--ridge-mid)">
-              <use href="#garden-canopy" transform="translate(253 625) scale(1.2)"/><use href="#garden-canopy" transform="translate(433 675) scale(1.05)"/>
-              <use href="#garden-canopy" transform="translate(585 745) scale(.77)"/><use href="#garden-canopy" transform="translate(1123 701) scale(.9)"/>
-              <use href="#garden-canopy" transform="translate(1300 650) scale(1.18)"/><use href="#garden-canopy" transform="translate(1490 625) scale(1.32)"/>
-            </g>
-            <g fill="var(--ridge-high)" opacity=".55">
-              <use href="#garden-canopy" transform="translate(355 674) scale(.61)"/><use href="#garden-canopy" transform="translate(503 724) scale(.55)"/>
-              <use href="#garden-canopy" transform="translate(1046 752) scale(.56)"/><use href="#garden-canopy" transform="translate(1189 705) scale(.62)"/>
-            </g>
-            <path fill="var(--shore)" d="M0 773q271-33 482 150l61 77H0Zm1600-14q-323 85-446 241h446Z"/>
-            <path fill="none" stroke="var(--shore)" stroke-width="15" stroke-linecap="round" d="M-30 151q220-39 462 94m-182-75q83-1 133-43m-56 80 122-5"/>
-            <g fill="var(--ridge-low)">
-              <use href="#garden-canopy" transform="translate(153 115) scale(1.5)"/><use href="#garden-canopy" transform="translate(344 137) scale(.88)"/>
-              <use href="#garden-canopy" transform="translate(445 202) scale(.57)"/>
-            </g>
-            <path fill="var(--ridge-high)" opacity=".8" d="m516 277 9 4 6-7 3 10 9 3-22 12Zm73 84 6 2 5-5 2 7 7 3-17 8Zm-201-91 10 4 7-8 3 10 13 4-25 13Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-cherry-grove">
-          <g id="art-cherry-grove">
-            <path fill="var(--ridge-far)" d="M0 602q180-95 365-41 195-99 376-23 194-106 378 10 214-93 481 35v417H0Z"/>
-            <path fill="var(--ridge-low)" d="M0 736q281-118 658-24 147 29 287 5 344-70 655 7v276H0Z"/>
-            <path fill="var(--ridge-high)" opacity=".67" d="M788 725q-70 40-14 68 47 24 174 47 131 26 32 63-70 26-213 97H527q158-105 277-134 80-21 19-43-180-69-35-98Z"/>
-            <g opacity=".67">
-              <use href="#sakura-tree" transform="translate(632 757) scale(.66)"/><use href="#sakura-tree" transform="translate(912 755) scale(.68)"/>
-              <use href="#sakura-tree" transform="translate(1080 775) scale(.82)"/>
-            </g>
-            <use href="#sakura-tree" transform="translate(530 830) scale(1.05)"/>
-            <use href="#sakura-tree" transform="translate(1000 855) scale(-1.2 1.2)"/>
-            <use href="#sakura-tree" transform="translate(273 930) scale(-1.63 1.63)"/>
-            <use href="#sakura-tree" transform="translate(1285 961) scale(1.74)"/>
-            <use href="#sakura-tree" transform="translate(48 890) scale(1.72)"/>
-            <use href="#sakura-tree" transform="translate(1544 896) scale(-1.82 1.82)"/>
-            <path fill="var(--ridge-near)" d="M0 866q247 24 489 134H0Zm1600-15q-176 36-381 149h381Z"/>
-            <path fill="var(--ridge-high)" opacity=".85" d="M664 585q-17-13 1-13l10 8Zm150-69q-10-13 4-12l7 9Zm34 146q-19-14 1-15l12 10Zm-246 81q-17-12 0-13l11 9Zm347 22q-20-13 0-15l13 10Zm-250 139q-16-12 2-12l13 7Zm363-65q-17-13 1-14l13 9Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-japanese-courtyard">
-          <g id="art-japanese-courtyard">
-            <path fill="var(--ridge-far)" d="M0 596q218-132 443-51 172-93 373-22 145-120 352-13 199-79 432 55v435H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 630q427-51 698-31 514-90 902-21v422H0Z"/>
-            <path fill="none" stroke="var(--ridge-near)" stroke-width="6" opacity=".67" d="m963 603 26-216m5 214 19-203m9 200 32-248m-5 243 37-214m-11 209 36-190m-9 184 29-151m-104 24-58-22m94 32 58-32m-26 47 67-9m-139 41-50-24"/>
-            <path fill="var(--ridge-low)" d="M0 587q532 21 954-3l646-21v99q-586 31-903 12Q310 674 0 725Z"/>
-            <path fill="none" stroke="var(--ridge-far)" opacity=".56" stroke-width="6" d="M0 605q419 18 948-4l652-20M0 650q358-26 749-18 290 3 851-23"/>
-            <path fill="var(--ridge-near)" d="M0 716q283-83 603-27 212 47 409-15 228-64 588-41v367H0Z"/>
-            <path fill="var(--ridge-mid)" d="M267 818q328-153 600-73 124 38 297-12 69 34 8 109-54 64-251 62-199-18-310 96H130Z"/>
-            <path fill="var(--ridge-high)" opacity=".72" d="m555 929 48-23 77 4 17 31-46 20-86-6Zm127-69 43-18 53 2 18 19-44 18-61-5Zm97-49 40-12 41 3 15 15-28 10-58-1Zm84-43 30-11 37 5 10 11-29 10-39-5Z"/>
-            <path fill="var(--ridge-far)" d="m763 791 19-24 24-3-5-86h40l-7 87 28 5 17 21Zm18-110v-47h64v47Zm-19-45 54-42 55 42Zm42-45 13-17 13 17-13 8Z"/>
-            <path fill="var(--shore)" d="M795 643h35v29h-35Z"/>
-            <path fill="var(--water-light)" opacity=".72" d="M805 649h14v17h-14Z"/>
-            <path fill="var(--ridge-low)" d="m934 830 14-17 48-4 28 20-12 29-57 8-21-15Z"/>
-            <ellipse fill="var(--water-top)" cx="977" cy="829" rx="33" ry="9"/>
-            <path fill="var(--shore)" d="M0 504 395 457 468 482 0 550Zm0 47 60-10v289l-60 21Zm347-61 30-3v248l-30 12Zm-347 337 368-99 89 25L0 913Z"/>
-            <path fill="var(--ridge-low)" d="M0 846 365 744l77 16L0 896Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="3" opacity=".55" d="m0 873 384-122m-247 112-45-42m166 7-41-40m132 15-38-41"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-chinese-courtyard">
-          <g id="art-chinese-courtyard">
-            <path fill="var(--ridge-far)" d="M0 595q303-89 546-65 215-131 437-16 259-97 617 25v461H0Z"/>
-            <g opacity=".72">
-              <use href="#sakura-tree" transform="translate(198 582) scale(.53 .49)"/>
-              <use href="#sakura-tree" transform="translate(366 613) scale(-.62 .66)"/>
-              <use href="#sakura-tree" transform="translate(496 622) scale(.35 .5)"/>
-              <use href="#sakura-tree" transform="translate(594 616) scale(-.39 .64)"/>
-              <use href="#sakura-tree" transform="translate(1008 620) scale(.34 .57)"/>
-              <use href="#sakura-tree" transform="translate(1116 625) scale(-.41 .59)"/>
-              <use href="#sakura-tree" transform="translate(1262 621) scale(.61 .72)"/>
-              <use href="#sakura-tree" transform="translate(1464 592) scale(-.46 .47)"/>
-            </g>
-            <path fill="var(--ridge-high)" d="M0 646l510-72h564l526 60v366H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 885l543-185h511l546 170v130H0Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="4" opacity=".37" d="m380 1000 265-300m568 300-265-300M769 1000l19-300m-494 98h1001M136 860h1330M0 945h1600"/>
-            <path fill="var(--ridge-low)" d="M542 548h517v163H542Z"/>
-            <path fill="var(--shore)" d="M492 559q108-45 153-114h303q42 62 162 103l-41 29H536Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="4" opacity=".64" d="M517 553q275 16 566-8M577 535q50-32 78-80m-27 81q37-29 49-80m10 81 27-81m27 82 13-82m42 81v-81m53 80-10-80m64 77-25-77m84 76q-33-39-52-76m114 75q-49-39-77-75"/>
-            <path fill="var(--shore)" d="M730 586h130v126H730Zm-195 112h529v18H535Z"/>
-            <path fill="var(--ridge-high)" opacity=".72" d="M568 597h126v70H568Zm332 0h126v70H900Z"/>
-            <path fill="none" stroke="var(--ridge-near)" stroke-width="5" d="M598 595v74m32-74v74m33-74v74m267-74v74m32-74v74m33-74v74m-427-49h126m-126 24h126m206-24h126m-126 24h126m-228-52v119"/>
-            <path fill="var(--water-light)" d="M782 639h4v13h-4Zm19 0h4v13h-4Z"/>
-            <path fill="var(--ridge-high)" d="M0 540l496 62v119L0 855Zm1600 5-503 60v119l503 121Z"/>
-            <path fill="var(--shore)" d="M0 464q229 63 529 110l-21 49L0 564Zm1600 3q-236 76-530 105l17 50 513-56Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="3" opacity=".55" d="m0 530 513 68m1087-68-518 66"/>
-            <path fill="var(--ridge-low)" d="M85 576l29 3v244l-29 8Zm158 20 23 3v180l-23 8Zm149 19 17 2v122l-17 5Zm1097-33 28-3v245l-28-6Zm-155 17 23-3v190l-23-7Zm-150 17 17-2v132l-17-4Z"/>
-            <path fill="var(--ridge-near)" d="M1012 795q10-47 1-110l-29-41 7-4 29 30 20-35 6 4-17 52q0 59 11 101Z"/>
-            <use href="#garden-canopy" fill="var(--ridge-mid)" transform="translate(1018 648) scale(.55)"/>
-            <path fill="var(--ridge-low)" d="M994 782h63l-9 35h-45Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-starry-grassland">
-          <path class="meadow-clear" fill="url(#sky)" d="M0 0h1600v1000H0Z"/>
-          <g id="art-starry-grassland">
-            <g class="meadow-clear">
-              <path fill="var(--ridge-high)" opacity=".11" d="M345 0h252q243 115 392 316 105 134 304 237-230-50-372-189Q662 101 345 0Z"/>
-              <g fill="none" stroke="#eef5e9" stroke-linecap="round" stroke-width="3" opacity=".72">
-                <path d="M109 155h.1m47 242h.1m64-92h.1m39-217h.1m33 419h.1m58-268h.1m47-92h.1m43 206h.1m33-172h.1m56 290h.1m38-177h.1m22-200h.1m38 272h.1m46-194h.1m24 118h.1m37 211h.1m65-110h.1m26-226h.1m58 124h.1m12 202h.1m74-121h.1m25-171h.1m58 260h.1m35-103h.1m31-190h.1m62 388h.1m36-153h.1m48-57h.1m83 159h.1m52-293h.1m57 125h.1m57-181h.1m74 257h.1"/>
-                <path opacity=".58" d="M510 47h.1m57 26h.1m37 25h.1m31 22h.1m33 22h.1m44 28h.1m36 18h.1m-22 13h.1m58 17h.1m17 25h.1m40 10h.1m19 30h.1m43 36h.1m25 15h.1m26 40h.1m25 16h.1m37 41h.1m37 15h.1m32 31h.1"/>
-              </g>
-              <path fill="#f5f2df" d="m695 232 2 9 9 2-9 2-2 9-2-9-9-2 9-2Zm223 136 2 8 8 2-8 2-2 8-2-8-8-2 8-2Zm-505-60 2 7 7 2-7 2-2 7-2-7-7-2 7-2Zm823-69 3 9 9 3-9 2-3 10-2-10-10-2 10-3Z"/>
-            </g>
-            <path fill="var(--ridge-far)" d="M0 677q207-105 431-39 179 56 349 26 207-50 394-29 202-66 426-16v381H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 677q252 44 460 15 203-19 352 36 210 64 404-8 208-71 384-56v336H0Z"/>
-            <path fill="var(--ridge-low)" d="M0 725q186-47 402 15 411 104 730-6 240 7 468 97v169H0Z"/>
-            <path fill="var(--ridge-near)" d="M0 834q244-50 451 39 280 106 599 40 248-56 550-40v127H0Z"/>
-            <path fill="none" stroke="var(--ridge-far)" opacity=".42" stroke-width="3" stroke-linecap="round" d="M534 813q149 42 324 38m-153 34q103 22 273-6m46 45q144-26 301-30m-930-38q-128-41-229-30"/>
-            <g fill="var(--shore)">
-              <path d="M0 942q241-18 402 58H0Zm1600-21q-239-4-481 79h481Z"/>
-              <use href="#meadow-grass" transform="translate(206 884) scale(2)"/><use href="#meadow-grass" transform="translate(280 919) scale(1.42)"/>
-              <use href="#meadow-grass" transform="translate(540 954) scale(1.6)"/><use href="#meadow-grass" transform="translate(635 956) scale(.85)"/>
-              <use href="#meadow-grass" transform="translate(910 961) scale(-1.25 1.25)"/><use href="#meadow-grass" transform="translate(1213 915) scale(-2.1 2.1)"/>
-              <use href="#meadow-grass" transform="translate(1433 882) scale(2.5)"/>
-            </g>
-          </g>
-        </g>
-        <g class="scene-landscape scene-guangzhou">
-          <g id="art-guangzhou">
-            <path fill="var(--ridge-far)" d="M0 672q213-60 406-36 151-65 336-18 186-47 353-3 230-68 505 16v369H0Z"/>
-            <path id="guangzhou-skyline" fill="var(--ridge-mid)" d="M0 681h95v-60h59v-23h38v82h43v-104h75v99h32v-144l18-29 35 12v159h38V563l62-13 24 19v108h39v-56h49v62h305v-58h75v56h51v-84h49v82h62v-121h73v122h40v-68h55v68h63v-42h49v42h71v89H0Z"/>
-            <path class="scene-lights" clip-path="url(#guangzhou-skyline-clip)" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 8" opacity=".78" d="M106 639h75M242 599h61M250 619h53M349 545h38M349 568h38M445 582h65M445 604h65M928 645h48M1048 618h29M1158 582h54M1158 604h54M1271 632h38M1387 657h36"/>
-            <g fill="var(--ridge-near)">
-              <path id="guangzhou-towers" d="M16 719V594h42v-40h59v165ZM136 720V510l28-17h49v227ZM230 721V601h42v-31h57v151ZM373 721V598h45v-62l39-25h46v210ZM641 725V575l33-21h48v171ZM842 725V597h27v-37h52v165ZM993 723V596h39v-70l24-26h57v223ZM1145 716V587h40v-57h54v186ZM1264 717V627h28v-54h64v144ZM1374 723V552l27-24h42v195ZM1461 718V616h62v-41h77v143Z"/>
-            </g>
-            <use href="#guangzhou-towers" class="scene-lights" fill="url(#city-windows)" opacity=".78"/>
-            <path fill="var(--ridge-mid)" opacity=".64" d="M167 493h46v226h-21ZM453 514l50-3v205h-23ZM1041 526l15-26h57v216h-36ZM1398 531l45-3v196h-21Z"/>
-            <g id="guangzhou-west-tower" transform="translate(38 0)">
-              <path fill="var(--ridge-low)" d="M521 726q14-126 16-221l2-70q7-45 33-63 25 6 35 44l5 80q3 111 15 230Z"/>
-              <path fill="var(--ridge-near)" d="M572 372q25 6 35 44l5 80q3 111 15 230h-53Z"/>
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="2.5" opacity=".5" d="M571 384q-14 43-16 112l-10 223m34-335q15 39 18 112l10 222M542 435l59 65-64 83 78 102m-10-247-67 80 77 82-80 118"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 8" opacity=".89" d="M546 442h52M546 469h54M544 496h60M543 523h63M541 550h66M540 577h68M539 604h72M538 631h76M535 658h81M533 685h86"/>
-            </g>
-            <g id="guangzhou-east-tower">
-              <path fill="var(--ridge-low)" d="M926 724V440h10v-30h13v-24h12v-28h18v32h12v30h12v39h12v265Z"/>
-              <path fill="var(--ridge-near)" d="M979 358v32h12v30h12v39h12v265h-43V382Z"/>
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="2.5" opacity=".59" d="M940 438v280M954 414v304M970 376v342M984 425v293M999 459v259"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 8" opacity=".85" d="M949 428h44M936 451h61M934 476h75M936 502h70M934 528h75M934 554h75M935 580h72M934 606h75M936 632h70M934 658h75M934 684h75"/>
-            </g>
-            <path fill="var(--ridge-low)" d="M0 707q289-32 582-12 314 27 583-8 205-15 435 29v284H0Z"/>
-            <path fill="var(--water-top)" d="M0 754q292-59 630-20 358 32 588 1 182-25 382 4v261H0Z"/>
-            <path fill="var(--shore)" d="M0 893q214-13 421 107H0Zm1600-23q-208 14-435 130h435Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="4" opacity=".64" d="M1064 714q100-71 217-64 94 10 170 59M1064 714l386-5M1120 680v33M1176 659v53M1232 651v60M1288 651v60M1344 666v44M1400 687v23"/>
-            <g id="guangzhou-opera-house" transform="translate(32 0)">
-              <path fill="var(--shore)" d="m441 719 72-14 129 6 66 22-45 12-193-9Z"/>
-              <path fill="var(--ridge-far)" d="m449 719 45-51 69-8 71 58-56 13Z"/>
-              <path fill="var(--ridge-mid)" d="m449 719 64-31 50-28 71 58-56 13Z"/>
-              <path fill="var(--ridge-high)" opacity=".67" d="m449 719 45-51 69-8-50 28Zm64-31 75 17-10 26Z"/>
-              <path fill="var(--ridge-near)" d="m610 726 39-44 37 16 22 35-37 7Z"/>
-              <path fill="var(--ridge-far)" d="m610 726 39-44 37 16-19 19Z"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="2.5" opacity=".78" d="m462 717 51-23 67 14 41 11M623 727l46-10 26 11"/>
-            </g>
-            <path fill="var(--ridge-near)" d="M702 696h193v22H702Zm-16 22h229v15H686Z"/>
-            <use href="#canton-tower-body" fill="var(--ridge-low)" stroke="var(--ridge-high)" stroke-width="4"/>
-            <g clip-path="url(#canton-tower-lattice)" fill="none" stroke="var(--water-light)" stroke-width="4" opacity=".72">
-              <path d="M748 358q36 81 128 152m-145-104q35 100 159 203M720 475q38 88 165 178M706 542q46 83 181 168m-194-95q48 60 113 104M856 356q-20 84-107 153m123-100q-29 104-160 213m176-141q-48 126-173 194m187-116q-47 85-155 154m160-86q-26 42-88 91"/>
-              <path d="M753 375q47 16 93-2m-97 50q48 14 100 0m-100 51q54 13 104 0m-108 50q52 16 109 0m-116 52q67 13 125-1m-147 59q90 15 156 0m-165 53q86 14 179 0"/>
-            </g>
-            <path fill="var(--ridge-high)" d="M789 353l8-104h5l9 104Zm-16 0h54v12h-54Z"/>
-            <circle cx="800" cy="249" r="4" fill="var(--water-light)"/>
-            <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-linecap="round" opacity=".58">
-              <path d="M404 794q95-13 198 1m113-17h171m-199 26q98 9 243-5m-215 40q65 3 131-5m-192 52q174-17 263-1m104-106q127-14 271-4m-222 56q169-17 350-13m-917 98q87-11 207-2"/>
-            </g>
-          </g>
-        </g>
-        <g class="scene-landscape scene-hong-kong">
-          <g id="art-hong-kong">
-            <path fill="var(--ridge-far)" d="M0 656q177-99 303-104 113-90 200-76 82 12 140 56 109-42 207 19 102-53 202-33 141-69 243-19 160-29 305 91v151H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 679q187-49 355-21 126-88 289-67 110-38 236 23 167-58 318-15 242-57 402 41v101H0Z"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 10 4 15" opacity=".42" d="M313 556q79-60 152-64M425 521q70-22 149 15M655 555q80-24 149 10M1080 535q114-51 200-20M1266 552q121-28 200 18"/>
-            <path id="hong-kong-skyline" fill="var(--ridge-near)" d="M0 698v-70h58v-42h73v93h41v-76h63v73h42V559h64v105h37v-80l21-22h49v117h35v-68h67v79h154v-72h31v52h41v-82h48v94h35v-56h36v57h115v-76h74v72h38V560h80v103h34v-68h83v93h38v-58h52v54h38v-81h64v95h93v36H0Z"/>
-            <path class="scene-lights" clip-path="url(#hong-kong-skyline-clip)" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 8" opacity=".65" d="M68 608h50M68 631h50M68 654h50M182 628h41M183 650h39M288 581h42M287 604h44M287 627h44M392 596h45M393 618h44M393 642h43M494 631h44M494 654h45M1109 625h51M1113 644h43M1220 584h54M1220 610h53M1220 638h53M1320 615h57M1323 637h55M1322 661h53M1473 633h46M1473 657h46"/>
-            <g id="hong-kong-bank-of-china" transform="translate(20 0)">
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="2.5" opacity=".82" d="M599 454v-57M621 448v-57M599 443h22"/>
-              <g class="scene-lights" fill="#f5ac8d"><circle cx="599" cy="397" r="2"/><circle cx="621" cy="391" r="2"/></g>
-              <path id="hong-kong-bank-of-china-body" fill="var(--ridge-near)" d="M566 701V485l45-46 38 44v115l19 23v80Z"/>
-              <path fill="var(--ridge-low)" d="M611 439l38 44v115l19 23v80h-57Z"/>
-              <path class="scene-lights" clip-path="url(#hong-kong-bank-of-china-clip)" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-dasharray="4 8" opacity=".54" d="M590 471h39M575 499h66M576 524h64M579 551h62M579 573h61M578 600h63M578 626h76M578 652h79M578 677h80"/>
-              <path id="hong-kong-bank-of-china-frame" fill="none" stroke-linejoin="round" d="M566 701V485l45-46 38 44v115l19 23v80M611 439v262M566 485l83 64-83 65 83 62 19-19M649 483l-83 67 102 107m-19-59-83 70 45 33"/>
-              <use href="#hong-kong-bank-of-china-frame" stroke="var(--ridge-high)" stroke-width="2.6" opacity=".68"/>
-              <use href="#hong-kong-bank-of-china-frame" class="scene-lights" stroke="#d5ebf9" stroke-width="1.7" opacity=".96"/>
-            </g>
-            <g id="hong-kong-cheung-kong-center">
-              <path fill="var(--ridge-near)" d="M689 701V508l55-10 24 9v194Z"/>
-              <path fill="var(--ridge-low)" d="M744 498l24 9v194h-24Z"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="3" stroke-dasharray="3 6" opacity=".76" d="M696 528h64M696 547h64M696 566h64M696 585h64M696 604h64M696 623h64M696 642h64M696 661h64M696 680h64"/>
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".76" d="M689 508l55-10 24 9"/>
-            </g>
-            <g id="hong-kong-hsbc">
-              <path fill="var(--ridge-low)" d="M785 701V612h12v-29h17v-15h49v15h18v23h12v95Z"/>
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".69" d="M800 586v115M817 572v129M860 572v129M878 586v115M797 611h84M785 642h108M785 674h108M801 612l16 30-16 32 16 23m61-85-18 30 18 32-18 23"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 8" opacity=".83" d="M821 579h36M804 599h70M793 628h92M793 658h92M793 686h92"/>
-            </g>
-            <g id="hong-kong-two-ifc" transform="translate(-46 0)">
-              <path fill="var(--ridge-near)" d="M990 702l6-238 8-35 9-14v-29h6v23h22v-23h6v28l9 14 9 34 8 240Z"/>
-              <path fill="var(--ridge-low)" d="M1044 415l12 13 9 34 8 240h-29Z"/>
-              <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".67" d="M1011 426h38M1004 446h51M1007 459l-3 243M1021 420v282M1035 420v282M1050 449l8 253"/>
-              <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 9" opacity=".77" d="M1008 477h49M1007 500h51M1006 525h52M1006 549h53M1006 573h54M1005 597h56M1005 621h57M1004 645h59M1003 669h61"/>
-            </g>
-            <g id="hong-kong-observation-wheel" transform="translate(-15 0)" fill="none" stroke="var(--ridge-high)" opacity=".82">
-              <circle cx="950" cy="660" r="33" stroke-width="3"/>
-              <path stroke-width="1.5" d="M950 627v66M917 660h66m-56-23 46 46m0-46-46 46M938 629l24 62m19-43-62 24m18 18 26-60m18 45-62-30"/>
-              <path stroke-width="3.5" d="m937 699 13-39 13 39"/>
-              <circle cx="950" cy="660" r="4" fill="var(--ridge-high)"/>
-            </g>
-            <path fill="var(--water-top)" d="M0 709q777-17 1600-6v297H0Z"/>
-            <path fill="var(--ridge-near)" opacity=".4" d="M0 817q211-18 393-12 210 17 425 4 363-18 782 12v179H0Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".5" d="M0 705q777-17 1600-6"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 8 13 8" opacity=".71" d="M35 702h215M272 700h214M508 698h297M831 697h302M1160 696h198M1383 697h179"/>
-            <g class="scene-lights" fill="none" stroke-width="3" stroke-linecap="round" opacity=".57">
-              <path stroke="#bdd5e8" d="M599 713h72M588 730h45m15 1h40M602 751h59M586 774h87M605 797h52M948 717h76M953 736h64M937 762h51m14 2h33M954 788h72"/>
-              <path stroke="var(--water-light)" d="M694 715h68M776 721h102M702 736h59M783 745h84M688 758h81M780 776h65M804 813h60M220 740h66M353 765h91M1145 734h91M1254 754h98"/>
-              <path stroke="#a8b9e7" d="M901 713h68M913 730h34M897 748h60M913 769h37"/>
-            </g>
-            <g class="scene-water motion" fill="none" stroke="var(--water-light)" stroke-linecap="round" stroke-width="2.5" opacity=".35">
-              <path d="M278 777q170-12 305 3M156 838q155-11 262 2M890 787q115-10 249 1M950 851q117 8 249-2M405 903q114-7 223 7M805 918q152 15 328-8M135 957q98-17 198-13"/>
-            </g>
-            <g id="hong-kong-star-ferry">
-              <path fill="var(--shore)" d="M674 820q80 3 181-8l-21 28H706Z"/>
-              <path fill="var(--ridge-high)" d="M700 803h129l14 12-153 9ZM718 783h100l8 18H708Z"/>
-              <path fill="var(--ridge-low)" d="M707 778h114l7 6H705Zm-14 21h142l5 6H690Zm58-32h14l-2 11h-12Z"/>
-              <path fill="none" stroke="var(--ridge-near)" stroke-width="5" stroke-dasharray="8 6" d="M718 791h100M703 810h128"/>
-            </g>
-            <path fill="none" stroke="var(--water-light)" stroke-width="3" stroke-linecap="round" opacity=".5" d="M681 828q-57 5-112-1m119 18q-89 10-182 2M805 855q53 2 107-9"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-taipei">
-          <g id="art-taipei">
-            <path fill="var(--ridge-far)" d="M0 625q118-101 219-108 90-104 183-97 109 6 202 115 142-68 266-26 122-22 233-89 104-58 203 40 168-11 294 107v433H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 643q159-59 290-45 191-47 369-15 165-38 334-1 247-42 607 18v400H0Z"/>
-            <path id="taipei-skyline" fill="var(--ridge-low)" d="M0 715h73v-73h47v25h29v56h29v-117h61v114h38v-75h39v72h28v-55h56v59h32v-103h70v103h35v-64h61v67h34v-48h61v55h201v-68h54v55h29v-100h65v103h27v-64h49v77h40v-150h64v146h30v-101h56v105h32v-72h59v70h65v-47h44v148H0Z"/>
-            <path class="scene-lights" clip-path="url(#taipei-skyline-clip)" fill="none" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 9" opacity=".76" d="M188 629h41M196 652h33M285 665h22M355 681h33M445 642h44M446 663h42M548 678h40M643 700h39M904 679h36M989 643h42M989 668h42M1079 680h29M1170 608h41M1170 633h40M1171 657h40M1262 653h34M1262 679h34M1351 691h39"/>
-            <path fill="var(--ridge-near)" d="M756 761l11-79h68l12 79Zm23-391 9-47h24l10 47Zm14-48 4-84h6l4 84Z"/>
-            <path fill="var(--ridge-high)" d="M796 252h8v-25h-8Zm-11 73h30l-2 8h-26Zm-11 44h52v12h-52Z"/>
-            <path fill="var(--ridge-near)" d="M755 381h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Zm0 40h90l-12 38h-66Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="4" opacity=".68" d="M756 383h87m-87 40h87m-87 40h87m-87 40h87m-87 40h87m-87 40h87m-87 40h87m-87 40h87m-81 95h78"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="4" opacity=".75" d="m786 390 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-25 17 3 23m25-23-3 23m-19 15v48m14-48v48"/>
-            <path class="scene-lights" fill="none" stroke="var(--water-light)" stroke-width="5" stroke-dasharray="5 9" opacity=".85" d="M775 399h50M775 439h50M775 479h50M775 519h50M775 559h50M775 599h50M775 639h50M775 679h50"/>
-            <path fill="var(--ridge-near)" d="M0 772q286-37 651-21 576-28 949 15v234H0Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".45" d="M260 816q178-22 400-8m316-15q145-19 296-5m-777 67q76-4 175 1m102 2q230-23 419 3"/>
-            <path fill="var(--shore)" d="M0 895q224-31 443 31 96 25 160 74H0Zm1600-75q-249 26-436 116l-111 64h547Z"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-qingming-scroll">
-          <g id="art-qingming-scroll">
-            <path fill="var(--ridge-far)" d="M0 507q183 42 361-24 165-53 362-21 332-111 877-27v565H0Z"/>
-            <path fill="var(--water-top)" d="M0 563q307-17 535 44 279 72 502 5 260-87 563-63v451H0Z"/>
-            <path fill="var(--ridge-high)" d="M0 623q228-74 462 22 197 70 227 193l-68 162H0Zm1600-99q-234-20-431 76-132 56-153 125l38 115 177 160h369Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="4" opacity=".7" d="M0 643q228-71 455 18 184 66 216 180M1600 540q-226-17-424 80-113 47-147 110l40 105 170 151"/>
-            <g opacity=".76">
-              <use href="#scroll-house" transform="translate(227 499) scale(1.1)"/><use href="#scroll-house" transform="translate(360 523) scale(.74)"/>
-              <use href="#scroll-house" transform="translate(492 544) scale(.94)"/><use href="#scroll-house" transform="translate(1096 496) scale(.7)"/>
-              <use href="#scroll-house" transform="translate(1192 475) scale(.95)"/><use href="#scroll-house" transform="translate(1315 480) scale(1.15)"/>
-              <use href="#scroll-house" transform="translate(1452 505) scale(.88)"/>
-            </g>
-            <path fill="var(--ridge-low)" d="M491 771q110-162 264-201 168-50 330 98l-20 31q-144-119-302-77-149 45-245 177Z"/>
-            <path fill="var(--ridge-mid)" d="M477 756q122-165 278-201 175-49 342 101l-17 22Q916 540 761 584q-151 36-268 192Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".88" d="M483 757q107-152 272-198 169-44 332 99m-573 83 19 12m14-52 18 15m15-51 14 16m25-47 11 14m26-39 11 14m29-34 6 16m41-30 3 17m36-25 1 21m38-26-2 23m44-24-6 25m40-17-8 21m41-8-8 17m49 3-10 15m45 10-10 14m43 11-8 15"/>
-            <g opacity=".83">
-              <use href="#scroll-figure" transform="translate(575 671) scale(.7)"/><use href="#scroll-figure" x="651" y="611"/><use href="#scroll-figure" x="715" y="573"/>
-              <use href="#scroll-figure" x="767" y="557"/><use href="#scroll-figure" transform="translate(800 554) scale(.82)"/>
-              <use href="#scroll-figure" x="853" y="551"/><use href="#scroll-figure" x="918" y="570"/><use href="#scroll-figure" x="954" y="585"/><use href="#scroll-figure" x="1020" y="615"/>
-              <use href="#scroll-figure" x="426" y="744"/><use href="#scroll-figure" x="443" y="769"/><use href="#scroll-figure" x="1155" y="714"/>
-            </g>
-            <path fill="var(--ridge-low)" d="M719 801q91 27 200 3l-26 31H756Zm56-46 27-10 59 12 17 40-109 5Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="3" d="M819 748v-83l32 78M740 845q83 19 166 0"/>
-            <g fill="var(--ridge-mid)" stroke="var(--ridge-low)" stroke-width="2" opacity=".8">
-              <path d="M363 803q39-35 80 4-39-13-80-4ZM1113 722q44-39 90 4-44-13-90-4Z"/>
-              <path fill="none" d="M402 796v51M1157 715v59"/>
-            </g>
-            <g fill="none" stroke="var(--ridge-mid)" stroke-width="2.5" opacity=".5" stroke-linecap="round">
-              <path d="M684 888q53 13 97 7M782 914q90 13 180-9M675 949q90 11 144 2M863 964q121 9 202-13"/>
-            </g>
-            <use href="#scroll-house" transform="translate(219 865) scale(2.1)"/><use href="#scroll-house" transform="translate(415 905) scale(1.42)"/>
-            <use href="#scroll-house" transform="translate(1218 862) scale(1.6)"/><use href="#scroll-house" transform="translate(1434 911) scale(1.85)"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-great-wave">
-          <g id="art-great-wave">
-            <path fill="var(--ridge-far)" d="M0 651q361-23 660 1 466 28 940-25v373H0Z"/>
-            <g id="great-wave-fuji" transform="translate(18 0)">
-              <path id="great-wave-fuji-body" fill="var(--ridge-mid)" d="M781 721q64-45 96-100 40-65 57-104l13 2 15-2q24 45 65 106 33 48 99 92l18 28H758Z"/>
-              <g clip-path="url(#great-wave-fuji-clip)">
-                <path fill="var(--ridge-low)" opacity=".48" d="m949 515 19 5 68 109 108 93v24H931q67-79 38-151Z"/>
-                <path fill="var(--ridge-high)" d="M876 603l40-87 71-11 42 97-38-21-11 7-13-15-12 6-14-12-14 18-12-8-14 12Z"/>
-                <path fill="none" stroke="var(--ridge-far)" stroke-width="2.5" opacity=".69" d="M930 586q-21 37-57 77m88-76q18 54 56 92"/>
-              </g>
-            </g>
-            <path fill="var(--water-top)" d="M0 738q289-38 584-19 240 16 494-36 339-64 522-144v461H0Z"/>
-            <g fill="var(--ridge-low)">
-              <path id="great-wave-crest" d="M0 672C168 728 241 643 326 537C421 418 493 357 584 347c97-11 176 50 224 131 36 60 68 99 103 93-22 39-66 44-111 14-36-24-62-50-89-86 14 72 55 136 113 188 63 57 143 90 230 100-127 74-289 118-457 151C351 985 155 971 0 935Z"/>
-            </g>
-            <g clip-path="url(#great-wave-crest-clip)">
-              <path fill="var(--ridge-mid)" d="M0 708c154 69 261-53 359-175 81-102 157-145 228-147-76 28-135 110-191 208C277 805 151 891 0 844Z"/>
-              <path fill="none" stroke="var(--water-light)" stroke-width="4" opacity=".66" stroke-linecap="round" d="M0 733c152 72 258-46 369-176 46-54 87-92 133-117M132 795c96-10 174-110 233-212M678 559c37 79 95 151 166 188"/>
-              <path id="great-wave-foam" fill="var(--ridge-high)" d="M263 564c126-180 219-244 331-244 125-4 214 85 274 184 27 45 52 61 72 61-10 18-20 27-37 30-16 3-27-7-35-21-2 12-10 16-21 9-15-9-23-31-32-50 2 14-7 18-18 12-16-9-22-31-34-46-3 12-14 14-25 3-13-13-19-31-32-43 0 14-11 17-22 8-17-15-29-27-42-33 1 15-12 15-27 6-29-18-51-17-74-4-20 12-36 12-45-3-89 38-160 77-233 131Z"/>
-              <g clip-path="url(#great-wave-foam-clip)">
-                <path fill="none" stroke="var(--ridge-mid)" stroke-width="4" stroke-linecap="round" d="M339 517c80-77 154-127 227-143 91-19 166 25 220 98 40 55 60 102 103 111M421 480q133-105 248-69"/>
-              </g>
-            </g>
-            <path fill="var(--water-top)" d="M0 814c135 30 227 1 315-40 86-39 143-24 204 26 83 67 196 99 331 91 259-14 572-107 750-243v352H0Z"/>
-            <path fill="var(--ridge-high)" opacity=".79" d="M0 839c130 34 226-15 326-53 79-30 126-8 188 37 84 62 192 88 326 79 250-17 550-99 760-239v37c-200 130-471 218-750 247-160 16-282-19-370-79-61-41-98-62-177-32C204 877 114 927 0 902Z"/>
-            <path fill="var(--ridge-near)" d="M0 939c107 12 215-21 321-62 75-31 110-13 181 31 56 37 123 70 211 92H0Zm1600-44q-230 33-398 105h398Z"/>
-            <g transform="translate(119 56)">
-              <path fill="var(--ridge-low)" d="M964 760q110 36 215-7l-19 26q-105 26-172 1Z"/>
-              <path fill="var(--ridge-high)" opacity=".82" d="M979 760q111 23 179-9l7 8q-100 34-180 15Z"/>
-            </g>
-            <g fill="var(--ridge-high)" opacity=".82"><circle cx="886" cy="545" r="6"/><circle cx="909" cy="548" r="4"/><circle cx="922" cy="523" r="3"/><circle cx="865" cy="516" r="4"/><circle cx="838" cy="474" r="4"/></g>
-            <path fill="none" stroke="var(--water-light)" stroke-width="3" opacity=".62" stroke-linecap="round" d="M1005 923q278-45 553-181M64 955q140-3 256-61M491 915q114 61 234 70"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-fuchun-scroll">
-          <g id="art-fuchun-scroll">
-            <path fill="var(--ridge-far)" opacity=".64" d="M0 609q157-68 261-44 126-134 269-72 125-81 285-10 165-61 310-37 127-75 256-33 102-34 219-13v599H0Z"/>
-            <path fill="var(--ridge-far)" d="M0 668q153-116 326-112 85-56 164-41 77-88 163-55 81 19 126 116 153-15 293-84 156-82 275-22 116-15 253 33v497H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 654q170-55 327-24 95-63 175-94 66-49 96-103 20-34 46-18 86 58 140 188 133-6 274-65 111-57 214-40 119-42 328 1v501H0Z"/>
-            <path fill="var(--ridge-low)" opacity=".69" d="M598 433q20-34 46-18 86 58 140 188 133-6 274-65 111-57 214-40 119-42 328 1v227H348q74-54 150-96 84-45 115-100 29-56 22-105-13-6-37 8Z"/>
-            <g fill="none" stroke="var(--ridge-low)" stroke-width="3" opacity=".64" stroke-linecap="round">
-              <path d="M107 648q112-29 193-12M348 634q96-52 165-84 62-32 100-107M479 612q84-48 116-107M552 589q48-36 69-87"/>
-            </g>
-            <g fill="none" stroke="var(--ridge-near)" stroke-width="3" opacity=".61" stroke-linecap="round">
-              <path d="M649 447q48 45 79 115 17 31 43 52M648 480q11 51 51 94M640 539q34 50 83 71M822 623q122-14 231-64 89-45 181-45M983 614q130-54 219-58m74-40q128-38 275-13m-318 94q78-33 192-42"/>
-            </g>
-            <path fill="var(--sky-low)" d="M0 728q271-34 522 14 242 39 463-27 334-90 615-46v331H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 789q246-92 454-8 103 51 216 53-89 53-220 65 68 53 180 101H0Zm1600-83q-218-7-389 75-132 57-276 74 81 46 224 39 217-9 441 61Z"/>
-            <path fill="var(--ridge-low)" opacity=".7" d="M0 880q197-105 341-33 144 83 216 153H0Zm1600 22q-158-25-289 98h289Z"/>
-            <path fill="none" stroke="var(--ridge-low)" stroke-width="2.7" stroke-linecap="round" opacity=".67" d="M13 825q176-64 310-20m-214 41q76-45 155-39m46 35q94 31 126 103m-339-55q88-45 180-26m869 0q84-32 154-56m-90 63q131-50 302-37m-706-35h76m-108 18 139-9"/>
-            <g opacity=".86">
-              <use href="#scroll-pine" transform="translate(300 814) scale(1.5)"/><use href="#scroll-pine" transform="translate(366 834) scale(.97)"/>
-              <use href="#scroll-pine" transform="translate(427 850) scale(1.13)"/><use href="#scroll-pine" transform="translate(1100 848) scale(.97)"/>
-              <use href="#scroll-pine" transform="translate(1188 806) scale(.85)"/><use href="#scroll-pine" transform="translate(1320 758) scale(.81)"/>
-            </g>
-            <use href="#scroll-house" transform="translate(471 839) scale(.43)"/>
-            <path fill="var(--ridge-low)" d="M747 786q53 15 116-5l-14 14q-53 13-85 1Zm41-7q15-24 35-5l4 11-42 4Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="2" d="m786 791-24 19m90-23 32-19"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-painted-starry-night">
-          <path class="meadow-clear" fill="url(#sky)" d="M0 0h1600v1000H0Z"/>
-          <g id="art-painted-starry-night">
-            <g class="painted-sky-flow">
-            <g fill="none" stroke="var(--water-top)" stroke-width="27" stroke-linecap="round" opacity=".84">
-              <path d="M-40 551q204-97 353-39 103 22 244-27 104-42 149-122 62-108 171-127 133-30 197 60 48 66-10 116-45 34-96 5-38-28-15-66 20-29 55-18 19 9 18 24"/>
-              <path d="M-25 467q161-102 346-50 205 49 340-99 95-108 192-135 171-51 269 68 60 76 3 146m-588 176q190-58 277-180 75-96 164-111 73-13 114 46"/>
-            </g>
-            <g fill="none" stroke="var(--ridge-high)" stroke-width="9" stroke-linecap="round" opacity=".55">
-              <path d="M81 518q120-63 248-20m25 4q204 41 342-112m17-22q83-110 178-127m17-3q112-13 162 57 33 43 8 83m-10 14q-44 47-94 26-45-16-32-58 11-28 44-30m-854 55q125-35 222-2m78 13q205 20 338-139 66-68 162-89"/>
-              <path d="M-18 581q136-61 241-54m118 41q283 32 454-177 29-38 65-60m290-68q47 71 14 127"/>
-            </g>
-            <g fill="none" stroke="var(--water-top)" stroke-width="7" stroke-linecap="round" opacity=".72">
-              <path d="M280 351q31 2 68 11m28 8q73 11 114-11m59-28 28-22m57-45q64-61 124-86m25-11 58-16m39-8q125-15 209 33m21 14 47 43m-184 251q30 4 57-12m-205-26q-35 41-96 73m121-31-30 22m-135 47q22-6 42-17m-498 67 50-17m35-8 27-6m-432 20 51-20m1109-93 43-19m-14 36 28-9m21-20 52-23"/>
-            </g>
-            </g>
-            <g fill="var(--ridge-high)" stroke="var(--water-light)" stroke-width="4">
-              <circle cx="478" cy="251" r="13"/><circle cx="639" cy="507" r="14"/><circle cx="711" cy="122" r="9"/><circle cx="520" cy="399" r="9"/><circle cx="1218" cy="287" r="14"/><circle cx="813" cy="537" r="11"/><circle cx="1355" cy="421" r="11"/><circle cx="205" cy="282" r="11"/>
-            </g>
-            <g fill="none" stroke="var(--water-light)" stroke-width="4" opacity=".53">
-              <circle cx="478" cy="251" r="28"/><circle cx="478" cy="251" r="42"/><circle cx="639" cy="507" r="29"/><circle cx="639" cy="507" r="42"/><circle cx="813" cy="537" r="25"/><circle cx="1218" cy="287" r="31"/><circle cx="520" cy="399" r="21"/><circle cx="711" cy="122" r="22"/><circle cx="205" cy="282" r="25"/>
-            </g>
-            <g class="painted-moon" fill="none" stroke="var(--water-light)">
-              <path fill="var(--water-light)" stroke="none" d="M1186 143a61 61 0 1 0 59 88 54 54 0 0 1-59-88Z"/>
-              <circle cx="1190" cy="198" r="92" stroke-width="5" opacity=".35"/>
-              <circle cx="1190" cy="198" r="106" stroke-width="3" stroke-dasharray="37 12 17 24" opacity=".48"/>
-            </g>
-            <path fill="var(--ridge-mid)" d="M0 691q251-110 440-57 91 48 252 17 263-92 430-56 264-77 478-19v424H0Z"/>
-            <path fill="none" stroke="var(--ridge-far)" stroke-width="10" opacity=".72" d="M0 713q285-106 475-58 110 22 256-32 200-66 384-31m29-8q190-61 376-31"/>
-            <path fill="var(--ridge-low)" d="M0 763q314-69 624-37 260 30 478-38 253-56 498-31v343H0Z"/>
-            <path fill="var(--ridge-near)" d="M0 866q281-56 615-41 265-16 491-59 308-19 494 41v193H0Z"/>
-            <path fill="var(--shore)" d="M724 814v-43l15-14 15 15v42Zm90 3v-65l20-30v-69l11 34 4 35 22 30v62Zm70-16v-47l28-21 23 21v48Zm93-12v-36l23-18 28 16v37Zm91-8v-36l29-14 26 15v35Z"/>
-            <path fill="var(--water-light)" opacity=".69" d="M834 765h7v12h-7Zm59 6h8v10h-8Zm110-9h8v10h-8Zm-268 15h7v9h-7Z"/>
-            <path fill="var(--shore)" d="M380 1000q58-97 66-162-4-61 21-110-39 13-52 54 13-133 61-164-5-52 40-122-1 64 24 104 50 60 57 168 4 127 73 232Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="6" opacity=".7" d="M503 991q-2-78 37-149 23-47-8-128m-69 256q42-105 31-178 4-57 42-123m18 136q19 143 57 193"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-shenzhen">
-          <g id="art-shenzhen">
-            <path fill="var(--ridge-far)" d="M0 600q189-63 422-18 173-64 399 5 125-34 242 5 192-84 537-37v445H0Z"/>
-            <path fill="var(--ridge-mid)" d="M0 717v-54h62v-62h54v62h48v-46h42v40h58v-96h67v101h51v26h84v-42h78v34h55v-19h24v28h77v-67h35v59h55v-35h57v25h48v-28h47v-58h51v66h44v-31h66v-41h59v74h43v-84h58v67h54v-40h49v44h55v-65h41v119h68v-37h40v231H0Z"/>
-            <path id="shenzhen-skyline" fill="var(--ridge-near)" d="M80 763V553h76v210Zm117 0V465l24-32 55 3 25 32v295Zm140-8V559h83v196Zm72-11V388l26-25 53-2 13 34 17 349Zm113 1V588l37-20h53v177ZM1080 759V468l21-34 64 19v306Zm112 0V540h65v219Zm131-10V565h100v184Zm121 14V611h78v152Z"/>
-            <path fill="var(--ridge-low)" d="m435 363 53-2 13 34 17 349h-57Z"/>
-            <g clip-path="url(#shenzhen-skyline-clip)" fill="none">
-              <path stroke="var(--ridge-high)" stroke-width="3" opacity=".55" d="M216 468v224M246 453v239M277 466v226M421 393v328M445 380v341M465 367v354M486 380l18 341M1085 477l38 37 39-26M1104 487v222M1141 497v212"/>
-              <path class="scene-lights" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="4 11" opacity=".78" d="M89 573h56M94 594h51M207 495h82M207 519h82M349 580h57M349 602h57M426 431h69M430 456h68M429 481h69M429 506h69M544 602h55M1091 528h61M1091 552h61M1091 578h61M1200 568h48M1205 589h42M1336 592h72M1336 614h71M1454 636h59"/>
-            </g>
-            <g>
-              <path id="shenzhen-tower" fill="var(--ridge-near)" d="M975 759V296l11-89 30-63 35 64 13 84v467Z"/>
-              <path fill="var(--ridge-low)" d="m983 301 16-99 17-58-7 617h-34Zm33-157 35 64 13 84v467h-24l-2-532Z"/>
-              <g clip-path="url(#shenzhen-tower-clip)" fill="none">
-                <path stroke="var(--ridge-high)" stroke-width="3" opacity=".65" d="M1016 150v548m8-506 8 77 5 408M995 226l-12 90-5 391"/>
-                <path stroke="var(--ridge-mid)" stroke-width="3" opacity=".72" d="M984 384h70M984 466h70M983 552h71M979 632h75"/>
-                <path class="scene-lights" stroke="var(--water-light)" stroke-width="4" stroke-dasharray="5 10" opacity=".72" d="M1000 237h40M995 266h50M989 297h61M989 328h61M989 359h61M989 403h61M990 429h60M988 485h64M988 526h64M987 572h65M986 606h66M986 660h66"/>
-              </g>
-            </g>
-            <path fill="var(--ridge-low)" d="M0 768q355-43 690-28 483-25 910 40v220H0Z"/>
-            <path fill="var(--ridge-high)" d="M716 692l15 119h-92V676Zm168 0 82-16v135h-94Z"/>
-            <path fill="hsl(8 29% var(--mid-light, 46%))" d="M639 676l77 16v115h-77Z"/>
-            <path fill="hsl(43 40% var(--mid-light, 58%))" d="M884 692l82-16v133h-82Z"/>
-            <path fill="var(--ridge-near)" d="M120 746q232 82 447 5 138-55 232-52 127-4 254 49 180 67 431 8l-24 43q-201 75-431 3-126-43-230-43-97 0-221 40-239 79-432-10Z"/>
-            <path fill="var(--water-top)" d="M126 745q221 61 421-5 143-49 253-47 124 0 249 46 182 59 431 11l-20 27q-202 58-427-10-126-40-233-39-101-1-235 40-218 71-418 12Z"/>
-            <path fill="none" stroke="var(--ridge-high)" stroke-width="3" opacity=".52" d="M152 753q210 50 409-7 133-42 238-46 128 2 248 44 186 56 410 14M800 699v38"/>
-            <path fill="var(--ridge-near)" d="M0 868q209-29 415 7 140 26 281-8l104-46 112 50q234 2 408-44 128-19 280 38v135H0Z"/>
-            <path fill="var(--ridge-far)" opacity=".72" d="m783 822 28 1 75 177H715Zm-67 146h171v7H716Zm19-46h136v6H735Zm17-46h99v5h-99Z"/>
-            <path fill="var(--shore)" d="M0 922q216-67 426 4l170 74H0Zm1600-32q-238 20-450 110h450Z"/>
-            <path fill="none" stroke="var(--ridge-mid)" stroke-width="5" opacity=".8" d="M0 941q191-56 388-1m980-4q137-25 232-33"/>
-          </g>
-        </g>
-        <g class="scene-landscape scene-egypt">
-          <path fill="var(--ridge-far)" d="M0 660q274-88 508-60 188 24 467-25 328-58 625 44v381H0Z"/>
-          <path fill="var(--ridge-high)" d="m456 722 168-184 195 184Zm175 5 176-259 244 259Zm277 4 149-188 175 188Z"/>
-          <path fill="var(--ridge-mid)" d="m624 538 195 184H575Zm183-70 244 259H738Zm250 75 175 188h-240Z"/>
-          <path fill="none" stroke="var(--ridge-high)" opacity=".45" stroke-width="2" d="M793 533h74m-90 39h128m-138 38h176m104-7h57m-70 39h108"/>
-          <path fill="var(--ridge-low)" d="M0 765q219-54 475-37 240 15 366-11 322-23 759 58v225H0Z"/>
-          <path fill="var(--ridge-near)" d="M0 843q228-79 407-42 280 57 433 30 301-52 760 9v160H0Z"/>
-          <path fill="var(--shore)" d="M0 898q189-63 431-21 227 39 429 20 319-29 740-18v121H0Z"/>
-        </g>
         <image class="scene-landscape scene-uploaded" id="scene-uploaded-image" width="1600" height="1000" preserveAspectRatio="xMidYMid slice" hidden/>
         <g class="scene-fog motion" fill="var(--cloud)"><path opacity=".46" d="M-75 567c255-11 356-54 575-38s310 43 576 11 430-31 605-9v56c-290-46-437 15-606 21-277 11-345-11-576-10s-331 47-574 31Z"/><path opacity=".3" d="M-70 691c233-56 479-28 642-3s371 18 549-4 317-26 549 3v54c-164-19-357-7-545 8s-371 16-571-7S193 737-70 756Z"/></g>
         <path class="scene-snow motion" fill="url(#snowfall)" d="M-230-190h2060v1380H-230z"/>
@@ -978,14 +173,14 @@
         <a class="brand" href="#top">Hachimi <span class="brand-type">Weather</span></a>
         <div class="hero-actions">
           <button class="hero-control scene-trigger" type="button" aria-label="背景" data-i18n-label="backgroundTheme" aria-haspopup="dialog" aria-controls="scene-dialog"><svg class="icon" aria-hidden="true"><use href="#i-background"/></svg></button>
-          <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+          <button class="hero-control settings-trigger" type="button" commandfor="settings-dialog" command="show-modal" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
           <button class="hero-control saver-trigger" id="enter-saver" type="button" aria-label="屏保" data-i18n-label="screensaver"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="screensaver">屏保</span></button>
         </div>
       </header>
 
       <div class="saver-tools" id="saver-tools" hidden>
         <button class="hero-control scene-trigger" type="button" aria-label="背景" data-i18n-label="backgroundTheme" aria-haspopup="dialog" aria-controls="scene-dialog"><svg class="icon" aria-hidden="true"><use href="#i-background"/></svg></button>
-        <button class="hero-control settings-trigger" type="button" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <button class="hero-control settings-trigger" type="button" commandfor="settings-dialog" command="show-modal" aria-label="显示设置" data-i18n-label="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
         <button class="hero-control saver-edit-trigger" type="button" aria-label="编辑屏保" data-i18n-label="editSaver" aria-controls="saver-editor"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
         <button class="hero-control" id="exit-saver" type="button" aria-label="退出屏保" data-i18n-label="exitSaver"><svg class="icon" aria-hidden="true"><use href="#i-shrink"/></svg><span data-i18n="exit">退出</span></button>
       </div>
@@ -1001,12 +196,12 @@
         </header>
         <fieldset class="saver-editor-options">
           <legend class="visually-hidden" data-i18n="saverWidgets">屏保组件</legend>
-          <label class="setting"><span data-i18n="time">时间</span><input type="checkbox" role="switch" name="clock" data-setting checked></label>
-          <label class="setting"><span data-i18n="date">日期</span><input type="checkbox" role="switch" name="date" data-setting checked></label>
-          <label class="setting"><span data-i18n="city">城市</span><input type="checkbox" role="switch" name="city" data-setting checked></label>
-          <label class="setting"><span data-i18n="temperatureWeather">气温和天气</span><input type="checkbox" role="switch" name="temperature" data-setting checked></label>
-          <label class="setting"><span data-i18n="upcoming">未来预报</span><input type="checkbox" role="switch" name="forecast" data-setting></label>
-          <label class="setting"><span data-i18n="saverExpandedForecast">默认展开 7 天</span><input type="checkbox" role="switch" name="saverExpanded" data-setting></label>
+          <label class="setting"><span data-i18n="time">时间</span><input type="checkbox" switch role="switch" name="clock" data-setting checked></label>
+          <label class="setting"><span data-i18n="date">日期</span><input type="checkbox" switch role="switch" name="date" data-setting checked></label>
+          <label class="setting"><span data-i18n="city">城市</span><input type="checkbox" switch role="switch" name="city" data-setting checked></label>
+          <label class="setting"><span data-i18n="temperatureWeather">气温和天气</span><input type="checkbox" switch role="switch" name="temperature" data-setting checked></label>
+          <label class="setting"><span data-i18n="upcoming">未来预报</span><input type="checkbox" switch role="switch" name="forecast" data-setting></label>
+          <label class="setting"><span data-i18n="saverExpandedForecast">默认展开 7 天</span><input type="checkbox" switch role="switch" name="saverExpanded" data-setting></label>
         </fieldset>
       </section>
 
@@ -1118,7 +313,7 @@
     <div class="city-columns">
       <section class="saved-city-section" aria-labelledby="saved-cities-title">
         <div class="location-entry" id="location-entry">
-          <label class="setting location-switch-row"><span data-i18n="enableLocation">启用定位</span><input type="checkbox" role="switch" name="location" data-setting aria-describedby="location-privacy"></label>
+          <label class="setting location-switch-row"><span data-i18n="enableLocation">启用定位</span><input type="checkbox" switch role="switch" name="location" data-setting aria-describedby="location-privacy"></label>
           <p class="setting-hint" id="location-privacy" data-i18n="locationPrivacy">开启后浏览器会请求定位权限，坐标仅用于查询地名和提供天气；关闭定位时会清除相关缓存。</p>
           <div class="location-detail" id="location-detail" inert>
             <div class="location-detail-clip">
@@ -1180,8 +375,8 @@
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-motion-title">
       <h3 id="settings-motion-title" data-i18n="motionPerformance">动效与性能</h3>
-      <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" role="switch" name="motion" data-setting checked></label>
-      <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
+      <label class="setting"><span data-i18n="motion">背景动效</span><input type="checkbox" switch role="switch" name="motion" data-setting checked></label>
+      <label class="setting"><span data-i18n="performance">性能兼容模式</span><input type="checkbox" switch role="switch" name="performance" data-setting aria-describedby="performance-hint"></label>
       <p id="performance-hint" class="setting-hint" data-i18n="performanceHint">关闭磨砂模糊和持续背景动效，简化页面切换动画。</p>
     </div>
     <div class="settings-group" role="group" aria-labelledby="settings-saver-title">
@@ -1213,7 +408,7 @@
           <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
         </div>
       </div>
-      <label class="setting"><span data-i18n="datePadZero">日期补零</span><input type="checkbox" role="switch" name="datePadZero" data-setting></label>
+      <label class="setting"><span data-i18n="datePadZero">日期补零</span><input type="checkbox" switch role="switch" name="datePadZero" data-setting></label>
       <div class="setting settings-choice-row">
         <span id="date-separator-label" data-i18n="dateSeparator">分隔符</span>
         <div class="segmented" role="radiogroup" aria-labelledby="date-separator-label">
@@ -1222,8 +417,8 @@
           <label><input type="radio" name="dateSeparator" value="."><span>.</span></label>
         </div>
       </div>
-      <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" role="switch" name="compactRange" data-setting></label>
-      <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" role="switch" name="expandedForecast" data-setting aria-describedby="expanded-forecast-hint"></label>
+      <label class="setting"><span data-i18n="compactRange">简化今日高低温</span><input type="checkbox" switch role="switch" name="compactRange" data-setting></label>
+      <label class="setting"><span data-i18n="expandedForecast">默认展开 7 天预报</span><input type="checkbox" switch role="switch" name="expandedForecast" data-setting aria-describedby="expanded-forecast-hint"></label>
       <p id="expanded-forecast-hint" class="setting-hint" data-i18n="expandedForecastHint">仅对桌面生效；屏保请在“编辑屏保”中单独设置。</p>
     </div>
     </div>
@@ -1276,7 +471,7 @@
         <fieldset class="scene-playback">
           <legend class="visually-hidden" data-i18n="sceneSettings">设置</legend>
           <label class="scene-random setting">
-            <input id="scene-random" name="randomBackground" type="checkbox" role="switch" aria-labelledby="scene-random-label" aria-describedby="scene-random-hint">
+            <input id="scene-random" name="randomBackground" type="checkbox" switch role="switch" aria-labelledby="scene-random-label" aria-describedby="scene-random-hint">
             <span id="scene-random-label" data-i18n="sceneRandom">随机背景</span>
             <span id="scene-random-hint" data-i18n="sceneRandomHint">每次打开页面时随机选择</span>
           </label>

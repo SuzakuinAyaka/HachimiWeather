@@ -36,6 +36,20 @@ npm start
 
 在浏览器打开 `http://127.0.0.1:43173/` 查看页面。运行 `npm test` 执行测试。
 
+### 浏览器回归测试
+
+运行 `npm run test:browser` 可额外检查跨日、断网、定位超时、滚动位置、壁纸和城市搜索。测试使用临时浏览器环境，拦截外部请求并模拟天气、定位和时间，无需先启动预览。
+
+仅运行这组测试时需要 Playwright 和 Chromium。已有 Microsoft Edge 的 Windows 电脑可以在 PowerShell 中执行以下命令。
+
+```powershell
+npm install --no-save --package-lock=false playwright
+$env:BROWSER_CHANNEL = 'msedge'
+npm run test:browser
+```
+
+使用 Playwright 自带的 Chromium 时，安装 Playwright 后执行 `npx playwright install chromium`，不设置 `BROWSER_CHANNEL`。
+
 ### 调试
 
 查询参数只覆盖当前页面的场景效果，天气数据仍来自预报接口。参数可组合，也不会写入显示设置。
@@ -59,7 +73,7 @@ npm start
 ## 数据与隐私
 
 - 天气和城市搜索来自 Open-Meteo，城市地名数据来自 GeoNames。Open-Meteo 的免费接口适用于非商业用途，用量说明见 `open-meteo.com/en/pricing`。
-- 浏览器按城市缓存最近一次预报。打开页面或切换城市时，如果缓存属于该城市的当地当天且在三小时内，会先显示缓存，同时请求最新数据。天气每 15 分钟更新，更新失败时会标记仍在使用的缓存。
+- 浏览器按城市缓存最近一次预报。打开页面或切换城市时，如果缓存属于该城市的当地当天且在三小时内，会先显示缓存，同时请求最新数据。天气每 15 分钟更新，更新失败时会标记仍在使用的缓存。逐小时预报随当地整点向前滚动，跨日时立即重新获取天气。页面恢复可见时也会校验缓存，定位超时后仍会清除已过期的显示数据。
 - 定位默认关闭，需要 HTTPS 或本地预览。开启并获得浏览器授权后，设备坐标会发给 BigDataCloud 查询地名。选用当前位置查天气时，保留到小数点后三位的坐标会发给 Open-Meteo。定位缓存只保留最近一次预报和用于匹配的大致区域，关闭定位会清除这份缓存。接口说明见 BigDataCloud 文档中的《Why is BigDataCloud's Reverse Geocoding API Free?》。
 - 简繁地名字符映射取自 OpenCC 1.4.2 的 `data/dictionary`。OpenCC 的 Apache-2.0 许可证副本位于 `assets/opencc-license.txt`。
 
