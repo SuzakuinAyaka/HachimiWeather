@@ -140,12 +140,19 @@ test('按需加载的风景支持缩略图、逐张切换和关闭面板后的�
   const { page, state } = await openPage(t);
   await page.locator('.hero-actions .scene-trigger').click();
   await page.waitForFunction(() => document.querySelector('#art-suzhou-garden'));
-  const previews = await page.locator('#scene-wallpaper-panel .scene-art-swatch use').evaluateAll((nodes) =>
-    nodes.map((node) => node.getBBox().width));
-  assert.equal(previews.length, 17);
-  assert.ok(previews.every((width) => width > 0));
   const scenes = await page.locator('input[name="scene"]').evaluateAll((nodes) => nodes.map((n) => n.value));
-  assert.equal(scenes.length, 31);
+  assert.equal(scenes.length, 37);
+  assert.equal(new Set(scenes).size, scenes.length);
+  for (const panel of ['#scene-wallpaper-panel', '#scene-playlist-built-in-cards']) {
+    if (panel === '#scene-playlist-built-in-cards') await page.locator('#scene-playlist-tab').click();
+    const previews = await page.locator(panel + ' .scene-art-swatch use').evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { width, height } = node.getBBox();
+        return width > 0 && height > 0 ? node.getAttribute('href') : null;
+      }));
+    assert.deepEqual(previews, scenes.map((scene) => '#art-' + scene));
+  }
+  await page.locator('#scene-wallpaper-tab').click();
   for (const scene of [...scenes.slice(1), scenes[0]]) {
     await page.locator('#scene-next').click();
     await page.locator(`html[data-scene="${scene}"] .scene .scene-${scene}`).waitFor();
